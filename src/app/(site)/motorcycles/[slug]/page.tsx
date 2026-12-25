@@ -56,7 +56,7 @@ export default async function ModelPage({ params }: PageProps<"/motorcycles/[slu
       <section className="border-b-2 border-ink pb-12 pt-6 sm:pb-16">
         <div className="container-x">
           <Link href="/motorcycles" className="link">All motorcycles</Link>
-          <div className="mt-4 grid items-end gap-8 lg:grid-cols-[1.55fr_1fr] lg:gap-14">
+          <div className="mt-4 grid items-center gap-8 lg:grid-cols-[1.55fr_1fr] lg:gap-14">
             <ModelStage bike={b} />
             <div>
               <h1 className="h-display text-[clamp(3.2rem,7vw,6rem)]">{b.name}</h1>

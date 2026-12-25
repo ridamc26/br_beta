@@ -40,7 +40,7 @@ export function LineUp({ bikes }: { bikes: Bike[] }) {
 
   return (
     <div>
-      <div className="grid items-end gap-8 lg:grid-cols-[1.65fr_1fr] lg:gap-14">
+      <div className="grid items-center gap-8 lg:grid-cols-[1.65fr_1fr] lg:gap-14">
         <div className="relative pt-[3%]">
           <div className="stone absolute inset-x-[20%] bottom-[12%] top-0 bg-cap" aria-hidden />
           <BikeStage bike={bike} colour={colour} sizes="(min-width: 1024px) 60vw, 100vw" />
