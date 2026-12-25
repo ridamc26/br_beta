@@ -1,65 +1,50 @@
 import Link from "next/link";
-import { Clock, Mail, MapPin, Navigation } from "lucide-react";
 import { nav, site, whatsappLink } from "@/lib/site";
-import { Wordmark } from "./header";
 
 export function Footer() {
+  const a = "underline-offset-4 hover:underline";
   return (
-    <footer className="border-t border-line bg-ink pb-28 lg:pb-0">
-      <div className="road-line opacity-70" aria-hidden />
-      <div className="container-x grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+    <footer className="on-dark bg-ink pb-24 text-white lg:pb-0">
+      <div className="road-line" aria-hidden />
+      <div className="container-x grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr]">
         <div>
-          <Wordmark />
-          <p className="mt-5 max-w-sm text-[0.95rem] leading-relaxed text-ash">
-            Sales, service, genuine parts and accessories for Royal Enfield motorcycles in Birbhum. Serving riders from our showroom on NH 60, Suri, since {site.since}.
-          </p>
+          <p className="h-display text-4xl text-cap">{site.name}</p>
+          <p lang="bn" className="mt-2 font-display text-xl font-semibold">সিউড়ি, বীরভূম</p>
+          <p className="mt-4 max-w-xs text-white/80">Royal Enfield sales, service, genuine parts and accessories on NH 60 since {site.since}.</p>
         </div>
-
-        <div>
-          <h2 className="eyebrow">Explore</h2>
-          <ul className="mt-5 space-y-3 text-[0.95rem]">
-            {nav.map((n) => (
-              <li key={n.href}><Link className="text-ash hover:text-bone" href={n.href}>{n.label}</Link></li>
+        <nav aria-label="Footer">
+          <h2 className="font-bold text-cap">Pages</h2>
+          <ul className="mt-3 space-y-2">
+            {[...nav, { href: "/test-ride", label: "Book a test ride" }, { href: "/book-service", label: "Book a service" }, { href: "/account", label: "Your account" }].map((n) => (
+              <li key={n.href}><Link className={a} href={n.href}>{n.label}</Link></li>
             ))}
-            <li><Link className="text-ash hover:text-bone" href="/test-ride">Book a test ride</Link></li>
-            <li><Link className="text-ash hover:text-bone" href="/book-service">Book a service</Link></li>
+          </ul>
+        </nav>
+        <div>
+          <h2 className="font-bold text-cap">Call or WhatsApp</h2>
+          <ul className="mt-3 space-y-4">
+            {(["sales", "service"] as const).map((l) => (
+              <li key={l}>
+                <span className="block text-white/80">{l === "sales" ? "Sales" : "Service"}</span>
+                <a className={`font-bold ${a}`} href={`tel:${site.phones[l].tel}`}>{site.phones[l].display}</a>
+                <br />
+                <a className="underline underline-offset-4" href={whatsappLink(l, `Hi Birbhum Riders, I have a ${l} question.`)} target="_blank" rel="noopener">WhatsApp {l}</a>
+              </li>
+            ))}
           </ul>
         </div>
-
         <div>
-          <h2 className="eyebrow">Call or WhatsApp</h2>
-          <ul className="mt-5 space-y-4 text-[0.95rem]">
-            <li>
-              <span className="block text-sm text-smoke">Sales</span>
-              <a className="text-bone hover:text-brass" href={`tel:${site.phones.sales.tel}`}>{site.phones.sales.display}</a>
-              <a className="ml-3 text-sm text-ash underline-offset-4 hover:underline" href={whatsappLink("sales", "Hi Birbhum Riders, I have a sales query.")} target="_blank" rel="noopener">WhatsApp</a>
-            </li>
-            <li>
-              <span className="block text-sm text-smoke">Service</span>
-              <a className="text-bone hover:text-brass" href={`tel:${site.phones.service.tel}`}>{site.phones.service.display}</a>
-              <a className="ml-3 text-sm text-ash underline-offset-4 hover:underline" href={whatsappLink("service", "Hi Birbhum Riders, I have a service query.")} target="_blank" rel="noopener">WhatsApp</a>
-            </li>
-          </ul>
-        </div>
-
-        <div>
-          <h2 className="eyebrow">Visit</h2>
-          <ul className="mt-5 space-y-4 text-[0.95rem] text-ash">
-            <li className="flex gap-3"><MapPin className="mt-0.5 size-4 shrink-0 text-brass" aria-hidden /><span>{site.address.full}</span></li>
-            <li className="flex gap-3"><Clock className="mt-0.5 size-4 shrink-0 text-brass" aria-hidden /><span>{site.hours.days}<br />{site.hours.time}</span></li>
-            <li className="flex gap-3"><Mail className="mt-0.5 size-4 shrink-0 text-brass" aria-hidden /><a className="hover:text-bone" href={`mailto:${site.email}`}>{site.email}</a></li>
-            <li className="flex gap-3"><Navigation className="mt-0.5 size-4 shrink-0 text-brass" aria-hidden /><a className="hover:text-bone" href={site.maps.directions} target="_blank" rel="noopener">Get directions</a></li>
-          </ul>
+          <h2 className="font-bold text-cap">Visit</h2>
+          <address className="mt-3 not-italic text-white/90">{site.address.line1},<br />{site.address.line2},<br />{site.address.state} {site.address.pin}</address>
+          <p className="mt-3 text-white/90">{site.hours.label}</p>
+          <p className="mt-3"><a className="underline underline-offset-4" href={site.maps.directions} target="_blank" rel="noopener">Get directions</a></p>
+          <p className="mt-1 break-words"><a className="underline underline-offset-4" href={`mailto:${site.email}`}>{site.email}</a></p>
         </div>
       </div>
-
-      <div className="border-t border-line">
-        <div className="container-x flex flex-col gap-3 py-6 text-xs leading-relaxed text-smoke md:flex-row md:items-center md:justify-between">
-          <p>© {site.name}. Royal Enfield and its model names are trademarks of Royal Enfield (a unit of Eicher Motors Ltd.). This website is run by {site.name}, an authorised dealer, and is not the official Royal Enfield website.</p>
-          <div className="flex shrink-0 gap-5">
-            <Link className="hover:text-bone" href="/privacy">Privacy</Link>
-            <Link className="hover:text-bone" href="/admin">Staff login</Link>
-          </div>
+      <div className="border-t border-white/20">
+        <div className="container-x flex flex-col gap-3 py-6 text-sm text-white/75 md:flex-row md:justify-between md:gap-10">
+          <p className="max-w-3xl">Run by {site.name}, an authorised dealer. This is not the official Royal Enfield website. Royal Enfield and its model names and images belong to Royal Enfield, a unit of Eicher Motors Ltd.</p>
+          <p className="flex shrink-0 gap-5"><Link className="underline underline-offset-4" href="/privacy">Privacy</Link><Link className="underline underline-offset-4" href="/admin">Staff</Link></p>
         </div>
       </div>
     </footer>

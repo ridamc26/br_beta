@@ -1,6 +1,7 @@
 // Royal Enfield line-up shown on the site.
 // Availability in the showroom varies, so every page asks visitors to check with sales.
-// To add a showroom photo for a model, save it as /public/photos/models/<slug>.jpg
+// Colours, specifications and starting prices live in official.ts.
+// /public/photos/models/<slug>.jpg is the backup picture if an official image can't load.
 
 export type Category = "Heritage" | "Roadster" | "Cruiser" | "Adventure" | "Scrambler" | "Pure Sport";
 
@@ -29,7 +30,7 @@ export const models: Model[] = [
     name: "Classic 350",
     category: "Heritage",
     cc: "350",
-    blurb: "The bike most people picture when they hear “Royal Enfield”. Classic styling, a calm unhurried engine and a riding position that suits daily use and weekend rides alike.",
+    blurb: "The motorcycle most people picture when they hear “Royal Enfield”. Classic styling, a calm unhurried engine and a riding position that suits daily use and weekend rides alike.",
     goodFor: ["Daily commuting", "First Royal Enfield", "Pillion comfort"],
     officialPath: "classic-350",
   },

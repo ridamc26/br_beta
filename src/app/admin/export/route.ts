@@ -23,12 +23,12 @@ export async function GET(request: Request) {
   const f = cleanFilters(Object.fromEntries(url.searchParams));
   const rows = await listEnquiries({ ...f, status: f.status ?? "all" }, 10000);
 
-  const header = ["Ref", "Received (IST)", "Type", "Status", "Name", "Mobile", "Email", "Motorcycle", "Registration", "Service type", "Preferred date", "Preferred time", "Message", "Staff note"];
+  const header = ["Ref", "Received (IST)", "Type", "Status", "Name", "Mobile", "Email", "Motorcycle", "Registration", "Service type", "Preferred date", "Preferred time", "Booked date", "Booked time", "Message", "Staff note"];
   const lines = rows.map((r) =>
     [
       r.id, r.created_at, kinds[r.kind as Kind] ?? r.kind, r.status, r.name, r.phone, r.email, r.model, r.reg_number,
       r.service_type, r.preferred_date instanceof Date ? r.preferred_date.toISOString().slice(0, 10) : r.preferred_date,
-      r.preferred_time, r.message, r.staff_note,
+      r.preferred_time, r.confirmed_date instanceof Date ? r.confirmed_date.toISOString().slice(0, 10) : r.confirmed_date, r.confirmed_time, r.message, r.staff_note,
     ].map(cell).join(","),
   );
   const csv = "﻿" + [header.map(cell).join(","), ...lines].join("\r\n");

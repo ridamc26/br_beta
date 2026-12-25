@@ -1,122 +1,90 @@
 @import "tailwindcss";
-@import "@fontsource-variable/oswald";
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/anek-latin/standard.css";
+@import "@fontsource-variable/anek-bangla/wght.css";
+@import "@fontsource-variable/overpass/wght.css";
 
-/* ---------- Design tokens ---------- */
+/*
+ * The look comes from an Indian highway milestone: a yellow cap, a white stone
+ * and black lettering. Red laterite soil is kept for errors and small accents.
+ */
 @theme {
-  --font-display: "Oswald Variable", "Arial Narrow", sans-serif;
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Anek Latin Variable", "Anek Bangla Variable", "Arial Narrow", sans-serif;
+  --font-sans: "Overpass Variable", "Anek Bangla Variable", ui-sans-serif, system-ui, sans-serif;
 
-  --color-ink: #0d0d0e;          /* deepest background */
-  --color-coal: #151517;         /* page background */
-  --color-panel: #1d1d20;        /* cards */
-  --color-panel-2: #25252a;      /* raised / hover */
-  --color-line: #2f2f35;         /* hairlines */
-  --color-bone: #f3efe7;         /* primary text (warm white) */
-  --color-ash: #aaa49a;          /* secondary text, 7:1 on coal */
-  --color-smoke: #7d786f;        /* tertiary, for large text only */
-  --color-ember: #c8231a;        /* brand red, buttons with white text */
-  --color-ember-hi: #e0362c;     /* hover */
-  --color-brass: #d9a93c;        /* accent: eyebrows, links, highlights */
-  --color-milestone: #f2c230;    /* NH milestone yellow */
-  --color-ok: #4fb477;
+  --color-cap: #f7c51e;       /* milestone yellow */
+  --color-cap-deep: #e3ae00;
+  --color-paper: #ffffff;
+  --color-mist: #eef2ed;      /* quiet section background */
+  --color-line: #cfd8d0;
+  --color-ink: #12241b;       /* text, main buttons */
+  --color-muted: #4a5b51;     /* secondary text, 7:1 on white */
+  --color-faint: #66766c;     /* small print, 4.7:1 on white */
+  --color-enamel: #17492f;    /* green tank enamel */
+  --color-enamel-deep: #0f3522;
+  --color-earth: #a3341a;     /* laterite: errors, deletes */
+  --color-ok: #1b7343;
 
-  --radius-card: 14px;
-  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-sign: 6px;
 }
 
-/* ---------- Base ---------- */
-html {
-  scroll-behavior: smooth;
-  -webkit-text-size-adjust: 100%;
-}
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); line-height: 1.55; }
+::selection { background: var(--color-ink); color: var(--color-cap); }
+:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; border-radius: 3px; }
+.on-dark :focus-visible { outline-color: var(--color-cap); }
 
-body {
-  background: var(--color-coal);
-  color: var(--color-bone);
-  font-family: var(--font-sans);
-  font-feature-settings: "cv11", "ss01";
-}
+@utility container-x { @apply mx-auto w-full max-w-[84rem] px-5 sm:px-8 lg:px-12; }
 
-::selection { background: var(--color-brass); color: var(--color-ink); }
-
-:focus-visible {
-  outline: 2px solid var(--color-brass);
-  outline-offset: 3px;
-  border-radius: 4px;
-}
-
-/* subtle film grain so large dark areas don't look flat */
-.grain {
-  position: relative;
-  isolation: isolate;
-}
-.grain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.06;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-}
-
-/* ---------- Components ---------- */
-@utility container-x { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
-
-@utility eyebrow {
-  @apply font-display text-[0.8rem] font-medium uppercase tracking-[0.22em] text-brass;
-}
+/* Condensed signboard lettering */
 @utility h-display {
-  @apply font-display font-semibold uppercase leading-[0.92] tracking-[-0.01em];
+  @apply font-display font-extrabold leading-[0.92] tracking-[-0.015em] text-balance;
+  font-stretch: 82%;
+}
+@utility h-small {
+  @apply font-display font-bold leading-tight;
+  font-stretch: 90%;
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[0.95rem] font-semibold
-         transition-[background-color,color,border-color,transform] duration-200 ease-out
-         active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap;
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-[var(--radius-sign)] px-6 py-2.5 text-center font-bold leading-tight
+         transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60;
 }
-@utility btn-primary { @apply btn bg-ember text-white hover:bg-ember-hi; }
-@utility btn-ghost { @apply btn border border-line bg-transparent text-bone hover:border-bone/60 hover:bg-white/5; }
-@utility btn-wa { @apply btn bg-[#1f8a4c] text-white hover:bg-[#23a057]; }
+@utility btn-primary { @apply btn bg-ink text-white hover:bg-enamel; }
+@utility btn-cap { @apply btn bg-cap text-ink hover:bg-white; }
+@utility btn-ghost { @apply btn border-2 border-ink bg-transparent text-ink hover:bg-ink hover:text-white; }
+@utility btn-wa { @apply btn bg-[#0f7a43] text-white hover:bg-[#0b6135]; }
+@utility btn-small { @apply min-h-10 px-4 py-1.5 text-sm; }
 
-@utility link-arrow {
-  @apply inline-flex items-center gap-1.5 font-semibold text-brass underline-offset-4 hover:underline;
-}
+@utility link { @apply font-bold underline decoration-2 decoration-cap-deep underline-offset-4 hover:decoration-ink; }
 
-@utility card {
-  @apply rounded-[var(--radius-card)] border border-line bg-panel;
-}
+@utility panel { @apply rounded-[var(--radius-sign)] border border-line bg-paper; }
 
-@utility field-label { @apply mb-1.5 block text-sm font-medium text-bone; }
+@utility field-label { @apply mb-1.5 block text-[0.95rem] font-bold text-ink; }
 @utility field {
-  @apply w-full rounded-xl border border-line bg-ink/60 px-4 py-3 text-[0.95rem] text-bone
-         placeholder:text-smoke transition-colors
-         focus:border-brass focus:outline-none focus:ring-2 focus:ring-brass/30
-         aria-[invalid=true]:border-ember-hi;
+  @apply w-full min-h-12 rounded-[var(--radius-sign)] border-2 border-line bg-paper px-3.5 py-2.5 text-base text-ink
+         placeholder:text-faint transition-colors hover:border-faint
+         focus:border-ink focus:outline-none focus:ring-3 focus:ring-cap
+         aria-[invalid=true]:border-earth;
 }
-@utility field-error { @apply mt-1.5 text-sm text-[#ff8a80]; }
+@utility field-error { @apply mt-1.5 text-[0.95rem] font-semibold text-earth; }
 
-/* road centre-line motif */
+/* Milestone silhouette, sized by the element */
+@utility stone { border-radius: 999px 999px 4px 4px; }
+
+/* dashed centre line of a tar road */
 @utility road-line {
-  background-image: repeating-linear-gradient(90deg, var(--color-milestone) 0 34px, transparent 34px 58px);
-  height: 4px;
+  height: 6px;
+  background-image: repeating-linear-gradient(90deg, var(--color-cap) 0 44px, transparent 44px 76px);
 }
 
-@keyframes rise {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.rise { animation: rise 0.8s var(--ease-out-quint) both; }
-.rise-2 { animation: rise 0.8s 0.12s var(--ease-out-quint) both; }
-.rise-3 { animation: rise 0.8s 0.24s var(--ease-out-quint) both; }
-
-@keyframes road {
-  from { background-position-x: 0; }
-  to { background-position-x: -58px; }
-}
-.road-move { animation: road 0.9s linear infinite; }
+/* range sliders */
+.slider { appearance: none; width: 100%; height: 2rem; background: transparent; cursor: pointer; }
+.slider::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--color-ink) var(--fill, 50%), var(--color-line) var(--fill, 50%)); }
+.slider::-moz-range-track { height: 6px; border-radius: 3px; background: var(--color-line); }
+.slider::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--color-ink); }
+.slider::-webkit-slider-thumb { appearance: none; margin-top: -11px; width: 22px; height: 28px; border-radius: 11px 11px 3px 3px; background: linear-gradient(var(--color-cap) 45%, #fff 45%); border: 2px solid var(--color-ink); }
+.slider::-moz-range-thumb { width: 18px; height: 24px; border-radius: 11px 11px 3px 3px; background: linear-gradient(var(--color-cap) 45%, #fff 45%); border: 2px solid var(--color-ink); }

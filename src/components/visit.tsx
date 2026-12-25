@@ -1,48 +1,30 @@
-import { Clock, MapPin, Navigation, Phone } from "lucide-react";
-import { site } from "@/lib/site";
+import { routeFrom, site } from "@/lib/site";
 
 export function MapEmbed({ className = "" }: { className?: string }) {
   return (
-    <div className={`overflow-hidden rounded-[var(--radius-card)] border border-line bg-panel ${className}`}>
-      <iframe
-        title={`Map showing ${site.name} on NH 60, Suri`}
-        src={site.maps.embed}
-        loading="lazy"
-        referrerPolicy="no-referrer-when-downgrade"
-        className="h-full min-h-[320px] w-full [filter:grayscale(0.35)_contrast(1.05)]"
-      />
+    <div className={`overflow-hidden rounded-[var(--radius-sign)] border-2 border-ink bg-mist ${className}`}>
+      <iframe title={`Map showing ${site.name} on NH 60, Suri`} src={site.maps.embed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-full min-h-[340px] w-full" />
     </div>
   );
 }
 
+const towns = ["Bolpur", "Rampurhat", "Dubrajpur", "Sainthia", "Nalhati", "Mohammad Bazar"];
+
 export function VisitDetails() {
   return (
-    <ul className="space-y-6">
-      <li className="flex gap-4">
-        <MapPin className="mt-1 size-5 shrink-0 text-brass" aria-hidden />
-        <div>
-          <p className="font-semibold text-bone">Showroom & service centre</p>
-          <p className="mt-1 text-ash">{site.address.line1},<br />{site.address.line2}, {site.address.state} {site.address.pin}</p>
-          <a href={site.maps.directions} target="_blank" rel="noopener" className="link-arrow mt-2 text-sm">
-            <Navigation className="size-4" aria-hidden /> Get directions
-          </a>
-        </div>
-      </li>
-      <li className="flex gap-4">
-        <Clock className="mt-1 size-5 shrink-0 text-brass" aria-hidden />
-        <div>
-          <p className="font-semibold text-bone">{site.hours.days}</p>
-          <p className="mt-1 text-ash">{site.hours.time}</p>
-        </div>
-      </li>
-      <li className="flex gap-4">
-        <Phone className="mt-1 size-5 shrink-0 text-brass" aria-hidden />
-        <div className="grid gap-1">
-          <p className="text-ash">Sales: <a className="font-semibold text-bone hover:text-brass" href={`tel:${site.phones.sales.tel}`}>{site.phones.sales.display}</a></p>
-          <p className="text-ash">Service: <a className="font-semibold text-bone hover:text-brass" href={`tel:${site.phones.service.tel}`}>{site.phones.service.display}</a></p>
-          <p className="text-sm text-smoke">Both numbers are on WhatsApp too.</p>
-        </div>
-      </li>
-    </ul>
+    <div>
+      <dl className="border-t-2 border-ink [&>div]:grid [&>div]:gap-x-6 [&>div]:border-b [&>div]:border-line [&>div]:py-3.5 sm:[&>div]:grid-cols-[7rem_1fr] [&_dt]:text-muted">
+        <div><dt>Address</dt><dd className="font-semibold">{site.address.line1}, {site.address.line2}, {site.address.state} {site.address.pin}</dd></div>
+        <div><dt>Open</dt><dd className="font-semibold">{site.hours.days}, {site.hours.time}</dd></div>
+        <div><dt>Sales</dt><dd><a className="link" href={`tel:${site.phones.sales.tel}`}>{site.phones.sales.display}</a></dd></div>
+        <div><dt>Service</dt><dd><a className="link" href={`tel:${site.phones.service.tel}`}>{site.phones.service.display}</a></dd></div>
+      </dl>
+      <p className="mt-6 font-bold">Directions from</p>
+      <ul className="mt-2 flex flex-wrap gap-2">
+        {towns.map((t) => (
+          <li key={t}><a href={routeFrom(t)} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center rounded-[var(--radius-sign)] border-2 border-ink bg-paper px-4 font-bold hover:bg-cap">{t}</a></li>
+        ))}
+      </ul>
+    </div>
   );
 }

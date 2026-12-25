@@ -26,7 +26,7 @@ export const serviceTypes = [
   "Other",
 ] as const;
 
-export const timeSlots = ["Morning (9–12)", "Afternoon (12–4)", "Evening (4–7)"] as const;
+export const timeSlots = ["Morning (9 to 12)", "Afternoon (12 to 4)", "Evening (4 to 7)"] as const;
 
 /** Which phone line handles a kind of enquiry. */
 export function lineFor(kind: Kind): "sales" | "service" {
@@ -53,7 +53,7 @@ export function todayIST(offsetDays = 0) {
   return d.toISOString().slice(0, 10);
 }
 
-const phone = z
+export const indianMobile = z
   .string()
   .transform(normalisePhone)
   .refine((v) => /^[6-9]\d{9}$/.test(v), "Enter a valid 10-digit Indian mobile number");
@@ -86,9 +86,16 @@ const model = (required: boolean) =>
 
 const consent = z.literal("yes", { error: "Please agree so we can contact you" });
 
+export const registration = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .transform((v) => v.replace(/[\s-]/g, ""))
+  .refine((v) => /^[A-Z]{2}\d{1,2}[A-Z]{0,3}\d{1,4}$/.test(v) || /^\d{2}BH\d{4}[A-Z]{1,2}$/.test(v), "Enter the registration number, e.g. WB54AB1234");
+
 const base = {
   name: text(80).min(2, "Please enter your name"),
-  phone,
+  phone: indianMobile,
   email,
   consent,
   message: optionalText(1000),
@@ -104,12 +111,7 @@ export const testRideSchema = z.object({
 export const serviceSchema = z.object({
   ...base,
   model: z.string({ error: "Choose your motorcycle" }).refine((v) => (modelNames as string[]).includes(v) || v === "Other / older model", "Choose your motorcycle"),
-  reg_number: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .transform((v) => v.replace(/[\s-]/g, ""))
-    .refine((v) => /^[A-Z]{2}\d{1,2}[A-Z]{0,3}\d{1,4}$/.test(v) || /^\d{2}BH\d{4}[A-Z]{1,2}$/.test(v), "Enter the registration number, e.g. WB54AB1234"),
+  reg_number: registration,
   service_type: z.enum(serviceTypes, { error: "Choose the type of service" }),
   preferred_date: futureDate(true),
   preferred_time: z.preprocess((v) => (v === "" ? undefined : v), z.enum(timeSlots).optional()),
@@ -128,6 +130,7 @@ export type FormState = {
   message?: string;
   fieldErrors?: FieldErrors;
   ref?: string;
+  tracked?: boolean; // saved to a signed-in customer's account
   whatsapp?: string;
   values?: Record<string, string>;
 };

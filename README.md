@@ -6,13 +6,11 @@ Website for **Birbhum Riders**, the authorised Royal Enfield dealership on NH 60
 
 ## What it does
 
-- **Public site:** Home, Motorcycles (all 17 models with filters and a page per model), Services, About, Contact, Book a test ride, Book a service, Privacy policy.
-- **Enquiries in three ways:**
-  1. **Website forms** save to a Postgres database (test ride, service booking, price, finance, exchange, insurance, accessories, parts, warranty, general).
-  2. **WhatsApp:** every page and form has pre-filled WhatsApp links, using the sales line (74777 70007) or the service line (74777 70008) as appropriate.
-  3. **Email:** each new enquiry is emailed to the showroom (Resend), with call/WhatsApp links, plus `mailto:` fallbacks for visitors.
-- **Staff dashboard (`/admin`):** password login, new/contacted/closed workflow, search and filters, notes, one-click call/WhatsApp, permanent delete (for data-removal requests), and download to Excel (CSV).
-- **Built for real use:** mobile-first with a thumb-reach action bar, accessible (labels, focus states, skip link, contrast), local-business SEO (structured data, sitemap, per-page titles), security headers, spam protection (honeypot, timing check, per-visitor rate limit), brute-force-limited login, signed HTTP-only session cookie, and spreadsheet-injection-safe export.
+- **Public site:** home page with a 3D scene, 17 motorcycles with every official colour, specifications, compare, monthly payment calculator, services, about, contact, test ride and service booking.
+- **Customer accounts:** sign up, sign in, password reset, saved motorcycles, own motorcycles (fills the service form), booking history with status, cancel, delete account.
+- **Automatic emails (Resend):** new enquiry to the showroom; request received, booking confirmed, closed or cancelled, email confirmation and password reset to customers.
+- **Staff panel (`/admin`):** enquiries with booking confirmation, prices and visibility per motorcycle, offers for the home page, customer list, Excel download.
+- **Safety:** scrypt password hashes, server-side sessions, rate limits on every sign-in and form, honeypot, signed staff cookie, row-level security that closes Supabase's public API, spreadsheet-safe export.
 
 ## Tech stack
 
@@ -23,35 +21,29 @@ Website for **Birbhum Riders**, the authorised Royal Enfield dealership on NH 60
 | `tailwindcss` 4 | Utility-first CSS styling |
 | `postgres` (postgres.js) | Postgres database client |
 | `zod` 4 | Validates form input on the server |
+| `three` | The 3D scene, modelled in code |
 | `lucide-react` | Open-source icon set |
-| `@fontsource-variable/oswald`, `@fontsource-variable/inter` | Self-hosted open-source fonts (no requests to Google Fonts) |
+| `@fontsource-variable/anek-latin`, `anek-bangla`, `overpass` | Self-hosted open-source fonts (no requests to Google Fonts) |
 
 Hosting: **Vercel** (Mumbai functions) · Database: **Supabase Postgres (Mumbai)** · Email: **Resend**.
 
-## Project structure
+## Where things are
 
-```
-src/
-  app/
-    (site)/            public pages (home, motorcycles, services, about, contact, test-ride, book-service, privacy)
-    admin/             staff login, dashboard, enquiry detail, CSV export
-    actions/           server actions: enquiry submission, staff actions
-  components/          header, footer, forms, cards, map, milestone graphic
-  lib/
-    site.ts            business details: phones, email, address, hours (edit here)
-    models.ts          motorcycle line-up (edit here)
-    services.ts        services text (edit here)
-    enquiry.ts         form validation rules
-    db.ts              database connection + automatic table setup
-    auth.ts, security.ts, notify.ts
-public/photos/         drop showroom photos here (see DEPLOY.md §6)
-```
+| Path | What |
+|---|---|
+| `src/lib/site.ts` | Phones, email, address, hours |
+| `src/lib/models.ts` | Motorcycle names and descriptions |
+| `src/lib/official.ts` | Official colours, images, specifications, starting prices |
+| `src/lib/catalogue.ts` | Merges the built-in data with staff changes, and caches it |
+| `src/lib/db.ts` | Database tables, created and upgraded automatically |
+| `src/lib/account.ts`, `src/app/actions/account.ts` | Customer accounts |
+| `src/lib/email.ts` | All emails |
+| `src/components/scene/` | The 3D motorcycle, road and milestone |
+| `src/app/admin/` | Staff panel |
 
-## Design notes
+## Design
 
-- Dark, warm palette (coal, bone white, brass, ember red) inspired by Royal Enfield's look but not copied. No Royal Enfield logo, fonts or images are used.
-- The **NH 60 milestone** (white stone, yellow cap) is the site's signature graphic, pointing to where the showroom is. It's drawn in CSS, not a logo.
-- Pages work without photos (designed fallbacks) and pick up real showroom photos automatically when added.
+The look comes from a highway milestone: yellow cap, white stone, black lettering, with Birbhum's red soil and palmyra palms in the 3D scene. Motorcycle pictures come from royalenfield.com, used with the dealership's authorisation. If one fails to load, the photo in `public/photos/models/` is shown.
 
 ## Details to confirm with the owner before launch
 

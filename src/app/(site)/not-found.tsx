@@ -3,18 +3,17 @@ import { Milestone } from "@/components/milestone";
 
 export default function NotFound() {
   return (
-    <section className="grain relative overflow-hidden bg-ink">
-      <div className="container-x grid items-center gap-12 py-20 sm:py-28 md:grid-cols-[1fr_0.6fr]">
+    <section className="bg-cap">
+      <div className="container-x grid items-center gap-12 py-16 sm:py-24 md:grid-cols-[1.4fr_1fr]">
         <div>
-          <p className="eyebrow">Error 404</p>
-          <h1 className="h-display mt-4 text-[clamp(3rem,8vw,6rem)]">Wrong turn</h1>
-          <p className="mt-5 max-w-lg text-lg text-ash">This page doesn&rsquo;t exist or has moved. Let&rsquo;s get you back on the road.</p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href="/" className="btn-primary">Back to home</Link>
-            <Link href="/motorcycles" className="btn-ghost">See motorcycles</Link>
+          <h1 className="h-display text-[clamp(3.2rem,8vw,6.4rem)]">This road ends here</h1>
+          <p className="mt-4 max-w-lg text-xl">The page does not exist or has moved.</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link href="/" className="btn-primary">Go to the home page</Link>
+            <Link href="/motorcycles" className="btn-ghost">See the motorcycles</Link>
           </div>
         </div>
-        <div className="mx-auto w-48 sm:w-60"><Milestone top="NH 60" place="404" km="?" /></div>
+        <Milestone cap={<span className="text-3xl">NH 60</span>} className="mx-auto w-52"><span className="block font-display text-6xl font-extrabold">404</span></Milestone>
       </div>
     </section>
   );

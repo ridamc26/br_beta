@@ -1,107 +1,102 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Phone } from "lucide-react";
+import { Phone } from "lucide-react";
 import { deleteEnquiry, saveNote, setStatus } from "@/app/actions/admin";
 import { requireStaff } from "@/lib/auth";
 import { day, getEnquiry, when } from "@/lib/admin-data";
 import { kinds, type Kind } from "@/lib/enquiry";
-import { StatusBadge } from "../../status";
+import { StaffShell } from "../../shell";
+import { StatusBadge, statusLabels } from "../../status";
+import { ConfirmForm } from "./confirm-form";
 
 export default function EnquiryPage(props: PageProps<"/admin/enquiries/[id]">) {
   return (
-    <main className="container-x max-w-4xl py-8 sm:py-10">
-      <Link href="/admin" className="inline-flex items-center gap-2 text-sm text-ash hover:text-bone"><ArrowLeft className="size-4" aria-hidden /> All enquiries</Link>
-      <Suspense fallback={<p className="mt-8 text-ash">Loading…</p>}>
-        <Detail params={props.params} />
-      </Suspense>
-    </main>
+    <StaffShell current="/admin">
+      <Link href="/admin" className="link">All enquiries</Link>
+      <Suspense fallback={<p className="mt-8 text-muted">Loading</p>}><Detail params={props.params} /></Suspense>
+    </StaffShell>
   );
 }
 
 async function Detail({ params }: { params: PageProps<"/admin/enquiries/[id]">["params"] }) {
   await requireStaff();
-  const { id } = await params;
-  const n = Number(id);
+  const n = Number((await params).id);
   if (!Number.isInteger(n) || n <= 0) notFound();
   const r = await getEnquiry(n);
   if (!r) notFound();
 
+  const kind = kinds[r.kind as Kind] ?? r.kind;
   const rows: [string, string | null | undefined][] = [
     ["Mobile", `+91 ${r.phone}`],
     ["Email", r.email],
     ["Motorcycle", r.model],
     ["Registration", r.reg_number],
     ["Service type", r.service_type],
-    ["Preferred date", r.preferred_date ? day(r.preferred_date) : null],
-    ["Preferred time", r.preferred_time],
+    ["Asked for", r.preferred_date ? `${day(r.preferred_date)}${r.preferred_time ? `, ${r.preferred_time}` : ""}` : r.preferred_time],
+    ["Booked for", r.confirmed_date ? `${day(r.confirmed_date)}, ${r.confirmed_time}` : null],
+    ["Message sent back", r.reply],
     ["Received", when(r.created_at)],
     ["Consent given", when(r.consent_at)],
+    ["Account", r.customer_id ? "Sent while signed in" : null],
   ];
-  const waText = `Hi ${r.name.split(" ")[0]}, this is Birbhum Riders (Royal Enfield, Suri) about your ${(kinds[r.kind as Kind] ?? "enquiry").toLowerCase()} request #${r.id}.`;
+  const waText = r.status === "confirmed" && r.confirmed_date
+    ? `Hi ${r.name.split(" ")[0]}, your ${kind.toLowerCase()} at Birbhum Riders is confirmed for ${day(r.confirmed_date)} at ${r.confirmed_time}. Reference #${r.id}.`
+    : `Hi ${r.name.split(" ")[0]}, this is Birbhum Riders (Royal Enfield, Suri) about your ${kind.toLowerCase()} request #${r.id}.`;
+  const booking = r.kind === "test_ride" || r.kind === "service";
+  // Suggest the date the customer asked for, unless it has passed.
+  const wanted = r.preferred_date instanceof Date ? r.preferred_date.toISOString().slice(0, 10) : (r.preferred_date ?? "");
 
   return (
-    <div className="mt-6">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded-full bg-panel-2 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-brass">{kinds[r.kind as Kind] ?? r.kind}</span>
-        <StatusBadge status={r.status} />
-        <span className="text-xs text-smoke">#{r.id}</span>
-      </div>
-      <h1 className="h-display mt-3 text-5xl">{r.name}</h1>
-
-      <div className="mt-6 flex flex-wrap gap-2">
+    <div className="mt-5">
+      <p className="flex flex-wrap items-center gap-3"><StatusBadge status={r.status} /><strong>{kind}</strong><span className="text-muted">#{r.id}</span></p>
+      <h1 className="h-display mt-2 text-5xl">{r.name}</h1>
+      <div className="mt-5 flex flex-wrap gap-2">
         <a href={`tel:+91${r.phone}`} className="btn-primary"><Phone className="size-4" aria-hidden /> Call</a>
         <a href={`https://wa.me/91${r.phone}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener" className="btn-wa">WhatsApp</a>
         {r.email && <a href={`mailto:${r.email}`} className="btn-ghost">Email</a>}
       </div>
 
-      <div className="mt-8 grid gap-6 md:grid-cols-[1.2fr_0.8fr]">
-        <div className="card p-6">
-          <dl className="divide-y divide-line">
+      <div className="mt-8 grid gap-12 lg:grid-cols-[1.4fr_1fr]">
+        <div>
+          <dl className="border-t-2 border-ink">
             {rows.filter(([, v]) => v).map(([k, v]) => (
-              <div key={k} className="grid grid-cols-[140px_1fr] gap-4 py-3 text-sm">
-                <dt className="text-smoke">{k}</dt>
-                <dd className="text-bone">{v}</dd>
-              </div>
+              <div key={k} className="grid grid-cols-[9.5rem_1fr] gap-4 border-b border-line py-3"><dt className="text-muted">{k}</dt><dd className="min-w-0 break-words font-bold">{v}</dd></div>
             ))}
           </dl>
-          {r.message && (
-            <div className="mt-4 rounded-xl bg-ink/60 p-4">
-              <p className="text-xs uppercase tracking-wider text-smoke">Message</p>
-              <p className="mt-2 whitespace-pre-wrap text-bone">{r.message}</p>
-            </div>
-          )}
+          {r.message && <div className="mt-6 bg-mist p-5"><h2 className="font-bold">Message</h2><p className="mt-1 whitespace-pre-wrap break-words">{r.message}</p></div>}
+          <form action={saveNote} className="mt-8">
+            <input type="hidden" name="id" value={r.id} />
+            <label htmlFor="note" className="field-label">Staff notes <span className="font-normal text-muted">(customers never see these)</span></label>
+            <textarea id="note" name="note" rows={4} maxLength={2000} defaultValue={r.staff_note ?? ""} className="field" placeholder="e.g. Called 8 December, prefers Saturday" />
+            <button className="btn-ghost btn-small mt-3">Save note</button>
+          </form>
         </div>
 
-        <div className="space-y-6">
-          <div className="card p-6">
-            <h2 className="font-semibold">Status</h2>
-            <div className="mt-4 grid grid-cols-3 gap-2">
-              {(["new", "contacted", "closed"] as const).map((s) => (
-                <form key={s} action={setStatus}>
-                  <input type="hidden" name="id" value={r.id} />
-                  <input type="hidden" name="status" value={s} />
-                  <button aria-pressed={r.status === s} className="w-full rounded-full border border-line px-3 py-2 text-sm capitalize text-ash hover:text-bone aria-pressed:border-bone aria-pressed:bg-bone aria-pressed:text-ink">{s}</button>
-                </form>
+        <div className="space-y-10">
+          {booking && (
+            <section className="border-2 border-ink p-5">
+              <h2 className="h-small mb-4 text-2xl">{r.status === "confirmed" ? "Change the booking" : "Confirm the booking"}</h2>
+              <ConfirmForm id={String(r.id)} date={wanted} hasEmail={Boolean(r.email)} confirmed={r.status === "confirmed"} />
+            </section>
+          )}
+          <form action={setStatus}>
+            <input type="hidden" name="id" value={r.id} />
+            <h2 className="h-small text-2xl">Status</h2>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {(["new", "contacted", "closed", "cancelled"] as const).map((s) => (
+                <button key={s} name="status" value={s} aria-pressed={r.status === s} className="min-h-11 cursor-pointer rounded-[var(--radius-sign)] border-2 border-ink px-3.5 font-bold hover:bg-mist aria-pressed:bg-ink aria-pressed:text-white">{statusLabels[s]}</button>
               ))}
             </div>
-          </div>
-
-          <form action={saveNote} className="card p-6">
-            <input type="hidden" name="id" value={r.id} />
-            <label htmlFor="note" className="font-semibold">Staff notes</label>
-            <p className="text-sm text-ash">Only visible to staff.</p>
-            <textarea id="note" name="note" rows={4} maxLength={2000} defaultValue={r.staff_note ?? ""} className="field mt-3" placeholder="e.g. Called 8 Dec, test ride booked Saturday 11 AM" />
-            <button className="btn-ghost mt-3 !py-2 text-sm">Save note</button>
+            <label className="mt-3 flex items-center gap-2"><input type="checkbox" name="notify" value="yes" className="size-5 accent-ink" /> Email the customer when I close or cancel this</label>
           </form>
-
-          <details className="card p-6">
-            <summary className="cursor-pointer text-sm font-semibold text-[#ff9b92]">Delete this enquiry</summary>
-            <form action={deleteEnquiry} className="mt-4">
+          <details>
+            <summary className="cursor-pointer font-bold text-earth">Delete this enquiry</summary>
+            <form action={deleteEnquiry} className="mt-3">
               <input type="hidden" name="id" value={r.id} />
-              <p className="text-sm text-ash">Use this when a customer asks for their details to be removed. This can&rsquo;t be undone. Type <strong className="text-bone">DELETE</strong> to confirm.</p>
+              <p>Use this when a customer asks for their details to be removed. It can&rsquo;t be undone. Type <strong>DELETE</strong> to confirm.</p>
               <input name="confirm" className="field mt-3" autoComplete="off" aria-label="Type DELETE to confirm" />
-              <button className="btn mt-3 border border-ember/60 !py-2 text-sm text-[#ff9b92] hover:bg-ember/10">Delete permanently</button>
+              <button className="btn btn-small mt-3 border-2 border-earth text-earth hover:bg-earth hover:text-white">Delete permanently</button>
             </form>
           </details>
         </div>

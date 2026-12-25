@@ -26,7 +26,7 @@ function useFieldMeta(name: string, state: FormState) {
 function Label({ htmlFor, label, required }: { htmlFor: string; label: string; required?: boolean }) {
   return (
     <label htmlFor={htmlFor} className="field-label">
-      {label} {required ? <span className="text-brass" aria-hidden>*</span> : <span className="font-normal text-smoke">(optional)</span>}
+      {label} {required ? null : <span className="font-normal text-muted">(optional)</span>}
     </label>
   );
 }
@@ -34,7 +34,7 @@ function Label({ htmlFor, label, required }: { htmlFor: string; label: string; r
 function Meta({ error, errorId, hint, hintId }: { error?: string; errorId: string; hint?: string; hintId: string }) {
   return (
     <>
-      {hint && !error && <p id={hintId} className="mt-1.5 text-sm text-smoke">{hint}</p>}
+      {hint && !error && <p id={hintId} className="mt-1.5 text-sm text-muted">{hint}</p>}
       {error && <p id={errorId} className="field-error">{error}</p>}
     </>
   );
@@ -65,13 +65,13 @@ export function TextField({
   );
 }
 
-export function PhoneField({ state, className }: { state: FormState; className?: string }) {
+export function PhoneField({ state, className, defaultValue }: { state: FormState; className?: string; defaultValue?: string }) {
   const { id, error, errorId, hintId } = useFieldMeta("phone", state);
   return (
     <div className={className}>
       <Label htmlFor={id} label="Mobile number" required />
       <div className="flex">
-        <span className="inline-flex items-center rounded-l-xl border border-r-0 border-line bg-panel-2 px-3.5 text-[0.95rem] text-ash">+91</span>
+        <span className="inline-flex items-center rounded-l-[var(--radius-sign)] border-2 border-r-0 border-line bg-mist px-3.5 text-[0.95rem] text-muted">+91</span>
         <input
           id={id}
           name="phone"
@@ -81,10 +81,10 @@ export function PhoneField({ state, className }: { state: FormState; className?:
           required
           placeholder="10-digit mobile"
           maxLength={14}
-          defaultValue={state.values?.phone}
+          defaultValue={state.values?.phone ?? defaultValue}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : hintId}
-          className="field !rounded-l-none"
+          className="field rounded-l-none"
         />
       </div>
       <Meta error={error} errorId={errorId} hint="We'll call or WhatsApp you on this number." hintId={hintId} />
@@ -114,7 +114,7 @@ export function SelectField({
             typeof o === "string" ? <option key={o} value={o}>{o}</option> : <option key={o.value} value={o.value}>{o.label}</option>,
           )}
         </select>
-        <svg className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-ash" viewBox="0 0 20 20" fill="currentColor" aria-hidden><path d="M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z" /></svg>
+        <svg className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-muted" viewBox="0 0 20 20" fill="currentColor" aria-hidden><path d="M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z" /></svg>
       </div>
       <Meta error={error} errorId={errorId} hint={p.hint} hintId={hintId} />
     </div>
@@ -142,7 +142,7 @@ export function DateField({ ...p }: Common & { maxDays?: number }) {
         defaultValue={p.state.values?.[p.name]}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : p.hint ? hintId : undefined}
-        className="field [color-scheme:dark]"
+        className="field"
       />
       <Meta error={error} errorId={errorId} hint={p.hint} hintId={hintId} />
     </div>
@@ -174,7 +174,7 @@ function SubmitButton({ children }: { children: ReactNode }) {
   const { pending } = useFormStatus();
   return (
     <button type="submit" disabled={pending} className="btn-primary w-full sm:w-auto sm:min-w-56">
-      {pending ? <><LoaderCircle className="size-4 animate-spin" aria-hidden /> Sending…</> : children}
+      {pending ? <><LoaderCircle className="size-4 animate-spin" aria-hidden /> Sending</> : children}
     </button>
   );
 }
@@ -199,17 +199,17 @@ export function FormShell({
 
   if (state.status === "ok") {
     return (
-      <div role="status" aria-live="polite" className="rise rounded-2xl border border-ok/40 bg-ok/10 p-6 sm:p-8">
-        <div className="flex size-12 items-center justify-center rounded-full bg-ok text-ink"><Check className="size-6" aria-hidden /></div>
-        <h3 className="mt-5 font-display text-3xl font-semibold uppercase">{successTitle}</h3>
-        <p className="mt-2 text-ash">Reference <span className="font-semibold text-bone">#{state.ref}</span>. {successBody}</p>
+      <div role="status" aria-live="polite" className="border-l-4 border-ok bg-ok/8 p-6 sm:p-8">
+        <div className="flex size-12 items-center justify-center rounded-full bg-ok text-white"><Check className="size-6" aria-hidden /></div>
+        <h3 className="mt-5 h-display text-4xl">{successTitle}</h3>
+        <p className="mt-2 text-lg">Reference <span className="font-semibold text-ink">#{state.ref}</span>. {successBody}</p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           {state.whatsapp && (
             <a href={state.whatsapp} target="_blank" rel="noopener" className="btn-wa">
               <ChatPhoneIcon className="size-5" /> Also send on WhatsApp
             </a>
           )}
-          <Link href="/" className="btn-ghost">Back to home</Link>
+          {state.tracked ? <Link href="/account" className="btn-ghost">Follow it in your account</Link> : <Link href="/account/signup" className="btn-ghost">Create an account to follow it</Link>}
         </div>
       </div>
     );
@@ -227,7 +227,7 @@ export function FormShell({
       className="space-y-6"
     >
       {state.status === "error" && state.message && (
-        <div role="alert" className="rounded-xl border border-ember/50 bg-ember/10 px-4 py-3 text-sm text-[#ffb4ac]">
+        <div role="alert" className="border-l-4 border-earth bg-earth/8 px-4 py-3 font-semibold text-earth">
           {state.message}
         </div>
       )}
@@ -240,7 +240,7 @@ export function FormShell({
       {children}
 
       <div>
-        <label htmlFor={consentId} className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-ash">
+        <label htmlFor={consentId} className="flex cursor-pointer items-start gap-3 ">
           <input
             id={consentId}
             type="checkbox"
@@ -249,11 +249,11 @@ export function FormShell({
             required
             defaultChecked={state.values?.consent === "yes"}
             aria-invalid={consentError ? true : undefined}
-            className="mt-0.5 size-5 shrink-0 cursor-pointer accent-[var(--color-ember)]"
+            className="mt-0.5 size-5 shrink-0 cursor-pointer accent-ink"
           />
           <span>
             I agree that {site.name} may contact me by call, SMS, WhatsApp or email about this request. My details are used only for this and are never sold. See the{" "}
-            <Link href="/privacy" className="text-bone underline underline-offset-2">privacy policy</Link>.
+            <Link href="/privacy" className="link">privacy policy</Link>.
           </span>
         </label>
         {consentError && <p className="field-error">{consentError}</p>}
@@ -261,19 +261,29 @@ export function FormShell({
 
       <div className="flex flex-col gap-5 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <SubmitButton>{submitLabel}</SubmitButton>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ash">
-          <span className="text-smoke">or</span>
-          <a href={whatsappLink(line, fallbackText)} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 hover:text-bone">
-            <ChatPhoneIcon className="size-4 text-[#3ccf74]" /> WhatsApp
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
+          <span>or</span>
+          <a href={whatsappLink(line, fallbackText)} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 hover:text-ink">
+            <ChatPhoneIcon className="size-4 text-[#0f7a43]" /> WhatsApp
           </a>
-          <a href={`tel:${site.phones[line].tel}`} className="inline-flex items-center gap-1.5 hover:text-bone">
-            <Phone className="size-4 text-brass" aria-hidden /> Call
+          <a href={`tel:${site.phones[line].tel}`} className="inline-flex items-center gap-1.5 hover:text-ink">
+            <Phone className="size-4 text-ink" aria-hidden /> Call
           </a>
-          <a href={mailtoLink(`Website enquiry: ${line}`, fallbackText)} className="inline-flex items-center gap-1.5 hover:text-bone">
-            <Mail className="size-4 text-brass" aria-hidden /> Email
+          <a href={mailtoLink(`Website enquiry: ${line}`, fallbackText)} className="inline-flex items-center gap-1.5 hover:text-ink">
+            <Mail className="size-4 text-ink" aria-hidden /> Email
           </a>
         </div>
       </div>
     </form>
+  );
+}
+
+/** Holds the space while a form loads with the visitor's details. */
+export function FormSkeleton() {
+  return (
+    <div className="grid gap-5 sm:grid-cols-2" aria-hidden>
+      {Array.from({ length: 6 }, (_, i) => <div key={i}><div className="mb-2 h-5 w-28 bg-mist" /><div className="h-12 rounded-[var(--radius-sign)] bg-mist" /></div>)}
+      <div className="h-28 rounded-[var(--radius-sign)] bg-mist sm:col-span-2" />
+    </div>
   );
 }

@@ -5,11 +5,11 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} | Royal Enfield Showroom & Service in Suri, Birbhum`,
+    default: `${site.name}: Royal Enfield Showroom and Service in Suri, Birbhum`,
     template: `%s | ${site.name}, Suri`,
   },
   description:
-    "Birbhum Riders is the authorised Royal Enfield dealership on NH 60, Suri, Birbhum. Book a test ride, get an on-road price, finance, exchange, insurance and genuine-parts servicing. Open 7 days, 9 AM – 7 PM.",
+    "Birbhum Riders is the authorised Royal Enfield dealership on NH 60, Suri, Birbhum. Book a test ride, get an on-road price, finance, exchange, insurance and genuine-parts servicing. Open every day, 9 AM to 7 PM.",
   keywords: [
     "Royal Enfield Suri",
     "Royal Enfield Birbhum",
@@ -23,18 +23,19 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     siteName: site.name,
+    images: [{ url: "/scene/suri-0-km.jpg", width: 1200, height: 630, alt: "A motorcycle beside the NH 60 milestone at Suri" }],
   },
   formatDetection: { telephone: true },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0d0d0e",
-  colorScheme: "dark",
+  themeColor: "#f7c51e",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className="antialiased">
+    <html lang="en-IN" className="antialiased" data-scroll-behavior="smooth">
       <body className="min-h-dvh">{children}</body>
     </html>
   );

@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { safeEqual, sign } from "./security";
 
 export const SESSION_COOKIE = "br_staff";
@@ -21,6 +22,7 @@ export function isValidSessionValue(value: string | undefined) {
 }
 
 export async function isStaff() {
+  await connection(); // the expiry check reads the clock, so never prerender it
   const c = await cookies();
   return isValidSessionValue(c.get(SESSION_COOKIE)?.value);
 }

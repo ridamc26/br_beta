@@ -13,7 +13,8 @@ import {
   type FormState,
   type Kind,
 } from "@/lib/enquiry";
-import { notifyShowroom } from "@/lib/notify";
+import { currentCustomer } from "@/lib/account";
+import { mailReceived, mailShowroom, type EnquiryMail } from "@/lib/email";
 import { ipHash } from "@/lib/security";
 import { whatsappLink } from "@/lib/site";
 
@@ -87,23 +88,24 @@ async function submit(kind: Kind | "topic", fd: FormData): Promise<FormState> {
       };
     }
 
+    const customer = await currentCustomer();
     const [row] = await sql<{ id: string }[]>`
       insert into enquiries
-        (kind, name, phone, email, model, preferred_date, preferred_time, reg_number, service_type, message, consent_at, ip_hash)
+        (kind, name, phone, email, model, preferred_date, preferred_time, reg_number, service_type, message, consent_at, ip_hash, customer_id)
       values
         (${finalKind}, ${d.name!}, ${d.phone!}, ${d.email ?? null}, ${d.model ?? null},
          ${d.preferred_date ?? null}, ${d.preferred_time ?? null}, ${d.reg_number ?? null},
-         ${d.service_type ?? null}, ${d.message ?? null}, now(), ${ip})
+         ${d.service_type ?? null}, ${d.message ?? null}, now(), ${ip}, ${customer?.id ?? null})
       returning id`;
     const ref = String(row.id);
 
-    after(() =>
-      notifyShowroom({ id: ref, kind: finalKind, ...(d as { name: string; phone: string }) }).then(() => undefined),
-    );
+    const mail: EnquiryMail = { ...(d as { name: string; phone: string }), id: ref, kind: finalKind };
+    after(() => Promise.all([mailShowroom(mail), mailReceived(mail)]));
 
     return {
       status: "ok",
       ref,
+      tracked: customer !== null,
       whatsapp: whatsappLink(lineFor(finalKind), waText(finalKind, d, ref)),
     };
   } catch (e) {

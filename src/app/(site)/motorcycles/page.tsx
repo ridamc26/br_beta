@@ -2,39 +2,29 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ModelBrowser } from "@/components/model-browser";
 import { ModelCard, PageHero } from "@/components/ui";
-import { categories, models } from "@/lib/models";
+import { getBikes } from "@/lib/catalogue";
+import { categories } from "@/lib/models";
 
 export const metadata: Metadata = {
-  title: "Royal Enfield Motorcycles",
-  description:
-    "See every Royal Enfield model at Birbhum Riders, Suri: Classic 350, Hunter 350, Bullet 350, Meteor 350, Himalayan, Guerrilla 450, the 650 twins and more. Book a test ride or get an on-road price.",
+  title: "Royal Enfield Motorcycles in Suri: Prices, Colours, Specifications",
+  description: "The Royal Enfield range at Birbhum Riders, Suri: Hunter 350, Classic 350, Bullet 350, Himalayan 450, Interceptor 650 and more, with starting prices, colours and specifications.",
   alternates: { canonical: "/motorcycles" },
 };
 
-export default function MotorcyclesPage() {
+export default async function MotorcyclesPage() {
+  const bikes = await getBikes();
   return (
     <>
-      <PageHero
-        eyebrow="Motorcycles"
-        title="The Royal Enfield line-up"
-        intro="From the Hunter 350 to the 650 twins and the Himalayan, see them all in Suri. Choose a model for details, then book a test ride or ask for today's on-road price."
-      >
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <Link href="/test-ride" className="btn-primary">Book a test ride</Link>
-          <Link href="/contact?topic=price" className="btn-ghost">Get an on-road price</Link>
-        </div>
+      <PageHero title="Motorcycles" intro="Choose one for its colours, specifications and starting price. Not every model is on the floor every day, so call before you travel for a particular one.">
+        <Link href="/motorcycles/compare" className="btn-ghost">Compare motorcycles</Link>
       </PageHero>
-
-      <section className="py-16 sm:py-20">
+      <section className="py-10 sm:py-14">
         <div className="container-x">
           <ModelBrowser
-            categories={categories}
-            items={models.map((m) => ({ key: m.slug, category: m.category, node: <ModelCard model={m} /> }))}
+            categories={categories.filter((c) => bikes.some((b) => b.category === c.name))}
+            items={bikes.map((b, i) => ({ key: b.slug, category: b.category, cc: Number(b.cc), price: b.price, weight: b.specs.kerb, seat: b.specs.seat, node: <ModelCard bike={b} eager={i < 3} /> }))}
           />
-          <p className="mt-12 max-w-3xl text-sm leading-relaxed text-smoke">
-            Stock, colours and variants change through the year. Please call or WhatsApp us to check what&rsquo;s available in the showroom today.
-            Prices are not listed here because on-road prices change with insurance, registration and offers; ask us for a current quote.
-          </p>
+          <p className="mt-14 border-t border-line pt-5 text-sm text-muted">Prices are starting ex-showroom prices published by Royal Enfield. Registration and insurance are extra. Ask us for the on-road price in Birbhum.</p>
         </div>
       </section>
     </>

@@ -1,6 +1,7 @@
 import "server-only";
 import { db, ensureSchema, type EnquiryRow } from "./db";
 import { kinds } from "./enquiry";
+export { day, when } from "./dates";
 
 export type Filters = { status?: string; kind?: string; q?: string };
 
@@ -10,7 +11,7 @@ export function cleanFilters(sp: Record<string, string | string[] | undefined>):
   const kind = one(sp.kind);
   const q = one(sp.q)?.trim().slice(0, 60);
   return {
-    status: status && ["new", "contacted", "closed", "all"].includes(status) ? status : undefined,
+    status: status && ["new", "contacted", "confirmed", "closed", "cancelled", "all"].includes(status) ? status : undefined,
     kind: kind && kind in kinds ? kind : undefined,
     q: q || undefined,
   };
@@ -49,12 +50,25 @@ export async function getEnquiry(id: number) {
   return rows[0];
 }
 
-const fmt = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-const fmtDate = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", year: "numeric" });
+export type CustomerRow = { id: string; created_at: Date; name: string; email: string; phone: string; verified: boolean; requests: number; bikes: string | null };
 
-export const when = (d: Date) => fmt.format(new Date(d));
-export const day = (d: Date | string | null) => {
-  if (!d) return "";
-  const date = typeof d === "string" ? new Date(d + "T00:00:00+05:30") : d;
-  return fmtDate.format(date);
-};
+export async function listCustomers(q?: string) {
+  await ensureSchema();
+  const like = q ? `%${q.replace(/[%_\\]/g, (c) => "\\" + c)}%` : null;
+  return db()<CustomerRow[]>`
+    select c.id, c.created_at, c.name, c.email, c.phone, c.verified_at is not null as verified,
+      (select count(*)::int from enquiries e where e.customer_id = c.id) as requests,
+      (select string_agg(g.model || ' ' || g.reg_number, ', ') from garage g where g.customer_id = c.id) as bikes
+    from customers c
+    where ${like}::text is null or c.name ilike ${like} or c.email ilike ${like} or c.phone ilike ${like}
+    order by c.created_at desc limit 200`;
+}
+
+export type OfferRow = { id: string; title: string; body: string; ends_on: Date | null; active: boolean; over: boolean };
+
+export async function listOffers() {
+  await ensureSchema();
+  return db()<OfferRow[]>`
+    select id, title, body, ends_on, active, coalesce(ends_on < (now() at time zone 'Asia/Kolkata')::date, false) as over
+    from offers order by id desc`;
+}

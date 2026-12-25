@@ -18,7 +18,7 @@ function Submit() {
 export function LoginForm() {
   const [state, action] = useActionState<LoginState, FormData>(login, {});
   return (
-    <form action={action} className="mt-6">
+    <form action={action}>
       <label htmlFor="password" className="field-label">Password</label>
       <input id="password" name="password" type="password" autoComplete="current-password" required className="field" aria-invalid={state.error ? true : undefined} aria-describedby={state.error ? "login-err" : undefined} />
       {state.error && <p id="login-err" role="alert" className="field-error">{state.error}</p>}

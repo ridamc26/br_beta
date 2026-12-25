@@ -67,6 +67,7 @@ Email is optional. If you skip this step the site still works: enquiries are sav
 | `ADMIN_PASSWORD` | The staff dashboard password, at least 12 characters. Share it only with showroom staff. |
 | `RESEND_API_KEY` | From step 3 (optional) |
 | `NOTIFY_EMAIL` | From step 3 (optional). Several addresses can be comma-separated once a domain is verified. |
+| `EMAIL_FROM` | Sender for customer emails, e.g. `Birbhum Riders <hello@birbhumriders.com>`. Set it only after the domain is verified in Resend. Until then customer emails and password reset stay off. |
 | `NEXT_PUBLIC_SITE_URL` | Your live address, e.g. `https://birbhum-riders.vercel.app` (fill in after the first deploy, then redeploy) |
 
 5. Click **Deploy**. After about 1–2 minutes you get a live link such as `https://birbhum-riders.vercel.app`.
@@ -83,22 +84,14 @@ Email is optional. If you skip this step the site still works: enquiries are sav
 5. Delete the test enquiry (open it → Delete this enquiry → type DELETE).
 6. Tap the **Call** and **WhatsApp** buttons on your phone to check they open the dealer's numbers.
 
-## 6. Add real photos
+## 6. Motorcycle pictures
 
-Take landscape photos at the showroom (good light, no customers' faces or number plates without permission) and save them as JPG in `public/photos/`:
-
-| File | Shown on |
-|---|---|
-| `public/photos/hero.jpg` | Home page, top right (portrait-ish crop works best) |
-| `public/photos/showroom.jpg` | About page |
-| `public/photos/models/<model>.jpg` | Model cards and pages, e.g. `classic-350.jpg`, `hunter-350.jpg` (names match the page addresses under /motorcycles/) |
-| `public/photos/services/<service>.jpg` | Services page: `sales`, `service`, `parts`, `warranty`, `accessories`, `finance`, `insurance`, `exchange` |
-
-Then commit and push. Vercel redeploys automatically and the photos replace the built-in graphics. Keep each photo under about 1 MB (resize to ~2000 px wide).
+Pictures come from royalenfield.com and are listed in `src/lib/official.ts`. The JPGs in `public/photos/models/` are backups.
 
 ## 7. Everyday changes
 
 - **Phone numbers, email, address, hours:** `src/lib/site.ts`
+- **Prices, notes, hiding a motorcycle, offers:** the staff panel at `/admin`
 - **Motorcycle list and descriptions:** `src/lib/models.ts`
 - **Services text:** `src/lib/services.ts`
 - **Custom domain:** Vercel → Project → Settings → Domains → add the domain and follow the DNS instructions.

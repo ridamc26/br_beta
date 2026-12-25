@@ -3,10 +3,10 @@
 
 export const site = {
   name: "Birbhum Riders",
-  tagline: "Authorised Royal Enfield Dealer · Suri, Birbhum",
+  tagline: "Authorised Royal Enfield dealer in Suri, Birbhum",
   since: "June 2017",
   sinceYear: 2017,
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://birbhum-riders.vercel.app",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://br-beta-alpha.vercel.app",
 
   phones: {
     sales: { display: "+91 74777 70007", tel: "+917477770007", wa: "917477770007" },
@@ -25,9 +25,9 @@ export const site = {
   },
 
   hours: {
-    label: "Open 7 days · 9:00 AM – 7:00 PM",
-    days: "Monday – Sunday",
-    time: "9:00 AM – 7:00 PM",
+    label: "Open every day, 9 AM to 7 PM",
+    days: "Monday to Sunday",
+    time: "9 AM to 7 PM",
     opens: "09:00",
     closes: "19:00",
   },
@@ -52,7 +52,11 @@ export function mailtoLink(subject: string, body: string) {
 
 export const nav = [
   { href: "/motorcycles", label: "Motorcycles" },
+  { href: "/motorcycles/compare", label: "Compare" },
   { href: "/services", label: "Services" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ] as const;
+
+/** Google Maps route from another town to the showroom. */
+export const routeFrom = (town: string) => `${site.maps.directions}&origin=${encodeURIComponent(`${town}, Birbhum, West Bengal`)}`;

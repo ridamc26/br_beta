@@ -1,23 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Check } from "lucide-react";
-import { EnquiryForm, TestRideForm } from "@/components/forms/forms";
-import { ExternalLink, ModelArt, ModelCard } from "@/components/ui";
+import { Suspense } from "react";
+import { EmiCalculator } from "@/components/emi";
+import { FormSkeleton } from "@/components/forms/fields";
+import { MyEnquiryForm, MyTestRideForm } from "@/components/forms/mine";
+import { ModelStage } from "@/components/model-stage";
+import { SaveBike } from "@/components/save-bike";
+import { ModelCard, Price, SectionHeading } from "@/components/ui";
 import { ChatPhoneIcon } from "@/components/whatsapp-icon";
+import { getBikes } from "@/lib/catalogue";
 import { getModel, models, officialUrl } from "@/lib/models";
 import { whatsappLink } from "@/lib/site";
+import { specRows } from "@/lib/specs";
+
+// Known models are prerendered. Any other address waits for the server, which shows "not found".
+export const instant = false;
 
 export function generateStaticParams() {
   return models.map((m) => ({ slug: m.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/motorcycles/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
-  const m = getModel(slug);
+  const m = getModel((await params).slug);
   if (!m) return {};
   return {
-    title: `${m.name} in Suri, Birbhum`,
+    title: `${m.name} in Suri: Price, Colours, Test Ride`,
     description: `${m.name} at Birbhum Riders, Suri. ${m.blurb} Book a test ride or get the on-road price.`,
     alternates: { canonical: `/motorcycles/${m.slug}` },
   };
@@ -25,78 +33,81 @@ export async function generateMetadata({ params }: PageProps<"/motorcycles/[slug
 
 export default async function ModelPage({ params }: PageProps<"/motorcycles/[slug]">) {
   const { slug } = await params;
-  const m = getModel(slug);
-  if (!m) notFound();
-
-  const related = models.filter((x) => x.category === m.category && x.slug !== m.slug).slice(0, 3);
-  const fill = related.length < 3 ? models.filter((x) => x.slug !== m.slug && !related.includes(x)).slice(0, 3 - related.length) : [];
+  const bikes = await getBikes();
+  const b = bikes.find((x) => x.slug === slug);
+  if (!b) notFound();
+  const others = bikes.filter((x) => x.slug !== b.slug);
+  const related = [...others.filter((x) => x.category === b.category), ...others.filter((x) => x.category !== b.category && x.cc === b.cc), ...others].filter((x, i, a) => a.indexOf(x) === i).slice(0, 3);
 
   return (
     <>
-      <section className="grain relative overflow-hidden border-b border-line bg-ink">
-        <div className="container-x relative grid gap-10 py-10 sm:py-16 lg:grid-cols-2 lg:items-center">
-          <div>
-            <Link href="/motorcycles" className="inline-flex items-center gap-2 text-sm text-ash hover:text-bone">
-              <ArrowLeft className="size-4" aria-hidden /> All motorcycles
-            </Link>
-            <p className="eyebrow mt-8">{m.category}</p>
-            <h1 className="h-display mt-3 text-[clamp(3rem,8vw,6rem)]">{m.name}</h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-ash">{m.blurb}</p>
-            <ul className="mt-6 flex flex-wrap gap-2">
-              {m.goodFor.map((g) => (
-                <li key={g} className="inline-flex items-center gap-1.5 rounded-full border border-line px-3.5 py-1.5 text-sm text-bone">
-                  <Check className="size-3.5 text-brass" aria-hidden /> {g}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <a href="#test-ride" className="btn-primary">Book a test ride</a>
-              <a
-                href={whatsappLink("sales", `Hi Birbhum Riders, I'm interested in the ${m.name}. Could you share the on-road price and available colours?`)}
-                target="_blank"
-                rel="noopener"
-                className="btn-ghost"
-              >
-                <ChatPhoneIcon className="size-5 text-[#3ccf74]" /> Price on WhatsApp
-              </a>
-            </div>
-          </div>
-          <ModelArt model={m} className="aspect-[4/3] w-full rounded-[24px] border border-line" />
-        </div>
-      </section>
-
-      <section className="py-16 sm:py-20">
-        <div className="container-x grid gap-12 lg:grid-cols-[1fr_0.75fr]">
-          <div id="test-ride" className="scroll-mt-28">
-            <p className="eyebrow">Ride it first</p>
-            <h2 className="h-display mt-3 text-4xl sm:text-5xl">Book a {m.name} test ride</h2>
-            <p className="mt-3 text-ash">Share your details and preferred time. We&rsquo;ll call to confirm. Please bring your driving licence.</p>
-            <div className="card mt-8 p-6 sm:p-8">
-              <TestRideForm defaultModel={m.name} />
-            </div>
-          </div>
-
-          <aside className="space-y-6">
-            <div className="card p-6 sm:p-8">
-              <h2 className="font-display text-2xl font-semibold uppercase">On-road price & EMI</h2>
-              <p className="mt-2 text-ash">Ask for today&rsquo;s on-road price in Suri, including insurance and registration, with finance and exchange options.</p>
-              <div className="mt-6"><EnquiryForm defaultKind="price" defaultModel={m.name} /></div>
-            </div>
-            <div className="card p-6">
-              <h2 className="font-display text-lg font-semibold uppercase">Full specifications</h2>
-              <p className="mt-2 text-sm text-ash">Engine, dimensions, colours and features are listed on Royal Enfield&rsquo;s official page.</p>
-              <div className="mt-4"><ExternalLink href={officialUrl(m)}>{m.name} on royalenfield.com</ExternalLink></div>
-            </div>
-          </aside>
-        </div>
-      </section>
-
-      <section className="border-t border-line bg-ink py-16 sm:py-20">
+      <section className="border-b-2 border-ink pb-12 pt-6 sm:pb-16">
         <div className="container-x">
-          <h2 className="h-display text-4xl">You might also like</h2>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {[...related, ...fill].map((r) => <ModelCard key={r.slug} model={r} />)}
+          <Link href="/motorcycles" className="link">All motorcycles</Link>
+          <div className="mt-4 grid items-end gap-8 lg:grid-cols-[1.55fr_1fr] lg:gap-14">
+            <ModelStage bike={b} />
+            <div>
+              <h1 className="h-display text-[clamp(3.2rem,7vw,6rem)]">{b.name}</h1>
+              <Price bike={b} className="mt-2 block text-xl text-muted" />
+              {b.price && <p className="text-sm text-muted">Starting ex-showroom price. Registration and insurance are extra.</p>}
+              {b.note && <p className="mt-3 inline-block bg-cap px-2 py-0.5 font-bold">{b.note}</p>}
+              <p className="mt-4 text-lg">{b.blurb}</p>
+              <p className="mt-3 text-muted">Good for {b.goodFor.map((g) => g.toLowerCase().replace("royal enfield", "Royal Enfield")).join(", ")}.</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <a href="#test-ride" className="btn-primary">Book a test ride</a>
+                <a href={whatsappLink("sales", `Hi Birbhum Riders, I'm interested in the ${b.name}. Could you share the on-road price and the colours you have?`)} target="_blank" rel="noopener" className="btn-wa"><ChatPhoneIcon className="size-5" /> Ask the on-road price</a>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+                <Suspense fallback={<span className="link min-h-11 content-center">Save this motorcycle</span>}><SaveBike slug={b.slug} /></Suspense>
+                <Link className="link" href={`/motorcycles/compare?bikes=${b.slug},${related[0]?.slug ?? ""}`}>Compare it</Link>
+              </div>
+            </div>
           </div>
+        </div>
+      </section>
+
+      <section className="py-14 sm:py-20">
+        <div className="container-x grid gap-10 lg:grid-cols-[1fr_1.55fr] lg:gap-14">
+          <SectionHeading title="Specifications" />
+          <div>
+            <dl className="border-t-2 border-ink">
+              {specRows(b).map(([k, v]) => (
+                <div key={k} className="grid grid-cols-[9rem_1fr] gap-4 border-b border-line py-3 sm:grid-cols-[14rem_1fr]"><dt className="text-muted">{k}</dt><dd className="font-bold">{v}</dd></div>
+              ))}
+            </dl>
+            <p className="mt-4 text-sm text-muted">Published by Royal Enfield and may vary by variant. <a className="link" href={officialUrl(b)} target="_blank" rel="noopener">{b.name} on royalenfield.com</a></p>
+          </div>
+        </div>
+      </section>
+
+      {b.price && (
+        <section className="border-y-2 border-ink bg-mist py-14 sm:py-20">
+          <div className="container-x">
+            <SectionHeading title="What it costs a month" />
+            <div className="mt-8"><EmiCalculator bikes={[{ slug: b.slug, name: b.name, price: b.price }]} fixed={b.slug} /></div>
+          </div>
+        </section>
+      )}
+
+      <section className="py-14 sm:py-20">
+        <div className="container-x grid gap-14 lg:grid-cols-2 lg:gap-16">
+          <div id="test-ride">
+            <h2 className="h-display text-4xl sm:text-5xl">Ride the {b.name}</h2>
+            <p className="mb-8 mt-3 text-muted">Choose a day and we will call to confirm it. Bring your driving licence.</p>
+            <Suspense fallback={<FormSkeleton />}><MyTestRideForm defaultModel={b.name} /></Suspense>
+          </div>
+          <div id="price" className="lg:border-l lg:border-line lg:pl-16">
+            <h2 className="h-display text-4xl sm:text-5xl">Get the on-road price</h2>
+            <p className="mb-8 mt-3 text-muted">With registration and insurance in Birbhum, and your exchange value if you have a bike to trade.</p>
+            <Suspense fallback={<FormSkeleton />}><MyEnquiryForm defaultKind="price" defaultModel={b.name} /></Suspense>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t-2 border-ink py-14 sm:py-20">
+        <div className="container-x">
+          <h2 className="h-display text-4xl sm:text-5xl">Look at these too</h2>
+          <div className="mt-8 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{related.map((r) => <ModelCard key={r.slug} bike={r} />)}</div>
         </div>
       </section>
     </>

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { MobileBar } from "@/components/mobile-bar";
@@ -41,12 +42,13 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
     <>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-brass focus:px-4 focus:py-2 focus:font-semibold focus:text-ink"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-ink focus:px-4 focus:py-2 focus:font-bold focus:text-white"
       >
         Skip to content
       </a>
-      <Header />
-      <main id="main">{children}</main>
+      {/* The header reads the address, which is unknown while a [slug] template is rebuilt. */}
+      <Suspense fallback={<div className="h-[4.625rem] border-b-2 border-ink bg-cap" />}><Header /></Suspense>
+      <main id="main" className="overflow-x-clip">{children}</main>
       <Footer />
       <MobileBar />
       <script
