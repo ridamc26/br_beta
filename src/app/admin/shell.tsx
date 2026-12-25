@@ -14,12 +14,12 @@ async function Guard({ children }: { children: ReactNode }) {
 export function StaffShell({ current, children }: { current: string; children: ReactNode }) {
   return (
     <>
-      <header className="border-b-2 border-ink bg-cap">
+      <header className="on-dark bg-enamel text-white">
         <div className="container-x flex min-h-[4.5rem] flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2">
           <Link href="/admin" aria-label="Staff home"><Wordmark /></Link>
           <nav aria-label="Staff" className="order-last -mx-3 flex w-full overflow-x-auto lg:order-none lg:mx-0 lg:w-auto">
             {tabs.map(([href, label]) => (
-              <Link key={href} href={href} aria-current={current === href ? "page" : undefined} className="min-h-11 content-center border-b-[3px] border-transparent px-3 font-bold hover:border-ink/40 aria-[current=page]:border-ink">{label}</Link>
+              <Link key={href} href={href} aria-current={current === href ? "page" : undefined} className="min-h-11 content-center border-b-2 border-transparent px-3 font-semibold hover:border-white/50 aria-[current=page]:border-gold-light">{label}</Link>
             ))}
           </nav>
           <div className="flex items-center gap-5">

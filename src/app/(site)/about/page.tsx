@@ -32,17 +32,17 @@ export default function AboutPage() {
             </div>
           </div>
           <Milestone cap={<span className="text-3xl">NH 60</span>} className="mx-auto w-56 lg:w-64">
-            <span lang="bn" className="block font-display text-4xl font-bold leading-tight">সিউড়ি</span>
-            <span className="block font-display text-3xl font-extrabold leading-tight">Suri</span>
-            <span className="mt-1 block font-display text-2xl font-bold leading-none">since {site.sinceYear}</span>
+            <span lang="bn" className="block font-stone text-4xl font-bold leading-tight">সিউড়ি</span>
+            <span className="block font-stone text-3xl font-extrabold leading-tight">Suri</span>
+            <span className="mt-1 block font-stone text-2xl font-bold leading-none">since {site.sinceYear}</span>
           </Milestone>
         </div>
       </section>
-      <section className="border-y-2 border-ink bg-mist py-14 sm:py-20">
+      <section className="border-y border-ink bg-mist py-14 sm:py-20">
         <div className="container-x">
           <SectionHeading title="What to expect from us" />
           <dl className="mt-8 grid gap-x-12 sm:grid-cols-2">
-            {values.map((v) => <div key={v.title} className="border-t-2 border-ink py-5"><dt className="h-small text-2xl">{v.title}</dt><dd className="mt-1 max-w-[48ch] text-lg text-muted">{v.body}</dd></div>)}
+            {values.map((v) => <div key={v.title} className="border-t border-ink py-5"><dt className="h-small text-2xl">{v.title}</dt><dd className="mt-1 max-w-[48ch] text-lg text-muted">{v.body}</dd></div>)}
           </dl>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/test-ride" className="btn-primary">Book a test ride</Link>

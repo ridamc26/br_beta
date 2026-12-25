@@ -19,11 +19,11 @@ async function Customers({ searchParams }: { searchParams: PageProps<"/admin/cus
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><h1 className="h-display text-5xl">Customers</h1><p className="mt-2 text-muted">People with an account on the website.</p></div>
+        <div><h1 className="h-display text-4xl">Customers</h1><p className="mt-2 text-muted">People with an account on the website.</p></div>
         <form className="flex gap-2"><input name="q" defaultValue={q} aria-label="Search customers" placeholder="Name, email or mobile" className="field sm:w-72" /><button className="btn-primary">Search</button></form>
       </div>
-      {rows.length === 0 ? <p className="mt-6 border-t-2 border-ink pt-4">{q ? "Nobody matches that search." : "No accounts yet."}</p> : (
-        <ul className="mt-6 border-t-2 border-ink">
+      {rows.length === 0 ? <p className="mt-6 border-t border-ink pt-4">{q ? "Nobody matches that search." : "No accounts yet."}</p> : (
+        <ul className="mt-6 border-t border-ink">
           {rows.map((c) => (
             <li key={c.id} className="grid gap-x-8 gap-y-1 border-b border-line py-4 lg:grid-cols-[1.2fr_1.5fr_1.4fr_auto] lg:items-center">
               <div><p className="text-lg font-bold">{c.name}</p><p className="text-sm text-muted">Joined {day(c.created_at)}</p></div>

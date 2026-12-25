@@ -19,9 +19,9 @@ async function List({ searchParams }: { searchParams: PageProps<"/admin/motorcyc
   const [sp, bikes] = await Promise.all([searchParams, allBikes()]);
   return (
     <>
-      <h1 className="h-display text-5xl">Motorcycles</h1>
+      <h1 className="h-display text-4xl">Motorcycles</h1>
       <p className="mt-2 max-w-[70ch] text-muted">Changes reach the website within a few seconds. Refresh the page to see them. Leave the price empty to use Royal Enfield&rsquo;s published starting price.</p>
-      <ul className="mt-6 border-t-2 border-ink">
+      <ul className="mt-6 border-t border-ink">
         {bikes.map((b) => {
           const base = official(b.slug).price;
           return (

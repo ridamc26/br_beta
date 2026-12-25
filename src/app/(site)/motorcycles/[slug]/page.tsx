@@ -53,16 +53,16 @@ export default async function ModelPage({ params }: PageProps<"/motorcycles/[slu
 
   return (
     <>
-      <section className="border-b-2 border-ink pb-12 pt-6 sm:pb-16">
+      <section className="dawn pb-12 pt-6 sm:pb-16">
         <div className="container-x">
           <Link href="/motorcycles" className="link">All motorcycles</Link>
           <div className="mt-4 grid items-center gap-8 lg:grid-cols-[1.55fr_1fr] lg:gap-14">
             <ModelStage bike={b} />
             <div>
-              <h1 className="h-display text-[clamp(3.2rem,7vw,6rem)]">{b.name}</h1>
+              <h1 className="h-display text-[clamp(2.8rem,5.6vw,5rem)]">{b.name}</h1>
               <Price bike={b} className="mt-2 block text-xl text-muted" />
               {b.price && <p className="text-sm text-muted">Starting ex-showroom price. Registration and insurance are extra.</p>}
-              {b.note && <p className="mt-3 inline-block bg-cap px-2 py-0.5 font-bold">{b.note}</p>}
+              {b.note && <p className="mt-3 inline-block bg-gold-soft px-2 py-0.5 font-bold">{b.note}</p>}
               <p className="mt-4 text-lg">{b.blurb}</p>
               <p className="mt-3 text-muted">Good for {b.goodFor.map((g) => g.toLowerCase().replace("royal enfield", "Royal Enfield")).join(", ")}.</p>
               <div className="mt-6 flex flex-wrap gap-3">
@@ -79,21 +79,22 @@ export default async function ModelPage({ params }: PageProps<"/motorcycles/[slu
       </section>
 
       <section className="py-14 sm:py-20">
-        <div className="container-x grid gap-10 lg:grid-cols-[1fr_1.55fr] lg:gap-14">
+        <div className="container-x">
           <SectionHeading title="Specifications" />
+          <div className="pinstripe mt-6" aria-hidden />
           <div>
-            <dl className="border-t-2 border-ink">
+            <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-7 lg:grid-cols-4">
               {specRows(b).map(([k, v]) => (
-                <div key={k} className="grid grid-cols-[9rem_1fr] gap-4 border-b border-line py-3 sm:grid-cols-[14rem_1fr]"><dt className="text-muted">{k}</dt><dd className="font-bold">{v}</dd></div>
+                <div key={k}><dt className="text-muted">{k}</dt><dd className="h-small mt-0.5 text-xl sm:text-2xl">{v}</dd></div>
               ))}
             </dl>
-            <p className="mt-4 text-sm text-muted">Published by Royal Enfield and may vary by variant. <a className="link" href={officialUrl(b)} target="_blank" rel="noopener">{b.name} on royalenfield.com</a></p>
+            <p className="mt-9 text-sm text-muted">Published by Royal Enfield and may vary by variant. <a className="link" href={officialUrl(b)} target="_blank" rel="noopener">{b.name} on royalenfield.com</a></p>
           </div>
         </div>
       </section>
 
       {b.price && (
-        <section className="border-y-2 border-ink bg-mist py-14 sm:py-20">
+        <section className="bg-mist py-14 sm:py-20">
           <div className="container-x">
             <SectionHeading title="What it costs a month" />
             <div className="mt-8"><EmiCalculator bikes={[{ slug: b.slug, name: b.name, price: b.price }]} fixed={b.slug} /></div>
@@ -104,21 +105,21 @@ export default async function ModelPage({ params }: PageProps<"/motorcycles/[slu
       <section className="py-14 sm:py-20">
         <div className="container-x grid gap-14 lg:grid-cols-2 lg:gap-16">
           <div id="test-ride">
-            <h2 className="h-display text-4xl sm:text-5xl">Ride the {b.name}</h2>
+            <h2 className="h-display text-3xl sm:text-4xl">Ride the {b.name}</h2>
             <p className="mb-8 mt-3 text-muted">Choose a day and we will call to confirm it. Bring your driving licence.</p>
             <Suspense fallback={<FormSkeleton />}><MyTestRideForm defaultModel={b.name} /></Suspense>
           </div>
           <div id="price" className="lg:border-l lg:border-line lg:pl-16">
-            <h2 className="h-display text-4xl sm:text-5xl">Get the on-road price</h2>
+            <h2 className="h-display text-3xl sm:text-4xl">Get the on-road price</h2>
             <p className="mb-8 mt-3 text-muted">With registration and insurance in Birbhum, and your exchange value if you have a bike to trade.</p>
             <Suspense fallback={<FormSkeleton />}><MyEnquiryForm defaultKind="price" defaultModel={b.name} /></Suspense>
           </div>
         </div>
       </section>
 
-      <section className="border-t-2 border-ink py-14 sm:py-20">
+      <section className="bg-mist py-14 sm:py-20">
         <div className="container-x">
-          <h2 className="h-display text-4xl sm:text-5xl">Look at these too</h2>
+          <h2 className="h-display text-3xl sm:text-4xl">Look at these too</h2>
           <div className="mt-8 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{related.map((r) => <ModelCard key={r.slug} bike={r} />)}</div>
         </div>
       </section>

@@ -17,10 +17,10 @@ async function Offers({ searchParams }: { searchParams: PageProps<"/admin/offers
   return (
     <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr]">
       <div>
-        <h1 className="h-display text-5xl">Offers</h1>
+        <h1 className="h-display text-4xl">Offers</h1>
         <p className="mt-2 text-muted">Live offers appear on the home page. They disappear by themselves after the last day.</p>
-        {offers.length === 0 ? <p className="mt-6 border-t-2 border-ink pt-4">No offers yet. Add the first one with the form.</p> : (
-          <ul className="mt-6 border-t-2 border-ink">
+        {offers.length === 0 ? <p className="mt-6 border-t border-ink pt-4">No offers yet. Add the first one with the form.</p> : (
+          <ul className="mt-6 border-t border-ink">
             {offers.map((o) => (
               <li key={o.id} className="flex flex-wrap items-start justify-between gap-4 border-b border-line py-4">
                 <div className="min-w-0 flex-1">
@@ -39,7 +39,7 @@ async function Offers({ searchParams }: { searchParams: PageProps<"/admin/offers
         )}
       </div>
       <form action={addOffer} className="space-y-4 lg:border-l lg:border-line lg:pl-12">
-        <h2 className="h-small text-3xl">Add an offer</h2>
+        <h2 className="h-small text-2xl">Add an offer</h2>
         {sp.saved && <p role="status" className="font-bold text-ok">Offer added to the home page.</p>}
         {sp.bad && <p role="alert" className="font-bold text-earth">Enter a title and a description of at least 3 letters.</p>}
         <label className="block"><span className="field-label">Title</span><input name="title" required minLength={3} maxLength={80} className="field" /></label>

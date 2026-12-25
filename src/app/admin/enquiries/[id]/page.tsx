@@ -50,7 +50,7 @@ async function Detail({ params }: { params: PageProps<"/admin/enquiries/[id]">["
   return (
     <div className="mt-5">
       <p className="flex flex-wrap items-center gap-3"><StatusBadge status={r.status} /><strong>{kind}</strong><span className="text-muted">#{r.id}</span></p>
-      <h1 className="h-display mt-2 text-5xl">{r.name}</h1>
+      <h1 className="h-display mt-2 text-4xl">{r.name}</h1>
       <div className="mt-5 flex flex-wrap gap-2">
         <a href={`tel:+91${r.phone}`} className="btn-primary"><Phone className="size-4" aria-hidden /> Call</a>
         <a href={`https://wa.me/91${r.phone}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener" className="btn-wa">WhatsApp</a>
@@ -59,7 +59,7 @@ async function Detail({ params }: { params: PageProps<"/admin/enquiries/[id]">["
 
       <div className="mt-8 grid gap-12 lg:grid-cols-[1.4fr_1fr]">
         <div>
-          <dl className="border-t-2 border-ink">
+          <dl className="border-t border-ink">
             {rows.filter(([, v]) => v).map(([k, v]) => (
               <div key={k} className="grid grid-cols-[9.5rem_1fr] gap-4 border-b border-line py-3"><dt className="text-muted">{k}</dt><dd className="min-w-0 break-words font-bold">{v}</dd></div>
             ))}
@@ -75,7 +75,7 @@ async function Detail({ params }: { params: PageProps<"/admin/enquiries/[id]">["
 
         <div className="space-y-10">
           {booking && (
-            <section className="border-2 border-ink p-5">
+            <section className="border border-ink p-5">
               <h2 className="h-small mb-4 text-2xl">{r.status === "confirmed" ? "Change the booking" : "Confirm the booking"}</h2>
               <ConfirmForm id={String(r.id)} date={wanted} hasEmail={Boolean(r.email)} confirmed={r.status === "confirmed"} />
             </section>
@@ -85,7 +85,7 @@ async function Detail({ params }: { params: PageProps<"/admin/enquiries/[id]">["
             <h2 className="h-small text-2xl">Status</h2>
             <div className="mt-3 flex flex-wrap gap-2">
               {(["new", "contacted", "closed", "cancelled"] as const).map((s) => (
-                <button key={s} name="status" value={s} aria-pressed={r.status === s} className="min-h-11 cursor-pointer rounded-[var(--radius-sign)] border-2 border-ink px-3.5 font-bold hover:bg-mist aria-pressed:bg-ink aria-pressed:text-white">{statusLabels[s]}</button>
+                <button key={s} name="status" value={s} aria-pressed={r.status === s} className="min-h-11 cursor-pointer rounded-[var(--radius-sign)] border border-ink px-3.5 font-bold hover:bg-mist aria-pressed:bg-ink aria-pressed:text-white">{statusLabels[s]}</button>
               ))}
             </div>
             <label className="mt-3 flex items-center gap-2"><input type="checkbox" name="notify" value="yes" className="size-5 accent-ink" /> Email the customer when I close or cancel this</label>

@@ -8,7 +8,7 @@ function Slider({ label, value, min, max, step, show, onChange }: { label: strin
   const id = useId();
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-4"><label htmlFor={id} className="font-bold">{label}</label><output htmlFor={id} className="font-display text-2xl font-bold tabular-nums">{show}</output></div>
+      <div className="flex items-baseline justify-between gap-4"><label htmlFor={id} className="font-bold">{label}</label><output htmlFor={id} className="font-display text-xl font-semibold tabular-nums">{show}</output></div>
       <input id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={show} onChange={(e) => onChange(Number(e.target.value))} className="slider mt-1" style={{ "--fill": `${((value - min) / (max - min)) * 100}%` } as CSSProperties} />
     </div>
   );
@@ -44,16 +44,16 @@ export function EmiCalculator({ bikes, fixed }: { bikes: EmiBike[]; fixed?: stri
         <Slider label="Pay over" value={months} min={12} max={60} step={6} show={`${months} months`} onChange={setMonths} />
         <Slider label="Interest rate, a year" value={rate} min={7} max={20} step={0.25} show={`${rate}%`} onChange={setRate} />
       </div>
-      <div className="flex flex-col rounded-[var(--radius-sign)] border-2 border-ink bg-paper p-6 sm:p-8">
-        <p className="text-muted">You pay about</p>
-        <p className="h-display mt-1 text-[clamp(3rem,6vw,4.6rem)] tabular-nums" aria-live="polite">{rupees(monthly)}</p>
-        <p className="font-bold">a month for {months} months</p>
-        <dl className="mt-5 border-t border-line text-[0.98rem] [&>div]:flex [&>div]:justify-between [&>div]:gap-4 [&>div]:border-b [&>div]:border-line [&>div]:py-2 [&_dd]:font-bold [&_dd]:tabular-nums [&_dt]:text-muted">
+      <div className="flex flex-col on-dark bg-enamel p-6 text-white sm:p-9">
+        <p className="text-white/85">You pay about</p>
+        <p className="h-display mt-1 text-[clamp(2.9rem,5.4vw,4.4rem)] tabular-nums text-gold-light" aria-live="polite">{rupees(monthly)}</p>
+        <p className="mt-2 font-bold">a month for {months} months</p>
+        <dl className="mt-5 border-t border-white/25 text-[0.98rem] [&>div]:flex [&>div]:justify-between [&>div]:gap-4 [&>div]:border-b [&>div]:border-white/25 [&>div]:py-2 [&_dd]:font-bold [&_dd]:tabular-nums [&_dt]:text-white/85">
           <div><dt>Loan amount</dt><dd>{rupees(loan)}</dd></div>
           <div><dt>Total interest</dt><dd>{rupees(interest)}</dd></div>
         </dl>
         <Link href={`/contact?topic=finance&model=${bike.slug}`} className="btn-primary mt-6">Ask us about this loan</Link>
-        <p className="mt-4 text-sm text-muted">An estimate on the starting ex-showroom price. Registration, insurance and lender charges are extra, and your lender sets the final rate.</p>
+        <p className="mt-4 text-sm text-white/85">An estimate on the starting ex-showroom price. Registration, insurance and lender charges are extra, and your lender sets the final rate.</p>
       </div>
     </div>
   );

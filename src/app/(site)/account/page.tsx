@@ -44,7 +44,7 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
       <div className="container-x py-12">
         {note && <p role="status" className="mb-8 border-l-4 border-ok bg-ok/8 px-4 py-3 font-semibold text-ok">{note}</p>}
         {!c.verified && customerEmailReady() && (
-          <form action={resendVerification} className="mb-8 border-l-4 border-cap-deep bg-cap/20 px-4 py-3">
+          <form action={resendVerification} className="mb-8 bg-gold-soft px-4 py-3">
             Confirm {c.email} to see earlier requests here too. <button className="link cursor-pointer">Send the link again</button>
           </form>
         )}
@@ -52,11 +52,11 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
         <div className="grid gap-14 lg:grid-cols-[1.7fr_1fr] lg:gap-16">
           <div className="space-y-14">
             <section aria-labelledby="req">
-              <h2 id="req" className="h-display text-4xl sm:text-5xl">Bookings and requests</h2>
+              <h2 id="req" className="h-display text-3xl sm:text-4xl">Bookings and requests</h2>
               {requests.length === 0 ? (
-                <p className="mt-4 border-t-2 border-ink pt-4 text-lg">Nothing yet. When you book a test ride or a service while signed in, you can follow it here.</p>
+                <p className="mt-4 border-t border-ink pt-4 text-lg">Nothing yet. When you book a test ride or a service while signed in, you can follow it here.</p>
               ) : (
-                <ul className="mt-5 border-t-2 border-ink">
+                <ul className="mt-5 border-t border-ink">
                   {requests.map((r) => {
                     const [label, line] = words[r.status];
                     return (
@@ -66,10 +66,10 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
                           <p className="text-muted">Reference #{r.id}, sent {day(r.created_at)}{r.reg_number ? `, ${r.reg_number}` : ""}</p>
                           {r.status === "confirmed" && r.confirmed_date ? <p className="mt-1.5 text-lg font-bold">{day(r.confirmed_date)} at {r.confirmed_time}</p>
                             : r.preferred_date && r.status !== "closed" && r.status !== "cancelled" ? <p className="mt-1.5">You asked for {day(r.preferred_date)}{r.preferred_time ? `, ${r.preferred_time.toLowerCase()}` : ""}</p> : null}
-                          {r.reply && <p className="mt-1.5 border-l-4 border-cap pl-3">{r.reply}</p>}
+                          {r.reply && <p className="mt-1.5 border-l-4 border-gold pl-3">{r.reply}</p>}
                         </div>
                         <div className="sm:text-right">
-                          <p><strong className={`inline-block px-2 py-0.5 ${r.status === "confirmed" ? "bg-ok text-white" : r.status === "new" || r.status === "contacted" ? "bg-cap" : "bg-mist"}`}>{label}</strong></p>
+                          <p><strong className={`inline-block px-2 py-0.5 ${r.status === "confirmed" ? "bg-ok text-white" : r.status === "new" || r.status === "contacted" ? "bg-gold-soft" : "bg-mist"}`}>{label}</strong></p>
                           {line && <p className="mt-1 text-sm text-muted">{line}</p>}
                           {(r.status === "new" || r.status === "contacted" || r.status === "confirmed") && (
                             <form action={cancelRequest}><input type="hidden" name="id" value={r.id} /><button className="link min-h-11 cursor-pointer text-sm" aria-label={`Cancel request ${r.id}`}>Cancel</button></form>
@@ -83,12 +83,12 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
             </section>
 
             <section aria-labelledby="sav">
-              <h2 id="sav" className="h-display text-4xl sm:text-5xl">Saved motorcycles</h2>
+              <h2 id="sav" className="h-display text-3xl sm:text-4xl">Saved motorcycles</h2>
               {savedBikes.length === 0 ? (
-                <p className="mt-4 border-t-2 border-ink pt-4 text-lg">Open any <Link href="/motorcycles" className="link">motorcycle</Link> and choose &ldquo;Save this motorcycle&rdquo; to keep it here.</p>
+                <p className="mt-4 border-t border-ink pt-4 text-lg">Open any <Link href="/motorcycles" className="link">motorcycle</Link> and choose &ldquo;Save this motorcycle&rdquo; to keep it here.</p>
               ) : (
                 <>
-                  <ul className="mt-5 grid gap-6 border-t-2 border-ink pt-6 sm:grid-cols-3">
+                  <ul className="mt-5 grid gap-6 border-t border-ink pt-6 sm:grid-cols-3">
                     {savedBikes.map((b) => (
                       <li key={b.slug}>
                         <Link href={`/motorcycles/${b.slug}`} className="group block"><BikeImage bike={b} sizes="260px" /><span className="h-small mt-3 block text-xl group-hover:underline">{b.name}</span></Link>
@@ -104,10 +104,10 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
 
           <div className="space-y-12">
             <section aria-labelledby="gar">
-              <h2 id="gar" className="h-small text-3xl">Your motorcycles</h2>
+              <h2 id="gar" className="h-small text-2xl">Your motorcycles</h2>
               <p className="mt-1 text-muted">Add the bikes you own and the service form fills itself in.</p>
               {garage.length > 0 && (
-                <ul className="mt-4 border-t-2 border-ink">
+                <ul className="mt-4 border-t border-ink">
                   {garage.map((g) => (
                     <li key={g.id} className="flex items-center justify-between gap-4 border-b border-line py-2">
                       <span><strong>{g.model}</strong><br />{g.reg_number}</span>
@@ -119,7 +119,7 @@ async function Account({ searchParams }: { searchParams: PageProps<"/account">["
               <div className="mt-5"><GarageForm /></div>
             </section>
             <section aria-labelledby="det">
-              <h2 id="det" className="h-small text-3xl">Your details</h2>
+              <h2 id="det" className="h-small text-2xl">Your details</h2>
               <p className="mb-4 mt-1 break-words text-muted">Signed in as {c.email}</p>
               <DetailsForm name={c.name} phone={c.phone} />
             </section>

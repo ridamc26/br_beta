@@ -36,13 +36,13 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
 
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h1 className="h-display text-4xl sm:text-5xl">Enquiries</h1>
+          <h1 className="h-display text-3xl sm:text-4xl">Enquiries</h1>
           <p className="mt-1 text-muted">Test rides, service bookings and questions from the website.</p>
         </div>
         <a href={exportHref} className="btn-ghost btn-small"><Download className="size-4" aria-hidden /> Download for Excel</a>
       </div>
 
-      <dl className="mt-6 grid grid-cols-2 border-y-2 border-ink lg:grid-cols-4 lg:[&>div+div]:border-l lg:[&>div+div]:border-line lg:[&>div+div]:pl-6">
+      <dl className="mt-6 grid grid-cols-2 border-y border-ink lg:grid-cols-4 lg:[&>div+div]:border-l lg:[&>div+div]:border-line lg:[&>div+div]:pl-6">
         {[["New, not contacted", s.new], ["Received today", s.today], ["Last 7 days", s.week], ["All time", s.total]].map(([label, n]) => (
           <div key={String(label)} className="py-3"><dt className="text-muted">{label}</dt><dd className="font-display text-4xl font-bold leading-none">{String(n)}</dd></div>
         ))}
@@ -52,7 +52,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
         <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
           {[...Object.entries(statusLabels), ["all", "All"]].map(([v, l]) => (
             <Link key={v} href={qs({ status: v })} aria-current={status === v ? "page" : undefined}
-              className="min-h-11 content-center rounded-[var(--radius-sign)] border-2 border-ink px-3.5 font-bold hover:bg-mist aria-[current=page]:bg-ink aria-[current=page]:text-white">
+              className="min-h-11 content-center rounded-[var(--radius-sign)] border border-ink px-3.5 font-bold hover:bg-mist aria-[current=page]:bg-ink aria-[current=page]:text-white">
               {l}
             </Link>
           ))}
@@ -71,9 +71,9 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/admin">["
       </div>
 
       {rows.length === 0 ? (
-        <p className="mt-6 border-t-2 border-ink pt-4 text-lg">{status === "new" ? "Nothing new. Every enquiry has been contacted." : "Nothing here. Try a different filter."}</p>
+        <p className="mt-6 border-t border-ink pt-4 text-lg">{status === "new" ? "Nothing new. Every enquiry has been contacted." : "Nothing here. Try a different filter."}</p>
       ) : (
-        <ul className="mt-6 border-t-2 border-ink">
+        <ul className="mt-6 border-t border-ink">
           {rows.map((r) => (
             <li key={r.id} className="grid gap-x-8 gap-y-3 border-b border-line py-5 lg:grid-cols-[1.2fr_1fr_1.1fr_auto] lg:items-center">
               <div className="min-w-0">

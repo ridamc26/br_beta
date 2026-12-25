@@ -17,8 +17,8 @@ export default function ServicesPage() {
       <section className="py-10 sm:py-14">
         <div className="container-x">
           {services.map((s) => (
-            <article id={s.id} key={s.id} className="grid gap-x-12 gap-y-4 border-b border-line py-9 first:pt-0 target:bg-cap/25 md:grid-cols-[1fr_1.3fr_auto] md:items-start">
-              <h2 className="h-display flex items-start gap-4 text-4xl sm:text-[2.8rem]"><s.icon className="mt-1 size-8 shrink-0" strokeWidth={2} aria-hidden />{s.title}</h2>
+            <article id={s.id} key={s.id} className="grid gap-x-12 gap-y-4 border-b border-line py-9 first:pt-0 target:bg-gold-soft md:grid-cols-[1fr_1.3fr_auto] md:items-start">
+              <h2 className="h-display flex items-start gap-4 text-3xl sm:text-4xl"><s.icon className="mt-1 size-8 shrink-0" strokeWidth={2} aria-hidden />{s.title}</h2>
               <p className="max-w-[56ch] text-lg">{s.body}</p>
               <Link href={s.cta.href} className={`${s.id === "sales" || s.id === "service" ? "btn-primary" : "btn-ghost"} justify-self-start md:min-w-56`}>{s.cta.label}</Link>
             </article>

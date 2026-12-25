@@ -47,7 +47,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         Skip to content
       </a>
       {/* The header reads the address, which is unknown while a [slug] template is rebuilt. */}
-      <Suspense fallback={<div className="h-[4.625rem] border-b-2 border-ink bg-cap" />}><Header /></Suspense>
+      <Suspense fallback={<div className="h-[4.5rem] bg-enamel" />}><Header /></Suspense>
       <main id="main" className="overflow-x-clip">{children}</main>
       <Footer />
       <MobileBar />

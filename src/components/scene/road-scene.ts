@@ -1,280 +1,378 @@
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { buildMotorcycle } from "./motorcycle";
 
 /**
- * NH 60 at Suri: red laterite ground, palmyra palms and the 0 km milestone.
- * The motorcycle rides in once, stops at the stone, and can then be turned by dragging.
- * Nothing is drawn while the scene is still, so it costs no battery when idle.
+ * The real Classic 350 in a 3D setting.
+ *
+ * The motorcycle is Royal Enfield's own 360-degree photography: 36 pictures
+ * taken around the bike. The road, soil and milestone are 3D, in front of a dawn panorama. When
+ * the visitor turns the bike, the camera moves round the scene to exactly the
+ * angle of the next photo, so the bike and its surroundings turn together.
  */
 
-const YELLOW = "#f7c51e";
-const ARRIVE = 2.6; // seconds
-const START_X = -9;
-const REST_X = 0;
-const WHEEL_R = 0.332;
+export const FRAMES = 36;
+/** Camera angle of each photo in degrees, measured from the pictures (they are not evenly spaced). */
+const ANGLES = [0, 1, 3, 5, 9, 15, 22, 32, 42, 54, 67, 82, 98, 109, 121, 135, 151, 165, 177, 191, 205, 222, 238, 252, 265, 277, 289, 302, 315, 325, 335, 342, 349, 354, 357, 359];
 
-function milestoneFace(top: string, bangla: string, latin: string, km: string) {
+const SKY_TURN = 38; // degrees: mist and the golden tree in the resting view
+const WIDER = 2.1; // how much wider the backdrop lens is
+const DIST = 6.2; // metres from the camera to the bike, as in the photos
+const PITCH = THREE.MathUtils.degToRad(9);
+const BIKE = 2.145; // metres long
+const PHOTO_W = (BIKE * 384) / 298; // the whole picture, in metres at the bike
+const GROUND = 0.882; // where the tyres touch, from the top of the picture
+
+export type SceneOptions = {
+  /** Address of one photo. */
+  photo: (colour: number, frame: number) => string;
+  assets: string;
+  frame: number;
+  colour: number;
+  /** 0 to 1: how far the camera is looking into the sun. */
+  onGlare?: (amount: number) => void;
+};
+
+export type RoadScene = {
+  resize: (w: number, h: number) => void;
+  setColour: (i: number) => Promise<void>;
+  /** Turn by a number of photos, fractions included. */
+  turn: (by: number) => void;
+  /** Let go: come to rest on the nearest photo. */
+  settle: () => void;
+  /** One slow turn all the way round, unless the visitor has already turned it. */
+  showcase: (ms: number) => void;
+  /** Fetch every angle of one colour. */
+  loadAll: (colour: number) => Promise<void>;
+  setVisible: (v: boolean) => void;
+  dispose: () => void;
+};
+
+function stoneFace() {
   const c = document.createElement("canvas");
   c.width = 640;
   c.height = 960;
   const g = c.getContext("2d")!;
-  g.fillStyle = "#fbfaf5";
+  g.fillStyle = "#e9e6dc";
   g.fillRect(0, 0, 640, 960);
-  g.fillStyle = YELLOW;
+  g.fillStyle = "#e2a912";
   g.fillRect(0, 0, 640, 372);
-  g.fillStyle = "#12241b";
+  g.fillStyle = "#1b1815";
   g.textAlign = "center";
-  const latinFont = '"Anek Latin Variable", "Arial Narrow", sans-serif';
-  const banglaFont = '"Anek Bangla Variable", "Noto Sans Bengali", sans-serif';
-  g.font = `800 150px ${latinFont}`;
-  g.fillText(top, 320, 318);
-  g.font = `700 150px ${banglaFont}`;
-  g.fillText(bangla, 320, 540);
-  g.font = `800 140px ${latinFont}`;
-  g.fillText(latin, 320, 690);
-  g.font = `800 190px ${latinFont}`;
-  g.fillText(km, 320, 872);
+  const latin = '"Anek Latin Variable", "Arial Narrow", sans-serif';
+  g.font = `800 150px ${latin}`;
+  g.fillText("NH 60", 320, 318);
+  g.font = '700 150px "Anek Bangla Variable", "Noto Sans Bengali", sans-serif';
+  g.fillText("সিউড়ি", 320, 540);
+  g.font = `800 140px ${latin}`;
+  g.fillText("Suri", 320, 690);
+  g.font = `800 190px ${latin}`;
+  g.fillText("0 km", 320, 872);
+  // weather: chipped paint and red dust splashed up from the verge
+  let s = 11;
+  const r = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+  for (let i = 0; i < 1500; i++) {
+    g.fillStyle = `rgba(${r() < 0.5 ? "120,96,76" : "250,247,238"},${0.05 + r() * 0.2})`;
+    g.beginPath();
+    g.ellipse(r() * 640, r() * 960, 0.8 + r() * 4.5, 0.6 + r() * 2.6, r() * 3, 0, 7);
+    g.fill();
+  }
+  const dust = g.createLinearGradient(0, 960, 0, 620);
+  dust.addColorStop(0, "rgba(132,64,36,0.62)");
+  dust.addColorStop(0.35, "rgba(132,64,36,0.2)");
+  dust.addColorStop(1, "rgba(132,64,36,0)");
+  g.fillStyle = dust;
+  g.fillRect(0, 0, 640, 960);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
   return t;
 }
 
-function buildMilestone() {
-  const g = new THREE.Group();
-  const w = 0.62, h = 0.98, r = w / 2, d = 0.2;
+function buildStone() {
+  const w = 0.6, h = 0.92, r = w / 2, d = 0.2;
   const s = new THREE.Shape();
   s.moveTo(-r, 0);
   s.lineTo(r, 0);
   s.lineTo(r, h - r);
   s.absarc(0, h - r, r, 0, Math.PI, false);
   s.lineTo(-r, 0);
-  const geo = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: 0.016, bevelThickness: 0.016, bevelSegments: 4, curveSegments: 40 });
+  const geo = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: 0.018, bevelThickness: 0.018, bevelSegments: 5, curveSegments: 48 });
   const uv = geo.attributes.uv, p = geo.attributes.position;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + r) / w, p.getY(i) / h);
-  const face = new THREE.MeshStandardMaterial({ map: milestoneFace("NH 60", "সিউড়ি", "Suri", "0 km"), roughness: 0.75 });
-  const stone = new THREE.Mesh(geo, face);
-  // the sides reuse the same map so the yellow cap wraps around the stone
-  stone.castShadow = true;
-  stone.receiveShadow = true;
-  g.add(stone);
-  const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.09, 0.42), new THREE.MeshStandardMaterial({ color: "#e4e2d8", roughness: 0.9 }));
-  plinth.position.set(0, 0.03, d / 2);
-  plinth.castShadow = plinth.receiveShadow = true;
-  g.add(plinth);
-  return g;
+  const stone = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: stoneFace(), roughness: 0.9 }));
+  stone.castShadow = stone.receiveShadow = true;
+  return stone;
 }
 
-/** Palmyra palm: a bare trunk with a round head of stiff fan leaves. */
-function buildPalm(rand: () => number, trunk: THREE.Material, leaf: THREE.Material, height: number) {
-  const g = new THREE.Group();
-  const lean = (rand() - 0.5) * 0.5;
-  const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(lean * 0.25, height * 0.5, 0), new THREE.Vector3(lean, height, 0)]);
-  const t = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.13, 9), trunk);
-  g.add(t);
-  const fan = new THREE.Shape();
-  const n = 15, R = 1.05, spread = 2.5;
-  fan.moveTo(0, 0);
-  for (let i = 0; i <= n; i++) {
-    const a = Math.PI / 2 - spread / 2 + (i / n) * spread;
-    fan.lineTo(Math.cos(a) * R, Math.sin(a) * R);
-    if (i < n) {
-      const b = a + spread / n / 2;
-      fan.lineTo(Math.cos(b) * R * 0.66, Math.sin(b) * R * 0.66);
-    }
+/** Soft dark patch under the tyres and engine. */
+function shadowTexture() {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 256;
+  const g = c.getContext("2d")!;
+  const blob = (x: number, y: number, rx: number, ry: number, a: number) => {
+    g.save();
+    g.translate(x, y);
+    g.scale(rx, ry);
+    const q = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    q.addColorStop(0, `rgba(8,7,9,${a})`);
+    q.addColorStop(0.5, `rgba(8,7,9,${a * 0.55})`);
+    q.addColorStop(1, "rgba(8,7,9,0)");
+    g.fillStyle = q;
+    g.fillRect(-1, -1, 2, 2);
+    g.restore();
+  };
+  blob(226, 116, 225, 100, 0.85);
+  blob(250, 126, 180, 50, 0.85);
+  for (const x of [256 - 128, 256 + 128]) {
+    blob(x, 128, 50, 22, 0.8);
+    blob(x, 128, 26, 12, 0.95);
   }
-  const geo = new THREE.ShapeGeometry(fan);
-  for (let i = 0; i < 26; i++) {
-    const m = new THREE.Mesh(geo, leaf);
-    const u = rand() * Math.PI * 2;
-    const tilt = -0.75 + rand() * 1.95;
-    const dir = new THREE.Vector3(Math.cos(u) * Math.cos(tilt), Math.sin(tilt), Math.sin(u) * Math.cos(tilt));
-    m.position.set(lean, height, 0).addScaledVector(dir, 0.42);
-    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-    m.rotateY(rand() * Math.PI);
-    m.scale.setScalar(0.72 + rand() * 0.35);
-    g.add(m);
-  }
-  return g;
+  return new THREE.CanvasTexture(c);
 }
 
-export type RoadScene = {
-  resize: (w: number, h: number) => void;
-  setColour: (hex: string) => void;
-  turn: (dx: number, dy: number) => void;
-  /** Jump to the parked frame (used for reduced motion and the still image). */
-  settle: () => void;
-  start: () => void;
-  setVisible: (v: boolean) => void;
-  dispose: () => void;
-};
-
-export function createRoadScene(canvas: HTMLCanvasElement, opts: { colour: string; onReady?: () => void; onArrive?: () => void }): RoadScene {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+export async function createRoadScene(canvas: HTMLCanvasElement, opts: SceneOptions): Promise<RoadScene> {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.92;
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+  const textures = new THREE.TextureLoader();
+  const load = async (name: string, srgb: boolean, rx = 1, ry = 1) => {
+    const t = await textures.loadAsync(`${opts.assets}/${name}.webp`);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(rx, ry);
+    t.anisotropy = maxAniso;
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  const [sky, tar, tarN, soil, soilN] = await Promise.all([
+    load("sky", true), load("tar", true, 60, 2.6), load("tar-n", false, 60, 2.6), load("soil", true, 40, 2), load("soil-n", false, 40, 2),
+  ]);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(YELLOW, 16, 62);
+  sky.mapping = THREE.EquirectangularReflectionMapping;
+  sky.wrapS = sky.wrapT = THREE.ClampToEdgeWrapping;
+  // The backdrop has its own wider lens, so the landscape reads as a landscape
+  // behind the long lens used for the motorcycle.
+  const backdrop = new THREE.Scene();
+  backdrop.background = sky;
+  backdrop.backgroundIntensity = 0.8;
+  const wideLens = new THREE.PerspectiveCamera(40, 1, 0.1, 10);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const env = pmrem.fromScene(new RoomEnvironment(), 0.03);
+  const env = pmrem.fromEquirectangular(sky);
   scene.environment = env.texture;
-  scene.environmentIntensity = 0.62;
+  scene.environmentIntensity = 0.95;
+  const TURN = THREE.MathUtils.degToRad(SKY_TURN);
+  backdrop.backgroundRotation.y = scene.environmentRotation.y = TURN;
+  scene.fog = new THREE.FogExp2("#b9b4ab", 0.028);
 
-  const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 120);
-
-  const sun = new THREE.DirectionalLight("#fff1cf", 2.9);
-  sun.position.set(3.4, 7, 5.2);
+  const sun = new THREE.DirectionalLight("#ffcf96", 3.6);
+  sun.position.set(6.6, 2.7, 2.6); // where the sun is in the panorama
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -3.4, right: 3.4, top: 3, bottom: -2.4, near: 1, far: 20 });
-  sun.shadow.bias = -0.0004;
-  sun.shadow.normalBias = 0.012;
-  sun.shadow.radius = 5;
-  scene.add(sun, sun.target);
-  scene.add(new THREE.HemisphereLight("#fff3c9", "#8a3a1c", 0.8));
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 3, bottom: -3, near: 1, far: 18 });
+  sun.shadow.radius = 6;
+  sun.shadow.bias = -0.0006;
+  scene.add(sun);
 
-  // ---- land ----
-  let seed = 7;
-  const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-  const earth = new THREE.MeshStandardMaterial({ color: "#8f2f14", roughness: 1, envMapIntensity: 0.25 });
-  const ground = new THREE.PlaneGeometry(160, 90, 120, 60);
-  ground.rotateX(-Math.PI / 2);
-  const gp = ground.attributes.position;
-  for (let i = 0; i < gp.count; i++) {
-    const x = gp.getX(i), z = gp.getZ(i);
-    const away = Math.max(0, Math.abs(z + 0.4) - 3.4);
-    gp.setY(i, -0.03 + Math.min(1, away / 9) * (Math.sin(x * 0.32 + z * 0.2) * 0.32 + Math.sin(x * 0.11 - z * 0.27) * 0.5));
-  }
-  ground.computeVertexNormals();
-  const land = new THREE.Mesh(ground, earth);
-  land.receiveShadow = true;
-  scene.add(land);
+  // ---- ground ----
+  const flat = (w: number, d: number, m: THREE.Material, z: number, y: number) => {
+    m.depthWrite = false; // the ground is behind everything, so tyres never sink into it
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, d), m);
+    mesh.renderOrder = -1;
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.set(0, y, z);
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+    return mesh;
+  };
+  const fadeOut = (up: boolean) => {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 128;
+    const g = c.getContext("2d")!;
+    const q = g.createLinearGradient(0, up ? 128 : 0, 0, up ? 0 : 128);
+    q.addColorStop(0, "#fff");
+    q.addColorStop(0.45, "#fff");
+    q.addColorStop(1, "#000");
+    g.fillStyle = q;
+    g.fillRect(0, 0, 256, 128);
+    return new THREE.CanvasTexture(c);
+  };
+  flat(160, 4.4, new THREE.MeshStandardMaterial({ color: "#fff0dc", map: tar, normalMap: tarN, roughness: 0.62, normalScale: new THREE.Vector2(0.9, 0.9), envMapIntensity: 0.6 }), 0.35, 0.002);
+  const soilMat = (up: boolean) => new THREE.MeshStandardMaterial({ map: soil, normalMap: soilN, roughness: 0.95, normalScale: new THREE.Vector2(1.2, 1.2), alphaMap: fadeOut(up), transparent: true, depthWrite: false });
+  flat(160, 7, soilMat(true), -5.2, 0);
+  flat(160, 7, soilMat(false), 5.9, 0);
+  const white = new THREE.MeshStandardMaterial({ color: "#b9b4a8", roughness: 0.8, normalMap: tarN, transparent: true, opacity: 0.86 });
+  flat(160, 0.09, white, -1.68, 0.004);
+  flat(160, 0.09, white, 2.38, 0.004);
 
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(160, 3.5), new THREE.MeshStandardMaterial({ color: "#2c302e", roughness: 0.93, envMapIntensity: 0.3 }));
-  road.rotation.x = -Math.PI / 2;
-  road.position.set(0, 0, 0.25);
-  road.receiveShadow = true;
-  scene.add(road);
-  const paintWhite = new THREE.MeshStandardMaterial({ color: "#f4f1e6", roughness: 0.85 });
-  for (const z of [-1.36, 1.86]) {
-    const edge = new THREE.Mesh(new THREE.PlaneGeometry(160, 0.075), paintWhite);
-    edge.rotation.x = -Math.PI / 2;
-    edge.position.set(0, 0.004, z);
-    edge.receiveShadow = true;
-    scene.add(edge);
-  }
-  const dash = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.7, 0.095), new THREE.MeshStandardMaterial({ color: YELLOW, roughness: 0.85 }), 40);
-  const o = new THREE.Object3D();
-  for (let i = 0; i < 40; i++) {
-    o.position.set(-70 + i * 3.6, 0.004, 0.82);
-    o.rotation.set(-Math.PI / 2, 0, 0);
-    o.updateMatrix();
-    dash.setMatrixAt(i, o.matrix);
-  }
-  dash.receiveShadow = true;
-  scene.add(dash);
-
-  // grass tufts and stones on the verge
-  const blade = new THREE.ConeGeometry(0.016, 0.24, 4);
-  blade.translate(0, 0.12, 0);
-  const tufts = new THREE.InstancedMesh(blade, new THREE.MeshStandardMaterial({ color: "#4b6a22", roughness: 1 }), 1500);
-  for (let i = 0; i < 1500; i += 10) {
-    const x = -16 + rand() * 32;
-    const z = rand() < 0.8 ? -1.75 - rand() ** 1.6 * 8 : 2.15 + rand() * 1.6;
-    for (let k = 0; k < 10; k++) {
-      o.position.set(x + (rand() - 0.5) * 0.2, -0.03, z + (rand() - 0.5) * 0.16);
-      o.rotation.set((rand() - 0.5) * 0.9, rand() * 3, (rand() - 0.5) * 0.9);
-      o.scale.setScalar(0.55 + rand() * 0.8);
-      o.updateMatrix();
-      tufts.setMatrixAt(i + k, o.matrix);
-    }
-  }
-  tufts.receiveShadow = true;
-  scene.add(tufts);
-  const pebble = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.05), new THREE.MeshStandardMaterial({ color: "#6d2410", roughness: 1 }), 130);
-  for (let i = 0; i < 130; i++) {
-    o.position.set(-11 + rand() * 22, -0.02, rand() < 0.75 ? -1.6 - rand() * 4 : 2.05 + rand());
-    o.rotation.set(rand() * 3, rand() * 3, 0);
-    o.scale.set(0.4 + rand(), 0.35 + rand() * 0.5, 0.4 + rand());
-    o.updateMatrix();
-    pebble.setMatrixAt(i, o.matrix);
-  }
-  pebble.castShadow = true;
-  scene.add(pebble);
-
-  // palms, near to far
-  const trunkM = new THREE.MeshStandardMaterial({ color: "#5b3a26", roughness: 1 });
-  const leafM = new THREE.MeshStandardMaterial({ color: "#2f5a30", roughness: 0.9, side: THREE.DoubleSide });
-  for (const [x, z, h] of [[1.3, -19, 2.9], [2.7, -21, 3.7], [1.4, -34, 3.6], [6.4, -30, 4.5], [9.4, -13, 3.6], [12, -16, 4.4], [17, -22, 4.6], [-27, -20, 4.2], [-31, -23, 5], [-30, -26, 4.4], [21, -30, 5.2]] as const) {
-    const p = buildPalm(rand, trunkM, leafM, h);
-    p.position.set(x, -0.1, z);
-    p.rotation.y = rand() * 6;
-    scene.add(p);
-  }
-
-  const stone = buildMilestone();
-  stone.position.set(1.62, -0.03, -1.9);
-  stone.rotation.y = -0.2;
+  const stone = buildStone();
+  stone.position.set(0.72, -0.05, -2.72);
+  stone.rotation.y = 0.5;
   scene.add(stone);
 
-  const bike = buildMotorcycle(opts.colour);
-  const lean = new THREE.Group();
-  lean.add(bike.group);
-  lean.rotation.x = -0.035;
-  const holder = new THREE.Group();
-  holder.add(lean);
-  scene.add(holder);
+  // ---- the motorcycle ----
+  const shade = new THREE.Mesh(new THREE.PlaneGeometry(2.75, 1.38), new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false, fog: false }));
+  shade.rotation.x = -Math.PI / 2;
+  shade.position.y = 0.006;
+  shade.renderOrder = 1;
+  scene.add(shade);
 
-  // ---- motion ----
-  const target = new THREE.Vector3();
-  let aspect = 1, yaw = 0.3, pitch = 0.115, yawGoal = 0.3, pitchGoal = 0.115;
-  let t0 = 0, arrived = false, started = false, visible = true, raf = 0, colourGoal = new THREE.Color(opts.colour), dead = false;
+  const bikeMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { map: { value: null }, map2: { value: null }, blend: { value: 0 } },
+    vertexShader: "varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: `
+      uniform sampler2D map, map2; uniform float blend; varying vec2 u;
+      // The photos carry a pale studio floor at partial opacity. Only the solid bike is kept.
+      vec4 cut(vec4 t){ return vec4(t.rgb, smoothstep(0.90, 0.985, t.a)); }
+      void main(){
+        vec4 a = cut(texture2D(map, u)), b = cut(texture2D(map2, u));
+        vec4 c = mix(vec4(a.rgb * a.a, a.a), vec4(b.rgb * b.a, b.a), blend);
+        if (c.a < 0.004) discard;
+        vec3 rgb = c.rgb / c.a;
+        // match the studio light to the morning: warm, a little deeper, tyres settled into the ground
+        rgb = pow(rgb, vec3(1.08)) * vec3(1.06, 0.985, 0.9);
+        rgb *= mix(0.72, 1.0, smoothstep(0.115, 0.3, u.y));
+        gl_FragColor = vec4(rgb, c.a);
+        #include <colorspace_fragment>
+      }`,
+  });
+  const photoH = (PHOTO_W * 9) / 16;
+  const bikeGeo = new THREE.PlaneGeometry(PHOTO_W, photoH);
+  bikeGeo.translate((0.5 - 194 / 384) * PHOTO_W, photoH * (GROUND - 0.5), 0);
+  const bike = new THREE.Mesh(bikeGeo, bikeMat);
+  bike.renderOrder = 2;
+  scene.add(bike);
 
-  const place = (x: number, wobble = 0) => {
-    holder.position.set(x, 0, -0.12);
-    for (const w of bike.wheels) w.rotation.z = -(x - START_X) / WHEEL_R;
-    lean.position.y = wobble;
-    sun.target.position.set(x * 0.4, 0.4, -0.3);
+  // ---- photos ----
+  const cache = new Map<string, Promise<THREE.Texture | null>>();
+  const ready = new Map<string, THREE.Texture>();
+  const key = (c: number, f: number) => `${c}/${f}`;
+  const fetchPhoto = (c: number, f: number) => {
+    const k = key(c, f);
+    let p = cache.get(k);
+    if (!p) {
+      p = new Promise((ok) => {
+        const im = new Image();
+        im.decoding = "async";
+        im.onload = () => {
+          const t = new THREE.Texture(im);
+          t.colorSpace = THREE.SRGBColorSpace;
+          t.anisotropy = 4;
+          t.needsUpdate = true;
+          ready.set(k, t);
+          ok(t);
+        };
+        im.onerror = () => ok(null); // one or two angles are missing for some colours
+        im.crossOrigin = "anonymous";
+        im.src = opts.photo(c, f);
+      });
+      cache.set(k, p);
+    }
+    return p;
   };
-  const frame = () => {
-    // Wide screens: headline sits over the sky on the left, so aim left of the bike.
-    const wide = THREE.MathUtils.clamp((aspect - 0.8) / 1.1, 0, 1);
-    const dist = THREE.MathUtils.lerp(7.6 / Math.max(0.62, Math.min(aspect, 1)), 7.7, wide);
-    target.set(THREE.MathUtils.lerp(0.52, -0.62, wide), THREE.MathUtils.lerp(0.92, 1.18, wide), -0.12);
-    camera.position.set(target.x + Math.sin(yaw) * Math.cos(pitch) * dist, target.y + Math.sin(pitch) * dist - 0.22, target.z + Math.cos(yaw) * Math.cos(pitch) * dist);
+  /** The loaded photo nearest to a frame. */
+  const nearest = (c: number, f: number) => {
+    for (let d = 0; d <= FRAMES / 2; d++)
+      for (const s of d ? [d, -d] : [0]) {
+        const i = (f + s + FRAMES) % FRAMES;
+        if (ready.has(key(c, i))) return i;
+      }
+    return null;
+  };
+
+  const sunSide = Math.atan2(sun.position.x, sun.position.z);
+  const stoneMat = stone.material as THREE.MeshStandardMaterial;
+  let colour = opts.colour, was: THREE.Texture | null = null, held = false, spin: { t0: number; ms: number; from: number } | null = null, pos = opts.frame, goal = opts.frame, view = opts.frame, fading = 0, visible = true, dead = false, raf = 0, W = 1, H = 1;
+  const camera = new THREE.PerspectiveCamera(20, 1, 0.1, 200);
+  const target = new THREE.Vector3(0, 0.5, 0);
+
+  const wrap = (f: number) => ((f % FRAMES) + FRAMES) % FRAMES;
+  /** Camera angle between two photos, so the scene glides while the photos change. */
+  const angleAt = (f: number) => {
+    const i = Math.floor(f), a = ANGLES[wrap(i)], b = ANGLES[wrap(i + 1)];
+    return a + ((b < a ? b + 360 : b) - a) * (f - i);
+  };
+
+  const aim = (view: number) => {
+    const a = THREE.MathUtils.degToRad(angleAt(view));
+    camera.position.set(-Math.sin(a) * Math.cos(PITCH) * DIST, Math.sin(PITCH) * DIST + 0.05, Math.cos(a) * Math.cos(PITCH) * DIST);
     camera.lookAt(target);
+    const wide = THREE.MathUtils.clamp((W / H - 0.95) / 0.75, 0, 1);
+    const f = (Math.min(THREE.MathUtils.lerp(0.9, 0.46, wide) * W, H * 1.12) * DIST) / BIKE;
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(H / 2 / f));
+    camera.aspect = W / H;
+    camera.setViewOffset(W, H, W * (0.5 - THREE.MathUtils.lerp(0.47, 0.645, wide)), H * (0.5 - THREE.MathUtils.lerp(0.7, 0.665, wide)), W, H);
+    camera.updateProjectionMatrix();
+    wideLens.fov = THREE.MathUtils.radToDeg(2 * Math.atan((H / 2 / f) * WIDER));
+    wideLens.aspect = W / H;
+    wideLens.view = camera.view && { ...camera.view };
+    // tip it so both lenses put the horizon on the same line
+    const down = Math.asin((camera.position.y - target.y) / camera.position.distanceTo(target));
+    wideLens.rotation.set(-Math.atan(Math.tan(down) * WIDER), -a, 0, "YXZ");
+    wideLens.updateProjectionMatrix();
+    bike.rotation.set(0, -a, 0);
+    // looking into the sun, close the lens a little
+    const into = Math.max(0, -Math.cos(-a - sunSide)) ** 3;
+    opts.onGlare?.(into);
+    backdrop.backgroundIntensity = 0.8 - into * 0.1;
+    sun.intensity = 3.6 - into * 2.7;
+    scene.environmentIntensity = 0.95 - into * 0.4;
+    // the milestone steps aside when the camera comes round to its side of the road
+    const front = (stone.position.x * camera.position.x + stone.position.z * camera.position.z) / Math.hypot(camera.position.x, camera.position.z);
+    stoneMat.opacity = 1 - THREE.MathUtils.smoothstep(front, -0.4, 0.5);
+    stoneMat.transparent = stoneMat.opacity < 1;
+    stone.visible = stoneMat.opacity > 0.01;
   };
   const draw = () => {
-    frame();
+    aim(view);
+    renderer.autoClear = true;
+    renderer.render(backdrop, wideLens);
+    renderer.autoClear = false;
+    renderer.clearDepth();
     renderer.render(scene, camera);
   };
   const tick = (now: number) => {
     raf = 0;
     if (dead || !visible) return;
     let busy = false;
-    if (started && !arrived) {
-      const k = Math.min(1, (now - t0) / 1000 / ARRIVE);
-      const eased = 1 - (1 - k) ** 3;
-      place(THREE.MathUtils.lerp(START_X, REST_X, eased), Math.sin(now / 45) * 0.003 * (1 - k));
-      if (k >= 1) {
-        arrived = true;
-        opts.onArrive?.();
+    if (spin) {
+      const t = Math.min(1, (now - spin.t0) / spin.ms);
+      pos = goal = spin.from + FRAMES * (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t));
+      if (t === 1) spin = null;
+      busy = true;
+    } else if (Math.abs(goal - pos) > 0.004) {
+      pos += (goal - pos) * 0.14;
+      busy = true;
+    } else pos = goal;
+
+    const lo = Math.floor(pos), part = pos - lo;
+    const a = ready.get(key(colour, wrap(lo))), b = ready.get(key(colour, wrap(lo + 1)));
+    const u = bikeMat.uniforms;
+    if (fading > 0 && was) {
+      fading = Math.max(0, fading - 0.06);
+      const n = nearest(colour, wrap(Math.round(pos)));
+      u.map.value = was;
+      u.map2.value = n === null ? was : ready.get(key(colour, n));
+      u.blend.value = 1 - fading;
+      busy = true;
+    } else if (part < 0.001 ? a : a && b) {
+      view = pos;
+      u.map.value = a;
+      u.map2.value = b ?? a;
+      u.blend.value = THREE.MathUtils.smoothstep(part, 0.3, 0.7);
+    } else {
+      const n = nearest(colour, wrap(Math.round(pos)));
+      if (n !== null) {
+        view = n;
+        u.map.value = u.map2.value = ready.get(key(colour, n));
+        u.blend.value = 0;
       }
-      busy = true;
-    }
-    if (Math.abs(yawGoal - yaw) + Math.abs(pitchGoal - pitch) > 0.0006) {
-      yaw += (yawGoal - yaw) * 0.14;
-      pitch += (pitchGoal - pitch) * 0.14;
-      busy = true;
-    }
-    const c = bike.paint.color;
-    if (Math.abs(c.r - colourGoal.r) + Math.abs(c.g - colourGoal.g) + Math.abs(c.b - colourGoal.b) > 0.004) {
-      c.lerp(colourGoal, 0.16);
-      busy = true;
     }
     draw();
     if (busy) wake();
@@ -283,39 +381,65 @@ export function createRoadScene(canvas: HTMLCanvasElement, opts: { colour: strin
     if (!raf && !dead && visible) raf = requestAnimationFrame(tick);
   };
 
-  place(START_X);
+  const first = await fetchPhoto(colour, opts.frame);
+  if (!first) throw new Error("The motorcycle photo could not be loaded");
+  bikeMat.uniforms.map.value = bikeMat.uniforms.map2.value = first;
+
   return {
     resize(w, h) {
-      aspect = w / h;
-      camera.aspect = aspect;
-      camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 700 ? 2 : 1.75));
+      W = w;
+      H = h;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
       renderer.setSize(w, h, false);
       draw();
     },
-    setColour(hex) {
-      colourGoal = new THREE.Color(hex);
+    async setColour(i) {
+      const f = wrap(Math.round(pos));
+      let t = await fetchPhoto(i, f);
+      for (let d = 1; !t && d < 4; d++) t = (await fetchPhoto(i, wrap(f + d))) ?? (await fetchPhoto(i, wrap(f - d)));
+      if (!t || dead) return;
+      const u = bikeMat.uniforms;
+      was = u.blend.value > 0.5 ? u.map2.value : u.map.value;
+      colour = i;
+      fading = 1;
       wake();
     },
-    turn(dx, dy) {
-      yawGoal = THREE.MathUtils.clamp(yawGoal - dx, -1.15, 1.35);
-      pitchGoal = THREE.MathUtils.clamp(pitchGoal + dy, 0.03, 0.5);
+    turn(by) {
+      spin = null;
+      held = true;
+      goal += by;
       wake();
     },
     settle() {
-      started = arrived = true;
-      place(REST_X);
-      bike.paint.color.copy(colourGoal);
-      draw();
-    },
-    start() {
-      started = true;
-      t0 = performance.now();
+      goal = Math.round(goal);
       wake();
     },
-    setVisible(on) {
-      visible = on;
-      if (on) wake();
+    showcase(ms) {
+      if (held || spin) return;
+      spin = { t0: performance.now(), ms, from: pos };
+      wake();
+    },
+    async loadAll(c) {
+      // Nearest angles first, four at a time.
+      const at = Math.round(pos);
+      const order = Array.from({ length: FRAMES - 1 }, (_, i) => wrap(at + (i % 2 ? -1 : 1) * Math.ceil((i + 1) / 2)));
+      const next = async (): Promise<void> => {
+        const f = order.shift();
+        if (f === undefined || dead) return;
+        await fetchPhoto(c, f);
+        if (Math.abs(goal - pos) > 0.004 || pos % 1) wake();
+        return next();
+      };
+      await Promise.all([next(), next(), next(), next()]);
+      // where an angle was never published, its neighbour stands in
+      for (let f = 0; f < FRAMES; f++) {
+        const n = nearest(c, f);
+        if (!ready.has(key(c, f)) && n !== null) ready.set(key(c, f), ready.get(key(c, n))!);
+      }
+    },
+    setVisible(v) {
+      visible = v;
+      if (v) wake();
     },
     dispose() {
       dead = true;
@@ -325,6 +449,7 @@ export function createRoadScene(canvas: HTMLCanvasElement, opts: { colour: strin
         m.geometry?.dispose();
         for (const k of Array.isArray(m.material) ? m.material : m.material ? [m.material] : []) k.dispose();
       });
+      for (const t of [sky, tar, tarN, soil, soilN, ...ready.values()]) t.dispose();
       env.dispose();
       pmrem.dispose();
       renderer.dispose();

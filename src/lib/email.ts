@@ -27,22 +27,22 @@ type Mail = {
 
 function layout(m: Mail) {
   const font = "font-family:Arial,Helvetica,sans-serif";
-  const p = (t: string) => `<p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:#12241b">${esc(t)}</p>`;
+  const p = (t: string) => `<p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:#1c1613">${esc(t)}</p>`;
   const rows = (m.rows ?? []).filter(([, v]) => v);
   const table = rows.length
     ? `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:6px 0 20px">${rows
-        .map(([k, v]) => `<tr><td style="padding:9px 14px 9px 0;border-top:1px solid #cfd8d0;color:#4a5b51;font-size:15px;vertical-align:top;width:38%">${esc(k)}</td><td style="padding:9px 0;border-top:1px solid #cfd8d0;font-size:15px;font-weight:bold;color:#12241b">${esc(v!)}</td></tr>`)
+        .map(([k, v]) => `<tr><td style="padding:9px 14px 9px 0;border-top:1px solid #d3d8db;color:#57504b;font-size:15px;vertical-align:top;width:38%">${esc(k)}</td><td style="padding:9px 0;border-top:1px solid #d3d8db;font-size:15px;font-weight:bold;color:#1c1613">${esc(v!)}</td></tr>`)
         .join("")}</table>`
     : "";
   const button = m.button
-    ? `<p style="margin:8px 0 22px"><a href="${esc(m.button.href)}" style="display:inline-block;background:#12241b;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:13px 22px;border-radius:6px">${esc(m.button.label)}</a></p>`
+    ? `<p style="margin:8px 0 22px"><a href="${esc(m.button.href)}" style="display:inline-block;background:#7a141b;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:13px 22px;border-radius:3px">${esc(m.button.label)}</a></p>`
     : "";
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(m.title)}</title></head>
-<body style="margin:0;padding:24px 12px;background:#eef2ed;${font}">
-<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background:#ffffff;border-radius:40px 40px 6px 6px;overflow:hidden">
-<tr><td style="background:#f7c51e;padding:30px 32px 22px;color:#12241b;font-size:20px;font-weight:bold">${esc(site.name)}</td></tr>
-<tr><td style="padding:28px 32px 10px"><h1 style="margin:0 0 16px;font-size:25px;line-height:1.2;color:#12241b">${esc(m.title)}</h1>${m.paragraphs.map(p).join("")}${table}${button}</td></tr>
-<tr><td style="padding:18px 32px 28px;border-top:1px solid #cfd8d0;font-size:13px;line-height:1.6;color:#4a5b51">${m.footer ? esc(m.footer) + "<br><br>" : ""}${esc(site.name)}, ${esc(site.address.full)}<br>Sales ${esc(site.phones.sales.display)}, service ${esc(site.phones.service.display)}. ${esc(site.hours.label)}.</td></tr>
+<body style="margin:0;padding:24px 12px;background:#edf1f3;${font}">
+<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background:#ffffff;border-radius:3px;overflow:hidden">
+<tr><td style="background:#7a141b;border-bottom:4px double #c2933a;padding:24px 32px 20px;color:#ffffff;font-family:Rockwell,Georgia,serif;font-size:22px;font-weight:bold">${esc(site.name)}</td></tr>
+<tr><td style="padding:28px 32px 10px"><h1 style="margin:0 0 16px;font-size:25px;line-height:1.2;color:#1c1613">${esc(m.title)}</h1>${m.paragraphs.map(p).join("")}${table}${button}</td></tr>
+<tr><td style="padding:18px 32px 28px;border-top:1px solid #d3d8db;font-size:13px;line-height:1.6;color:#57504b">${m.footer ? esc(m.footer) + "<br><br>" : ""}${esc(site.name)}, ${esc(site.address.full)}<br>Sales ${esc(site.phones.sales.display)}, service ${esc(site.phones.service.display)}. ${esc(site.hours.label)}.</td></tr>
 </table></body></html>`;
   const text = [
     m.title, "", ...m.paragraphs, "", ...rows.map(([k, v]) => `${k}: ${v}`),

@@ -6,7 +6,7 @@ Website for **Birbhum Riders**, the authorised Royal Enfield dealership on NH 60
 
 ## What it does
 
-- **Public site:** home page with a 3D scene, 17 motorcycles with every official colour, specifications, compare, monthly payment calculator, services, about, contact, test ride and service booking.
+- **Public site:** home page with a 3D scene of the Classic 350 that visitors can turn and recolour, 17 motorcycles with every official colour, specifications, compare, monthly payment calculator, services, about, contact, test ride and service booking.
 - **Customer accounts:** sign up, sign in, password reset, saved motorcycles, own motorcycles (fills the service form), booking history with status, cancel, delete account.
 - **Automatic emails (Resend):** new enquiry to the showroom; request received, booking confirmed, closed or cancelled, email confirmation and password reset to customers.
 - **Staff panel (`/admin`):** enquiries with booking confirmation, prices and visibility per motorcycle, offers for the home page, customer list, Excel download.
@@ -21,9 +21,9 @@ Website for **Birbhum Riders**, the authorised Royal Enfield dealership on NH 60
 | `tailwindcss` 4 | Utility-first CSS styling |
 | `postgres` (postgres.js) | Postgres database client |
 | `zod` 4 | Validates form input on the server |
-| `three` | The 3D scene, modelled in code |
+| `three` | The 3D scene |
 | `lucide-react` | Open-source icon set |
-| `@fontsource-variable/anek-latin`, `anek-bangla`, `overpass` | Self-hosted open-source fonts (no requests to Google Fonts) |
+| `@fontsource-variable/besley`, `hanken-grotesk`, `noto-serif-bengali`, and `anek-latin`, `anek-bangla` for the milestone | Self-hosted open-source fonts (no requests to Google Fonts) |
 
 Hosting: **Vercel** (Mumbai functions) · Database: **Supabase Postgres (Mumbai)** · Email: **Resend**.
 
@@ -38,12 +38,12 @@ Hosting: **Vercel** (Mumbai functions) · Database: **Supabase Postgres (Mumbai)
 | `src/lib/db.ts` | Database tables, created and upgraded automatically |
 | `src/lib/account.ts`, `src/app/actions/account.ts` | Customer accounts |
 | `src/lib/email.ts` | All emails |
-| `src/components/scene/` | The 3D motorcycle, road and milestone |
+| `src/components/scene/` | The opening scene. The motorcycle is Royal Enfield's own 360-degree photography (36 angles a colour); the road, soil and milestone are 3D; the backdrop is `public/scene/sky.webp`, a CC0 panorama (Spruit Sunrise, Poly Haven). After changing the scene, re-render the stills `classic-350.webp`, `classic-350-phone.webp` and `suri-0-km.jpg` |
 | `src/app/admin/` | Staff panel |
 
 ## Design
 
-The look comes from a highway milestone: yellow cap, white stone, black lettering, with Birbhum's red soil and palmyra palms in the 3D scene. Motorcycle pictures come from royalenfield.com, used with the dealership's authorisation. If one fails to load, the photo in `public/photos/models/` is shown.
+The look is "enamel and pinstripe": the maroon and twin gold line of a hand-painted Royal Enfield tank, with cool greys and slate from a misty morning on NH 60. Colours and type are set at the top of `src/app/globals.css`. Milestone yellow is used only on milestones. Motorcycle pictures come from royalenfield.com, used with the dealership's authorisation. If one fails to load, the photo in `public/photos/models/` is shown.
 
 ## Details to confirm with the owner before launch
 

@@ -23,13 +23,13 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     siteName: site.name,
-    images: [{ url: "/scene/suri-0-km.jpg", width: 1200, height: 630, alt: "A motorcycle beside the NH 60 milestone at Suri" }],
+    images: [{ url: "/scene/suri-0-km.jpg", width: 1200, height: 630, alt: "A Royal Enfield Classic 350 beside the NH 60 milestone at Suri" }],
   },
   formatDetection: { telephone: true },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f7c51e",
+  themeColor: "#7a141b",
   colorScheme: "light",
 };
 

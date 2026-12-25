@@ -21,11 +21,11 @@ export function ModelBrowser({ categories, items }: { categories: { name: string
 
   return (
     <div>
-      <div className="flex flex-col gap-4 border-b-2 border-ink pb-5 lg:flex-row lg:items-end lg:justify-between">
+      <div className="flex flex-col gap-4 border-b border-ink pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div role="group" aria-label="Type of motorcycle" className="flex flex-wrap gap-2">
           {["All", ...categories.map((c) => c.name)].map((t) => (
             <button key={t} type="button" aria-pressed={active === t} onClick={() => setActive(t)}
-              className="min-h-11 rounded-[var(--radius-sign)] border-2 border-ink px-4 font-bold hover:bg-mist aria-pressed:bg-ink aria-pressed:text-white">
+              className="min-h-11 rounded-[var(--radius-sign)] border border-ink px-4 font-bold hover:bg-mist aria-pressed:bg-ink aria-pressed:text-white">
               {t}
             </button>
           ))}

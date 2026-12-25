@@ -52,7 +52,7 @@ export function ServiceForm({ me, bikes = [] }: { me?: Me; bikes?: { model: stri
       {bikes.length > 1 && (
         <div role="group" aria-label="Your motorcycles" className="flex flex-wrap items-center gap-2">
           {bikes.map((b, i) => (
-            <button key={b.reg_number} type="button" aria-pressed={i === mine} onClick={() => setMine(i)} className="min-h-11 rounded-[var(--radius-sign)] border-2 border-ink px-4 text-left font-bold aria-pressed:bg-cap">{b.model}, {b.reg_number}</button>
+            <button key={b.reg_number} type="button" aria-pressed={i === mine} onClick={() => setMine(i)} className="min-h-11 rounded-[var(--radius-sign)] border border-ink px-4 text-left font-bold aria-pressed:bg-gold-soft">{b.model}, {b.reg_number}</button>
           ))}
         </div>
       )}

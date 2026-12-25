@@ -41,16 +41,15 @@ export function LineUp({ bikes }: { bikes: Bike[] }) {
   return (
     <div>
       <div className="grid items-center gap-8 lg:grid-cols-[1.65fr_1fr] lg:gap-14">
-        <div className="relative pt-[3%]">
-          <div className="stone absolute inset-x-[20%] bottom-[12%] top-0 bg-cap" aria-hidden />
+        <div className="dawn px-[4%] pb-[4%] pt-[6%]">
           <BikeStage bike={bike} colour={colour} sizes="(min-width: 1024px) 60vw, 100vw" />
         </div>
         <div aria-live="polite">
-          <h3 className="h-display text-[clamp(2.6rem,5vw,4.2rem)]">{bike.name}</h3>
+          <h3 className="h-display text-[clamp(2.1rem,3.8vw,3.2rem)]">{bike.name}</h3>
           <Price bike={bike} className="mt-2 block text-lg text-muted" />
-          <dl className="mt-5 grid grid-cols-2 gap-x-6 border-t-2 border-ink">
+          <dl className="mt-5 grid grid-cols-2 gap-x-6 border-t border-ink">
             {specRows(bike).slice(0, 6).map(([k, v]) => (
-              <div key={k} className="border-b border-line py-2.5"><dt className="text-sm text-muted">{k}</dt><dd className="font-bold leading-snug">{v}</dd></div>
+              <div key={k} className="border-b border-line py-2.5"><dt className="text-sm text-muted">{k}</dt><dd className="font-semibold leading-snug">{v}</dd></div>
             ))}
           </dl>
           <div className="mt-5"><ColourPicker bike={bike} value={colour} onChange={setColour} /></div>
@@ -75,7 +74,7 @@ export function LineUp({ bikes }: { bikes: Bike[] }) {
               const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
               if (d) { e.preventDefault(); pick(i + d)?.focus({ preventScroll: true }); }
             }}
-            className="w-36 shrink-0 snap-center rounded-[var(--radius-sign)] p-2.5 text-left hover:bg-mist aria-checked:bg-cap"
+            className="w-36 shrink-0 snap-center rounded-[var(--radius-sign)] p-2.5 text-left hover:bg-mist aria-checked:bg-mist aria-checked:shadow-[inset_0_-3px_0_var(--color-gold)]"
           >
             <BikeImage bike={b} sizes="160px" />
             <span className="mt-2 block text-sm font-bold leading-tight">{b.name}</span>

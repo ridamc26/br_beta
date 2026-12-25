@@ -47,7 +47,7 @@ export function Compare({ bikes }: { bikes: Bike[] }) {
               const b = chosen[i];
               return (
                 <th key={i} scope="col" className="px-1.5 pb-4 font-normal sm:px-5">
-                  {b && <div className="relative mb-3 pt-[6%]"><div className="stone absolute inset-x-[17%] bottom-[9%] top-0 bg-cap" aria-hidden /><BikeImage bike={b} sizes="(min-width: 1024px) 360px, 50vw" /></div>}
+                  {b && <div className="showroom mb-3 px-[7%] pb-[7%] pt-[8%]"><BikeImage bike={b} sizes="(min-width: 1024px) 360px, 50vw" /></div>}
                   <select aria-label={`Motorcycle ${i + 1}`} value={b?.slug ?? ""} onChange={(e) => set(i, e.target.value)} className="field px-2 text-sm font-bold sm:px-3.5 sm:text-base">
                     <option value="">{b ? "Remove" : "Add a motorcycle"}</option>
                     {bikes.map((x) => <option key={x.slug} value={x.slug} disabled={x.slug !== b?.slug && chosen.includes(x)}>{x.name}</option>)}
@@ -57,7 +57,7 @@ export function Compare({ bikes }: { bikes: Bike[] }) {
             })}
           </tr>
         </thead>
-        <tbody className="border-t-2 border-ink">
+        <tbody className="border-t border-ink">
           {rows.map((r) => {
             const nums = chosen.map((b) => r.value?.(b) ?? null).filter((n): n is number => n !== null);
             const best = r.best && new Set(nums).size > 1 ? (r.best === "low" ? Math.min(...nums) : Math.max(...nums)) : null;
@@ -68,7 +68,7 @@ export function Compare({ bikes }: { bikes: Bike[] }) {
                   const b = chosen[i];
                   if (!b) return <td key={i} />;
                   const t = r.text(b);
-                  return <td key={i} className="px-1.5 py-3.5 font-bold sm:px-5">{t ?? <span className="font-normal text-faint">Not published</span>}{best !== null && r.value?.(b) === best && <span className="ml-2 inline-block bg-cap px-1.5 text-sm">{tag[r.label]}</span>}</td>;
+                  return <td key={i} className="px-1.5 py-3.5 font-bold sm:px-5">{t ?? <span className="font-normal text-faint">Not published</span>}{best !== null && r.value?.(b) === best && <span className="ml-2 inline-block bg-gold-soft px-1.5 text-sm">{tag[r.label]}</span>}</td>;
                 })}
               </tr>
             );

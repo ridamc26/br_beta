@@ -1,30 +1,39 @@
 @import "tailwindcss";
+@import "@fontsource-variable/besley/wght.css";
+@import "@fontsource-variable/hanken-grotesk/wght.css";
+@import "@fontsource-variable/noto-serif-bengali/wght.css";
+/* signboard lettering, only on the milestones */
 @import "@fontsource-variable/anek-latin/standard.css";
 @import "@fontsource-variable/anek-bangla/wght.css";
-@import "@fontsource-variable/overpass/wght.css";
 
 /*
- * The look comes from an Indian highway milestone: a yellow cap, a white stone
- * and black lettering. Red laterite soil is kept for errors and small accents.
+ * Enamel and pinstripe. The maroon and the twin gold line come from a
+ * hand-painted Royal Enfield tank; the cool greys and slate from a misty
+ * winter morning on NH 60. Milestone yellow appears only on milestones.
  */
 @theme {
-  --font-display: "Anek Latin Variable", "Anek Bangla Variable", "Arial Narrow", sans-serif;
-  --font-sans: "Overpass Variable", "Anek Bangla Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Besley Variable", "Noto Serif Bengali Variable", Rockwell, Georgia, serif;
+  --font-sans: "Hanken Grotesk Variable", "Anek Bangla Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-stone: "Anek Latin Variable", "Anek Bangla Variable", "Arial Narrow", sans-serif;
 
-  --color-cap: #f7c51e;       /* milestone yellow */
-  --color-cap-deep: #e3ae00;
   --color-paper: #ffffff;
-  --color-mist: #eef2ed;      /* quiet section background */
-  --color-line: #cfd8d0;
-  --color-ink: #12241b;       /* text, main buttons */
-  --color-muted: #4a5b51;     /* secondary text, 7:1 on white */
-  --color-faint: #66766c;     /* small print, 4.7:1 on white */
-  --color-enamel: #17492f;    /* green tank enamel */
-  --color-enamel-deep: #0f3522;
-  --color-earth: #a3341a;     /* laterite: errors, deletes */
+  --color-mist: #edf1f3;        /* quiet section background */
+  --color-sky: #ccd8e2;         /* top of the showroom backdrop */
+  --color-line: #d3d8db;
+  --color-ink: #1c1613;
+  --color-muted: #57504b;       /* secondary text, 7.6:1 on white */
+  --color-faint: #716963;       /* small print, 5.2:1 on white */
+  --color-enamel: #7a141b;      /* maroon tank enamel: main buttons, big colour fields */
+  --color-enamel-deep: #4d0c11;
+  --color-dusk: #22303d;        /* slate for dark sections */
+  --color-gold: #c2933a;        /* pinstripe */
+  --color-gold-light: #e3b65c;  /* gold lettering on dark */
+  --color-gold-soft: #f6e8c8;   /* highlights and "new" labels */
+  --color-cap: #f0b81c;         /* milestone yellow */
+  --color-earth: #b3261a;       /* errors, deletes */
   --color-ok: #1b7343;
 
-  --radius-sign: 6px;
+  --radius-sign: 3px;
 }
 
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; }
@@ -33,41 +42,52 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-t
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); line-height: 1.55; }
-::selection { background: var(--color-ink); color: var(--color-cap); }
+::selection { background: var(--color-enamel); color: #fff; }
 :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; border-radius: 3px; }
-.on-dark :focus-visible { outline-color: var(--color-cap); }
+.on-dark :focus-visible { outline-color: var(--color-gold-light); }
+
+/* Shared pieces keep their meaning on maroon: the main button turns white. */
+.on-dark .btn-primary { background: #fff; color: var(--color-ink); }
+.on-dark .btn-primary:hover { background: var(--color-gold-soft); }
+.on-dark .btn-ghost { border-color: #fff; color: #fff; }
+.on-dark .btn-ghost:hover { background: #fff; color: var(--color-ink); }
+.on-dark .link { text-decoration-color: var(--color-gold-light); }
 
 @utility container-x { @apply mx-auto w-full max-w-[84rem] px-5 sm:px-8 lg:px-12; }
 
-/* Condensed signboard lettering */
-@utility h-display {
-  @apply font-display font-extrabold leading-[0.92] tracking-[-0.015em] text-balance;
-  font-stretch: 82%;
+@utility h-display { @apply font-display font-semibold leading-[1.06] tracking-[-0.018em] text-balance; }
+@utility h-small { @apply font-display font-semibold leading-tight tracking-[-0.005em]; }
+
+/* The twin gold line of a hand-painted tank */
+@utility pinstripe {
+  height: 8px;
+  background: linear-gradient(var(--color-gold) 0 1px, transparent 1px 5px, var(--color-gold) 5px 8px);
 }
-@utility h-small {
-  @apply font-display font-bold leading-tight;
-  font-stretch: 90%;
-}
+
+/* Backdrop for motorcycles standing on the ground */
+@utility showroom { background: linear-gradient(#dfe6ec 0%, #eef2f4 64%, #d3d9dd 64.2%, #e6eaec 100%); }
+/* ...and for the ones on a turntable */
+@utility dawn { background: linear-gradient(var(--color-sky), #eef2f4 78%); }
 
 @utility btn {
   @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-[var(--radius-sign)] px-6 py-2.5 text-center font-bold leading-tight
          transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60;
 }
-@utility btn-primary { @apply btn bg-ink text-white hover:bg-enamel; }
-@utility btn-cap { @apply btn bg-cap text-ink hover:bg-white; }
+@utility btn-primary { @apply btn bg-enamel text-white hover:bg-enamel-deep; }
+@utility btn-white { @apply btn bg-white text-ink hover:bg-gold-soft; }
 @utility btn-ghost { @apply btn border-2 border-ink bg-transparent text-ink hover:bg-ink hover:text-white; }
 @utility btn-wa { @apply btn bg-[#0f7a43] text-white hover:bg-[#0b6135]; }
 @utility btn-small { @apply min-h-10 px-4 py-1.5 text-sm; }
 
-@utility link { @apply font-bold underline decoration-2 decoration-cap-deep underline-offset-4 hover:decoration-ink; }
+@utility link { @apply font-bold underline decoration-2 decoration-gold underline-offset-4 hover:decoration-ink; }
 
 @utility panel { @apply rounded-[var(--radius-sign)] border border-line bg-paper; }
 
 @utility field-label { @apply mb-1.5 block text-[0.95rem] font-bold text-ink; }
 @utility field {
-  @apply w-full min-h-12 rounded-[var(--radius-sign)] border-2 border-line bg-paper px-3.5 py-2.5 text-base text-ink
-         placeholder:text-faint transition-colors hover:border-faint
-         focus:border-ink focus:outline-none focus:ring-3 focus:ring-cap
+  @apply w-full min-h-12 rounded-[var(--radius-sign)] border border-faint bg-paper px-3.5 py-2.5 text-base text-ink
+         placeholder:text-faint transition-colors hover:border-ink
+         focus:border-ink focus:outline-none focus:ring-3 focus:ring-gold/50
          aria-[invalid=true]:border-earth;
 }
 @utility field-error { @apply mt-1.5 text-[0.95rem] font-semibold text-earth; }
@@ -75,16 +95,10 @@ body { background: var(--color-paper); color: var(--color-ink); font-family: var
 /* Milestone silhouette, sized by the element */
 @utility stone { border-radius: 999px 999px 4px 4px; }
 
-/* dashed centre line of a tar road */
-@utility road-line {
-  height: 6px;
-  background-image: repeating-linear-gradient(90deg, var(--color-cap) 0 44px, transparent 44px 76px);
-}
-
 /* range sliders */
 .slider { appearance: none; width: 100%; height: 2rem; background: transparent; cursor: pointer; }
-.slider::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--color-ink) var(--fill, 50%), var(--color-line) var(--fill, 50%)); }
+.slider::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--color-enamel) var(--fill, 50%), var(--color-line) var(--fill, 50%)); }
 .slider::-moz-range-track { height: 6px; border-radius: 3px; background: var(--color-line); }
-.slider::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--color-ink); }
-.slider::-webkit-slider-thumb { appearance: none; margin-top: -11px; width: 22px; height: 28px; border-radius: 11px 11px 3px 3px; background: linear-gradient(var(--color-cap) 45%, #fff 45%); border: 2px solid var(--color-ink); }
-.slider::-moz-range-thumb { width: 18px; height: 24px; border-radius: 11px 11px 3px 3px; background: linear-gradient(var(--color-cap) 45%, #fff 45%); border: 2px solid var(--color-ink); }
+.slider::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--color-enamel); }
+.slider::-webkit-slider-thumb { appearance: none; margin-top: -11px; width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 8px solid var(--color-enamel); }
+.slider::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 8px solid var(--color-enamel); }

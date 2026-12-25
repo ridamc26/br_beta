@@ -3,7 +3,7 @@ import type { Status } from "@/lib/db";
 
 export const statusLabels: Record<Status, string> = { new: "New", contacted: "Contacted", confirmed: "Confirmed", closed: "Closed", cancelled: "Cancelled" };
 const styles: Record<Status, string> = {
-  new: "bg-cap", contacted: "bg-cap/40", confirmed: "bg-ok text-white", closed: "bg-mist", cancelled: "bg-mist text-earth",
+  new: "bg-gold-light", contacted: "bg-gold-soft", confirmed: "bg-ok text-white", closed: "bg-mist", cancelled: "bg-mist text-earth",
 };
 
 export function StatusBadge({ status }: { status: Status }) {
