@@ -22,8 +22,8 @@ const PHOTO_W = (BIKE * 384) / 298; // the whole picture, in metres at the bike
 const GROUND = 0.882; // where the tyres touch, from the top of the picture
 
 export type SceneOptions = {
-  /** Address of one photo. */
-  photo: (colour: number, frame: number) => string;
+  /** Address of one photo: a light one for turning, a sharp one for standing still. */
+  photo: (colour: number, frame: number, sharp: boolean) => string;
   assets: string;
   frame: number;
   colour: number;
@@ -253,14 +253,17 @@ export async function createRoadScene(canvas: HTMLCanvasElement, opts: SceneOpti
   const cache = new Map<string, Promise<THREE.Texture | null>>();
   const ready = new Map<string, THREE.Texture>();
   const key = (c: number, f: number) => `${c}/${f}`;
-  const fetchPhoto = (c: number, f: number) => {
-    const k = key(c, f);
-    let p = cache.get(k);
+  const fetchPhoto = (c: number, f: number, sharp = false, urgent = false) => {
+    const k = key(c, f), id = sharp ? `${k}/sharp` : k;
+    let p = cache.get(id);
     if (!p) {
       p = new Promise((ok) => {
         const im = new Image();
         im.decoding = "async";
+        im.fetchPriority = urgent ? "high" : "low";
         im.onload = () => {
+          if (dead) return ok(null);
+          if (!sharp && cache.has(`${k}/sharp`) && ready.has(k)) return ok(ready.get(k)!); // the sharp one won
           const t = new THREE.Texture(im);
           t.colorSpace = THREE.SRGBColorSpace;
           t.anisotropy = 4;
@@ -270,9 +273,9 @@ export async function createRoadScene(canvas: HTMLCanvasElement, opts: SceneOpti
         };
         im.onerror = () => ok(null); // one or two angles are missing for some colours
         im.crossOrigin = "anonymous";
-        im.src = opts.photo(c, f);
+        im.src = opts.photo(c, f, sharp);
       });
-      cache.set(k, p);
+      cache.set(id, p);
     }
     return p;
   };
@@ -288,7 +291,7 @@ export async function createRoadScene(canvas: HTMLCanvasElement, opts: SceneOpti
 
   const sunSide = Math.atan2(sun.position.x, sun.position.z);
   const stoneMat = stone.material as THREE.MeshStandardMaterial;
-  let colour = opts.colour, was: THREE.Texture | null = null, wasAt = opts.frame, choice = 0, held = false, spin: { t0: number; ms: number; from: number } | null = null, pos = opts.frame, goal = opts.frame, view = opts.frame, fading = 0, visible = true, dead = false, raf = 0, W = 1, H = 1;
+  let colour = opts.colour, was: THREE.Texture | null = null, wasAt = opts.frame, choice = 0, filling = -1, held = false, spin: { t0: number; ms: number; from: number } | null = null, pos = opts.frame, goal = opts.frame, view = opts.frame, fading = 0, visible = true, dead = false, raf = 0, W = 1, H = 1;
   const camera = new THREE.PerspectiveCamera(20, 1, 0.1, 200);
   const target = new THREE.Vector3(0, 0.5, 0);
 
@@ -377,12 +380,13 @@ export async function createRoadScene(canvas: HTMLCanvasElement, opts: SceneOpti
     }
     draw();
     if (busy) wake();
+    else if (!cache.has(`${key(colour, wrap(pos))}/sharp`)) void fetchPhoto(colour, wrap(pos), true).then((t) => t && wake());
   };
   const wake = () => {
     if (!raf && !dead && visible) raf = requestAnimationFrame(tick);
   };
 
-  const first = await fetchPhoto(colour, opts.frame);
+  const first = await fetchPhoto(colour, opts.frame, true, true);
   if (!first) throw new Error("The motorcycle photo could not be loaded");
   bikeMat.uniforms.map.value = bikeMat.uniforms.map2.value = first;
 
@@ -397,7 +401,7 @@ export async function createRoadScene(canvas: HTMLCanvasElement, opts: SceneOpti
     async setColour(i) {
       const mine = ++choice;
       const f = wrap(Math.round(pos));
-      let t = await fetchPhoto(i, f);
+      let t = ready.get(key(i, f)) ?? (await fetchPhoto(i, f, false, true));
       for (let d = 1; !t && d < 4; d++) t = (await fetchPhoto(i, wrap(f + d))) ?? (await fetchPhoto(i, wrap(f - d)));
       if (!t || dead || mine !== choice) return; // a later choice wins
       const u = bikeMat.uniforms;
@@ -405,6 +409,7 @@ export async function createRoadScene(canvas: HTMLCanvasElement, opts: SceneOpti
       wasAt = wrap(Math.round(view));
       colour = i;
       fading = 1;
+      if (held) void this.loadAll(i);
       wake();
     },
     turn(by) {
@@ -423,17 +428,24 @@ export async function createRoadScene(canvas: HTMLCanvasElement, opts: SceneOpti
       wake();
     },
     async loadAll(c) {
+      if (filling === c || c !== colour) return;
+      filling = c;
       // Nearest angles first, four at a time.
       const at = Math.round(pos);
       const order = Array.from({ length: FRAMES - 1 }, (_, i) => wrap(at + (i % 2 ? -1 : 1) * Math.ceil((i + 1) / 2)));
       const next = async (): Promise<void> => {
         const f = order.shift();
         if (f === undefined || dead) return;
-        await fetchPhoto(c, f);
+        if (c !== colour) { // another colour was picked: let that one through first
+          if (filling === c) filling = -1;
+          return;
+        }
+        if (!ready.has(key(c, f))) await fetchPhoto(c, f);
         if (Math.abs(goal - pos) > 0.004 || pos % 1) wake();
         return next();
       };
       await Promise.all([next(), next(), next(), next()]);
+      if (c !== colour || dead) return;
       // where an angle was never published, its neighbour stands in
       for (let f = 0; f < FRAMES; f++) {
         const n = nearest(c, f);

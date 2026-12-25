@@ -16,13 +16,17 @@ const colours = [
   { name: "Gun Grey", folder: "gun-grey", hex: "#55585a" },
   { name: "Stealth Black", folder: "stealth-black", hex: "#1b1c1e" },
 ];
-const photo = (colour: number, frame: number) => {
+const photo = (colour: number, frame: number, sharp: boolean) => {
   const f = colours[colour].folder;
-  return `/_next/image?url=${encodeURIComponent(`${PHOTOS}/${f}/${f}${frame + 1}.png`)}&w=1280&q=75`;
+  return `/_next/image?url=${encodeURIComponent(`${PHOTOS}/${f}/${f}${frame + 1}.png`)}&w=${sharp ? 1280 : 640}&q=75`;
 };
 const REST = 30;
 
-const saveData = () => (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+/** Turning needs every angle, about 2 MB. Only fetch them unasked on a good connection. */
+const roomy = () => {
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string; downlink?: number } }).connection;
+  return !c || (!c.saveData && (c.effectiveType ?? "4g") === "4g" && (c.downlink ?? 10) >= 2);
+};
 
 /**
  * The opening scene and the colour strip under it. A still picture of the same
@@ -32,16 +36,9 @@ export function HeroScene({ children, price }: { children: ReactNode; price: str
   const holder = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<RoadScene | null>(null);
-  const all = useRef(new Set<number>());
   const [ready, setReady] = useState(false);
   const [colour, setColour] = useState(0);
-
-  /** Fetch every angle of a colour, once. */
-  const fetchAngles = async (i: number) => {
-    if (all.current.has(i)) return;
-    all.current.add(i);
-    await scene.current?.loadAll(i);
-  };
+  const [waiting, setWaiting] = useState(false);
 
   useEffect(() => {
     const box = holder.current!;
@@ -67,8 +64,7 @@ export function HeroScene({ children, price }: { children: ReactNode; price: str
         cleanup = () => { ro.disconnect(); io.disconnect(); s.dispose(); scene.current = null; };
         setReady(true);
         // Show it from every side once, unless motion or data should be spared.
-        if (!saveData() && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          all.current.add(0);
+        if (roomy() && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
           await s.loadAll(0);
           if (!gone) s.showcase(9000);
         }
@@ -76,16 +72,19 @@ export function HeroScene({ children, price }: { children: ReactNode; price: str
         console.warn("3D is not available, showing the still picture", e);
       }
     })();
-    const loaded = all.current;
-    return () => { gone = true; loaded.clear(); cleanup(); };
+    return () => { gone = true; cleanup(); };
   }, []);
 
+  const latest = useRef(0);
   const drag = useRef<number | null>(null);
-  const turn = (by: number) => { scene.current?.turn(by); void fetchAngles(colour); };
+  const turn = (by: number) => { scene.current?.turn(by); void scene.current?.loadAll(colour); };
   const letGo = () => { drag.current = null; scene.current?.settle(); };
   const pick = async (i: number) => {
     setColour(i);
+    latest.current = i;
+    setWaiting(true);
     await scene.current?.setColour(i);
+    if (latest.current === i) setWaiting(false);
   };
 
   return (
@@ -122,7 +121,7 @@ export function HeroScene({ children, price }: { children: ReactNode; price: str
 
       <div className="bg-enamel text-white">
         <div className="container-x flex flex-col gap-x-10 gap-y-3 py-4 lg:min-h-[5.5rem] lg:flex-row lg:items-center lg:justify-between">
-          <p aria-live="polite"><strong>Classic 350 in {colours[colour].name}</strong>{price && <>, from {price}</>}.{ready && <span className="block text-white/85 sm:inline"> Drag the motorcycle to turn it.</span>}</p>
+          <p aria-live="polite"><strong>Classic 350 in {colours[colour].name}</strong>{price && <>, from {price}</>}.{ready && <span className="block text-white/85 sm:inline"> {waiting ? "Loading this colour…" : "Drag the motorcycle to turn it."}</span>}</p>
           {ready && (
             <fieldset className="max-sm:-mx-1.5 max-sm:grid max-sm:grid-cols-9 sm:-ml-2 sm:flex">
               <legend className="sr-only">Colour</legend>
