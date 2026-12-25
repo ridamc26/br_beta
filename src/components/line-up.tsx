@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import type { Bike } from "@/lib/catalogue";
 import { specRows } from "@/lib/specs";
-import { BikeImage } from "./bike-image";
+import { BikeImage, BikeStage } from "./bike-image";
 import { Price } from "./ui";
 
 export function ColourPicker({ bike, value, onChange }: { bike: Pick<Bike, "colours" | "name">; value: number; onChange: (i: number) => void }) {
@@ -41,9 +41,9 @@ export function LineUp({ bikes }: { bikes: Bike[] }) {
   return (
     <div>
       <div className="grid items-end gap-8 lg:grid-cols-[1.65fr_1fr] lg:gap-14">
-        <div className="relative pt-[5%]">
-          <div className="stone absolute inset-x-[20%] bottom-[7%] top-0 bg-cap" aria-hidden />
-          <BikeImage bike={bike} colour={colour} sizes="(min-width: 1024px) 60vw, 100vw" />
+        <div className="relative pt-[3%]">
+          <div className="stone absolute inset-x-[20%] bottom-[12%] top-0 bg-cap" aria-hidden />
+          <BikeStage bike={bike} colour={colour} sizes="(min-width: 1024px) 60vw, 100vw" />
         </div>
         <div aria-live="polite">
           <h3 className="h-display text-[clamp(2.6rem,5vw,4.2rem)]">{bike.name}</h3>

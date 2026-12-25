@@ -16,17 +16,22 @@ export type Specs = {
 };
 export type Official = {
   price: number | null;
+  /** Plain side view on a transparent background, 700 x 450, used in lists. */
+  cutout: string;
   /** Where the motorcycle sits inside the image: left, top, right, bottom (0 to 1). */
   crop: readonly [number, number, number, number];
   size: readonly [number, number];
+  /** True when the colour shots already include a black display platform. */
+  platform: boolean;
   specs: Specs;
   colours: Colour[];
 };
 
 const DAM = "https://www.royalenfield.com/content/dam/";
 
-const data: Record<string, Official> = {
+const data: Record<string, Omit<Official, "platform">> = {
   "classic-350": {
+    cutout: DAM + "royal-enfield-revamp/book-a-test-ride/desktop/classic-350.webp",
     price: 188000,
     crop: [0.08, 0.03, 0.93, 0.95],
     size: [1920, 1080],
@@ -44,6 +49,7 @@ const data: Record<string, Official> = {
     ],
   },
   "bullet-350": {
+    cutout: DAM + "royal-enfield-revamp/book-a-test-ride/desktop/bullet-350.webp",
     price: 166000,
     crop: [0.12, 0.21, 0.87, 0.89],
     size: [1420, 950],
@@ -57,6 +63,7 @@ const data: Record<string, Official> = {
     ],
   },
   "goan-classic-350": {
+    cutout: DAM + "royal-enfield-revamp/book-a-test-ride/desktop/goan-classic-350.webp",
     price: 227000,
     crop: [0.01, 0.01, 0.99, 0.98],
     size: [800, 501],
@@ -69,6 +76,7 @@ const data: Record<string, Official> = {
     ],
   },
   "classic-650": {
+    cutout: DAM + "royal-enfield-revamp/book-a-test-ride/desktop/classic-650.webp",
     price: 367000,
     crop: [0.01, 0.01, 0.99, 0.98],
     size: [800, 501],
@@ -81,6 +89,7 @@ const data: Record<string, Official> = {
     ],
   },
   "bullet-650": {
+    cutout: DAM + "royal-enfield-revamp/header/motorcycle/colours/new/bullet-650-header.webp",
     price: null,
     crop: [0, 0.11, 0.99, 0.96],
     size: [800, 501],
@@ -91,6 +100,7 @@ const data: Record<string, Official> = {
     ],
   },
   "hunter-350": {
+    cutout: DAM + "royal-enfield-revamp/book-a-test-ride/desktop/hunter-350.webp",
     price: 137000,
     crop: [0, 0.1, 0.99, 0.96],
     size: [800, 501],
@@ -106,6 +116,7 @@ const data: Record<string, Official> = {
     ],
   },
   "guerrilla-450": {
+    cutout: DAM + "royal-enfield/motorcycles/guerrilla-450/new/home/motorcycle-navigation-red.png",
     price: 259000,
     crop: [0.01, 0.04, 0.99, 0.98],
     size: [800, 501],
@@ -122,6 +133,7 @@ const data: Record<string, Official> = {
     ],
   },
   "shotgun-650": {
+    cutout: DAM + "royal-enfield-revamp/book-a-test-ride/desktop/shotgun-650.webp",
     price: 401000,
     crop: [0.01, 0.05, 0.98, 0.95],
     size: [800, 501],
@@ -134,6 +146,7 @@ const data: Record<string, Official> = {
     ],
   },
   "interceptor-650": {
+    cutout: DAM + "royal-enfield-revamp/book-a-test-ride/desktop/interceptor.webp",
     price: 337000,
     crop: [0.08, 0.09, 0.92, 0.88],
     size: [1920, 1080],
@@ -147,6 +160,7 @@ const data: Record<string, Official> = {
     ],
   },
   "meteor-350": {
+    cutout: DAM + "royal-enfield-revamp/motorcycles/header/meteor-350-black-header.webp",
     price: 201000,
     crop: [0, 0.03, 0.99, 0.96],
     size: [800, 501],
@@ -162,6 +176,7 @@ const data: Record<string, Official> = {
     ],
   },
   "super-meteor-650": {
+    cutout: DAM + "royal-enfield-revamp/book-a-test-ride/desktop/super-meteor-650.webp",
     price: 405000,
     crop: [0.07, 0.11, 0.93, 0.88],
     size: [1420, 950],
@@ -176,6 +191,7 @@ const data: Record<string, Official> = {
     ],
   },
   "himalayan-450": {
+    cutout: DAM + "royal-enfield-revamp/book-a-test-ride/desktop/himalayan-450.webp",
     price: 308000,
     crop: [0.12, 0.12, 0.83, 0.88],
     size: [1920, 1080],
@@ -190,6 +206,7 @@ const data: Record<string, Official> = {
     ],
   },
   "himalayan-440": {
+    cutout: DAM + "revamp-dam/new/motorcycles/himalayan-440/mustang-brown-nav.webp",
     price: 229000,
     crop: [0.14, 0.12, 0.82, 0.9],
     size: [1920, 1080],
@@ -201,6 +218,7 @@ const data: Record<string, Official> = {
     ],
   },
   "himalayan-750": {
+    cutout: DAM + "royal-enfield/motorcycles/himalayan-750/siberia-white-home.png",
     price: 489000,
     crop: [0.01, 0.02, 0.99, 0.98],
     size: [800, 501],
@@ -214,6 +232,7 @@ const data: Record<string, Official> = {
     ],
   },
   "scram-440": {
+    cutout: DAM + "royal-enfield-revamp/motorcycles/home/webp/scram-440-new-home.webp",
     price: 224000,
     crop: [0.01, 0.02, 0.99, 0.98],
     size: [800, 501],
@@ -227,6 +246,7 @@ const data: Record<string, Official> = {
     ],
   },
   "bear-650": {
+    cutout: DAM + "royal-enfield-revamp/book-a-test-ride/desktop/bear-650.webp",
     price: 378000,
     crop: [0.01, 0.01, 0.99, 0.98],
     size: [800, 501],
@@ -240,6 +260,7 @@ const data: Record<string, Official> = {
     ],
   },
   "continental-gt-650": {
+    cutout: DAM + "royal-enfield/motorcycles/continental-gt/revamp/navigation/navigation-bar-desktop-new.png",
     price: 358000,
     crop: [0.09, 0.17, 0.92, 0.88],
     size: [1920, 1080],
@@ -254,5 +275,6 @@ const data: Record<string, Official> = {
 };
 
 export function official(slug: string): Official {
-  return data[slug];
+  const d = data[slug];
+  return { ...d, platform: d.size[0] === 800 };
 }
