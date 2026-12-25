@@ -288,7 +288,7 @@ export async function createRoadScene(canvas: HTMLCanvasElement, opts: SceneOpti
 
   const sunSide = Math.atan2(sun.position.x, sun.position.z);
   const stoneMat = stone.material as THREE.MeshStandardMaterial;
-  let colour = opts.colour, was: THREE.Texture | null = null, held = false, spin: { t0: number; ms: number; from: number } | null = null, pos = opts.frame, goal = opts.frame, view = opts.frame, fading = 0, visible = true, dead = false, raf = 0, W = 1, H = 1;
+  let colour = opts.colour, was: THREE.Texture | null = null, wasAt = opts.frame, choice = 0, held = false, spin: { t0: number; ms: number; from: number } | null = null, pos = opts.frame, goal = opts.frame, view = opts.frame, fading = 0, visible = true, dead = false, raf = 0, W = 1, H = 1;
   const camera = new THREE.PerspectiveCamera(20, 1, 0.1, 200);
   const target = new THREE.Vector3(0, 0.5, 0);
 
@@ -354,11 +354,13 @@ export async function createRoadScene(canvas: HTMLCanvasElement, opts: SceneOpti
     const lo = Math.floor(pos), part = pos - lo;
     const a = ready.get(key(colour, wrap(lo))), b = ready.get(key(colour, wrap(lo + 1)));
     const u = bikeMat.uniforms;
+    const still = nearest(colour, wrap(Math.round(pos)));
+    // Colours only melt into each other from the same angle. While it turns, swap at once.
+    if (still !== wasAt || pos !== goal) fading = 0;
     if (fading > 0 && was) {
       fading = Math.max(0, fading - 0.06);
-      const n = nearest(colour, wrap(Math.round(pos)));
       u.map.value = was;
-      u.map2.value = n === null ? was : ready.get(key(colour, n));
+      u.map2.value = ready.get(key(colour, wasAt));
       u.blend.value = 1 - fading;
       busy = true;
     } else if (part < 0.001 ? a : a && b) {
@@ -367,10 +369,9 @@ export async function createRoadScene(canvas: HTMLCanvasElement, opts: SceneOpti
       u.map2.value = b ?? a;
       u.blend.value = THREE.MathUtils.smoothstep(part, 0.3, 0.7);
     } else {
-      const n = nearest(colour, wrap(Math.round(pos)));
-      if (n !== null) {
-        view = n;
-        u.map.value = u.map2.value = ready.get(key(colour, n));
+      if (still !== null) {
+        view = still;
+        u.map.value = u.map2.value = ready.get(key(colour, still));
         u.blend.value = 0;
       }
     }
@@ -394,12 +395,14 @@ export async function createRoadScene(canvas: HTMLCanvasElement, opts: SceneOpti
       draw();
     },
     async setColour(i) {
+      const mine = ++choice;
       const f = wrap(Math.round(pos));
       let t = await fetchPhoto(i, f);
       for (let d = 1; !t && d < 4; d++) t = (await fetchPhoto(i, wrap(f + d))) ?? (await fetchPhoto(i, wrap(f - d)));
-      if (!t || dead) return;
+      if (!t || dead || mine !== choice) return; // a later choice wins
       const u = bikeMat.uniforms;
       was = u.blend.value > 0.5 ? u.map2.value : u.map.value;
+      wasAt = wrap(Math.round(view));
       colour = i;
       fading = 1;
       wake();
