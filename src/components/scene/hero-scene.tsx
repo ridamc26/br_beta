@@ -22,10 +22,10 @@ const photo = (colour: number, frame: number, sharp: boolean) => {
 };
 const REST = 30;
 
-/** Turning needs every angle, about 2 MB. Only fetch them unasked on a good connection. */
+/** Turning needs every angle, about 2 MB. Do not fetch them unasked when data is short. */
 const roomy = () => {
-  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string; downlink?: number } }).connection;
-  return !c || (!c.saveData && (c.effectiveType ?? "4g") === "4g" && (c.downlink ?? 10) >= 2);
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return !c?.saveData && !/2g/.test(c?.effectiveType ?? "");
 };
 
 /**
