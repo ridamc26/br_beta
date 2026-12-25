@@ -102,6 +102,7 @@ export async function saveBike(fd: FormData) {
   await db()`insert into bike_settings (slug, price, hidden, note) values (${slug}, ${price?.data ?? null}, ${hidden}, ${note})
              on conflict (slug) do update set price = excluded.price, hidden = excluded.hidden, note = excluded.note, updated_at = now()`;
   updateTag("bikes");
+  for (const path of [`/motorcycles/${slug}`, "/motorcycles", "/motorcycles/compare", "/"]) revalidatePath(path);
   redirect(`/admin/motorcycles?saved=${slug}`);
 }
 
@@ -116,6 +117,7 @@ export async function addOffer(fd: FormData) {
   await ensureSchema();
   await db()`insert into offers (title, body, ends_on) values (${parsed.data.title}, ${parsed.data.body}, ${parsed.data.ends_on || null})`;
   updateTag("offers");
+  revalidatePath("/");
   redirect("/admin/offers?saved=1");
 }
 
@@ -126,6 +128,7 @@ export async function changeOffer(fd: FormData) {
   if (fd.get("do") === "delete") await sql`delete from offers where id = ${id}`;
   else await sql`update offers set active = not active where id = ${id}`;
   updateTag("offers");
+  revalidatePath("/");
   redirect("/admin/offers");
 }
 

@@ -7,7 +7,7 @@ import { FormSkeleton } from "@/components/forms/fields";
 import { MyEnquiryForm, MyTestRideForm } from "@/components/forms/mine";
 import { ModelStage } from "@/components/model-stage";
 import { SaveBike } from "@/components/save-bike";
-import { ModelCard, Price, SectionHeading } from "@/components/ui";
+import { ModelCard, PageHero, Price, SectionHeading } from "@/components/ui";
 import { ChatPhoneIcon } from "@/components/whatsapp-icon";
 import { getBikes } from "@/lib/catalogue";
 import { getModel, models, officialUrl } from "@/lib/models";
@@ -35,7 +35,19 @@ export default async function ModelPage({ params }: PageProps<"/motorcycles/[slu
   const { slug } = await params;
   const bikes = await getBikes();
   const b = bikes.find((x) => x.slug === slug);
-  if (!b) notFound();
+  if (!b) {
+    const known = getModel(slug);
+    if (!known) notFound();
+    // Hidden by staff. A normal page, because Next keeps serving the old one if a rebuild ends in "not found".
+    return (
+      <PageHero title={`The ${known.name} is not on our list right now`} intro="Ask us when it will be back, or look at the motorcycles we have.">
+        <div className="flex flex-wrap gap-3">
+          <Link href="/motorcycles" className="btn-primary">See the motorcycles</Link>
+          <Link href={`/contact?topic=general&model=${known.slug}`} className="btn-ghost">Ask about the {known.name}</Link>
+        </div>
+      </PageHero>
+    );
+  }
   const others = bikes.filter((x) => x.slug !== b.slug);
   const related = [...others.filter((x) => x.category === b.category), ...others.filter((x) => x.category !== b.category && x.cc === b.cc), ...others].filter((x, i, a) => a.indexOf(x) === i).slice(0, 3);
 
