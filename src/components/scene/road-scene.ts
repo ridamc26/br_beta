@@ -390,7 +390,7 @@ export async function createRoadScene(canvas: HTMLCanvasElement, opts: SceneOpti
   if (!first) throw new Error("The motorcycle photo could not be loaded");
   bikeMat.uniforms.map.value = bikeMat.uniforms.map2.value = first;
 
-  return {
+  const api: RoadScene = {
     resize(w, h) {
       W = w;
       H = h;
@@ -409,7 +409,7 @@ export async function createRoadScene(canvas: HTMLCanvasElement, opts: SceneOpti
       wasAt = wrap(Math.round(view));
       colour = i;
       fading = 1;
-      if (held) void this.loadAll(i);
+      if (held) void api.loadAll(i);
       wake();
     },
     turn(by) {
@@ -470,4 +470,5 @@ export async function createRoadScene(canvas: HTMLCanvasElement, opts: SceneOpti
       renderer.dispose();
     },
   };
+  return api;
 }
