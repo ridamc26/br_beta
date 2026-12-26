@@ -6,14 +6,16 @@ interface Props {
   alt: string;
   /** How wide the picture is drawn, for the browser to choose a file. */
   sizes: string;
-  /** Set for the first picture on a page. */
+  /** Set for the first pictures on a page. */
   first?: boolean;
+  /** Set for the main picture, so that it appears together with the page and not a moment later. */
+  main?: boolean;
   class?: string;
 }
-const { of: p, alt, sizes, first = false, class: name } = Astro.props;
+const { of: p, alt, sizes, first = false, main = false, class: name } = Astro.props;
 ---
 <picture class={name}>
   {p.avif && <source type="image/avif" srcset={p.avif} sizes={sizes} />}
   {p.webp && <source type="image/webp" srcset={p.webp} sizes={sizes} />}
-  <img src={p.src} alt={alt} width={p.w} height={p.h} loading={first ? "eager" : "lazy"} fetchpriority={first ? "high" : undefined} decoding={first ? "sync" : "async"} />
+  <img src={p.src} alt={alt} width={p.w} height={p.h} loading={first ? "eager" : "lazy"} fetchpriority={first ? "high" : undefined} decoding={main ? "sync" : "async"} />
 </picture>

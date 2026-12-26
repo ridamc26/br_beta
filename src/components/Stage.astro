@@ -24,7 +24,7 @@ const views = m.colours.map((c) => {
 
     <div class="turn" data-turn>
       <i class="mark" data-mark></i>
-      <Picture of={stillOf(m.slug, colour)} alt={`Royal Enfield ${m.name} in ${colour.name}`} sizes="(min-width: 960px) min(1000px, 70vw, 112vh), min(124vw, 760px)" first />
+      <Picture of={stillOf(m.slug, colour)} alt={`Royal Enfield ${m.name} in ${colour.name}`} sizes="(min-width: 960px) min(1000px, 70vw, 112vh), min(124vw, 760px)" first main />
       <canvas hidden></canvas>
       <span class="hint" data-hint hidden><svg width="18" height="12" aria-hidden="true"><path d="M6 1 1 6l5 5M1.5 6h15M12 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg><span>Drag to turn</span></span>
     </div>
