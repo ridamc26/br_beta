@@ -59,7 +59,7 @@ const colours = shown.reduce((n, m) => n + m.colours.length, 0);
     <div class="tiles four" data-tiles>
       {shown.map((m, i) => (
         <div hidden={!fits(m)} data-price={m.price ?? 9e9} data-weight={m.specs.weight} data-seat={m.specs.seat}>
-          <Tile m={m} more={inShort(m)} first={i < 2} sizes="(min-width: 960px) 21vw, (min-width: 640px) 27vw, 30vw" />
+          <Tile m={m} more={inShort(m)} first={i < 4} sizes="(min-width: 960px) 21vw, (min-width: 640px) 27vw, 30vw" />
         </div>
       ))}
       <CompareTile heading="h2" />
