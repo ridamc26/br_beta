@@ -23,7 +23,7 @@ import sharp from "sharp";
 import { liftOff } from "./floor.mjs";
 
 const VERSION = 6; // raise this to redo every picture
-const FLOOR = 3; // the same, only for motorcycles photographed on a studio floor
+const FLOOR = 4; // the same, only for motorcycles photographed on a studio floor
 const root = fileURLToPath(new URL("..", import.meta.url));
 const HOST = process.env.PICTURES_HOST ?? "https://www.royalenfield.com/content/dam/";
 const CACHE = path.join(root, "node_modules/.cache/pictures");
@@ -180,12 +180,17 @@ function solidBox(img, level = 244) {
   return { l: first(cols), r: last(cols), t: first(rows), b: last(rows) };
 }
 
-/** Lays `top` over `base` at (dx, dy). Both hold plain, not premultiplied, colour. */
+/**
+ * Lays `top` over `base` at (dx, dy). Both hold plain, not premultiplied, colour.
+ * Some originals have a haze around the motorcycle that nobody can see but that
+ * doubles the size of the file, so anything fainter than HAZE is left out.
+ */
+const HAZE = 10;
 function lay(base, top, dx, dy) {
   for (let y = Math.max(0, -dy); y < top.h && y + dy < base.h; y++)
     for (let x = Math.max(0, -dx); x < top.w && x + dx < base.w; x++) {
       const s = (y * top.w + x) * 4, a = top.data[s + 3] / 255;
-      if (!a) continue;
+      if (top.data[s + 3] < HAZE) continue;
       const d = ((y + dy) * base.w + x + dx) * 4, under = (base.data[d + 3] / 255) * (1 - a), all = a + under;
       for (let c = 0; c < 3; c++) base.data[d + c] = (top.data[s + c] * a + base.data[d + c] * under) / all;
       base.data[d + 3] = all * 255;

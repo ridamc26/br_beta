@@ -57,6 +57,7 @@ function reach(open, w, h, starts) {
  */
 export function liftOff(img, box) {
   const { w, h } = img, data = Buffer.from(img.data);
+  const thin = w >= 1300 ? 2 : 1; // half the thickness of a line, in pixels of this photo
   const at = (y) => (y - box.top) / (box.ground - box.top);
   const y0 = Math.max(0, Math.floor(box.top + 0.52 * (box.ground - box.top))), rows = h - y0;
   // Only near the ground: windscreens further up are meant to be see-through.
@@ -77,14 +78,14 @@ export function liftOff(img, box) {
   const edge = [];
   for (let y = 0; y < rows; y++) edge.push(y * w, y * w + w - 1);
   for (let x = 0; x < w; x++) edge.push((rows - 1) * w + x);
-  const air = reach(grow(solid, w, rows, 2).map((v) => v ^ 1), w, rows, edge);
-  const body = grow(air, w, rows, 2).map((v) => v ^ 1);
+  const air = reach(grow(solid, w, rows, thin).map((v) => v ^ 1), w, rows, edge);
+  const body = grow(air, w, rows, thin).map((v) => v ^ 1);
 
   // Shrinking removes thin lines, and only parts joined to the upper half count.
-  const core = grow(body, w, rows, 2, 0);
+  const core = grow(body, w, rows, thin, 0);
   const top = [];
   for (let x = 0; x < w; x++) for (let y = 0; y < 3; y++) top.push(y * w + x);
-  const keep = grow(reach(core, w, rows, top), w, rows, 4);
+  const keep = grow(reach(core, w, rows, top), w, rows, thin + 2);
 
   for (let y = 0; y < rows; y++) {
     if (!low[y]) continue;
