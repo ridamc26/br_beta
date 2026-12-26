@@ -15,6 +15,7 @@ Built with [Astro](https://astro.build), Postgres (Supabase), Resend for emails,
 | `src/server` | Bookings, accounts, emails and the database |
 | `database/schema.sql` | The tables. They are added by themselves on the first live build. |
 | `scripts/pictures.mjs` | Fetches Royal Enfield's photos during the build and prepares small files |
+| `scripts/floor.mjs` | Takes the studio floor out of those photos |
 
 ## Everyday changes
 
