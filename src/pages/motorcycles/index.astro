@@ -62,7 +62,7 @@ const colours = shown.reduce((n, m) => n + m.colours.length, 0);
           <Tile m={m} more={inShort(m)} first={i < 2} sizes="(min-width: 960px) 24vw, (min-width: 640px) 31vw, 46vw" />
         </div>
       ))}
-      <CompareTile />
+      <CompareTile heading="h2" />
     </div>
     <p class="none" data-none hidden={count > 0}>No motorcycle fits both choices. <a class="strong-link" href="/motorcycles">Show all</a></p>
   </section>

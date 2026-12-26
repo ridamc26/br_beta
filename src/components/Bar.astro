@@ -5,11 +5,11 @@ import { dealer, whatsapp } from "../lib/dealer";
 const { line = "sales", about = "" } = Astro.props as { line?: "sales" | "service"; about?: string };
 const hello = line === "service" ? "Hello, I have a question about a service." : `Hello, I have a question about ${about ? `the ${about}` : "a motorcycle"}.`;
 ---
-<div class="bar">
+<nav class="bar" aria-label="Call, message or book">
   <a href={`tel:${dealer[line].tel}`}>Call</a>
   <a href={whatsapp(line, hello)}>WhatsApp</a>
   <a class="main" href={line === "service" ? "#book" : "/test-ride"}>{line === "service" ? "Book a service" : "Book a test ride"}</a>
-</div>
+</nav>
 
 <style>
   .bar {

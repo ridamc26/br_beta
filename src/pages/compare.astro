@@ -115,6 +115,8 @@ const best = compared.map((row) => {
     margin-top: 28px;
   }
   .pick .choice {
+    width: 100%;
+    justify-content: center;
     min-height: 42px;
     padding: 7px 14px;
     font-size: 1rem;
@@ -153,8 +155,19 @@ const best = compared.map((row) => {
     font-style: normal;
     font-weight: 650;
   }
-  /* On a phone every row puts its name above the figures. */
+  /* On a phone the names run sideways in three rows, and every row of the
+     table puts its name above the figures. */
   @media (max-width: 899px) {
+    .pick .choices {
+      display: grid;
+      grid-template-rows: repeat(3, auto);
+      grid-auto-flow: column;
+      justify-content: start;
+      margin-inline: calc(var(--side) * -1);
+      padding: 4px var(--side);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
     table,
     thead,
     tbody {

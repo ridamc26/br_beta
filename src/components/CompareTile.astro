@@ -3,11 +3,13 @@ import { motorcycles, sideOf } from "../lib/motorcycles";
 import Picture from "./Picture.astro";
 
 // Fills whatever is left of the last row of tiles.
+type Props = { heading?: "h2" | "h3" };
+const { heading: Heading = "h3" } = Astro.props;
 const trio = motorcycles.filter((m) => ["hunter-350", "classic-350", "himalayan-450"].includes(m.slug));
 ---
 <div class="fill">
   <div class="trio" aria-hidden="true">{trio.map((m) => <Picture of={sideOf(m)} alt="" sizes="200px" />)}</div>
-  <h3>Not sure which one?</h3>
+  <Heading class="h3 ask">Not sure which one?</Heading>
   <p class="soft">Put two or three side by side and compare price, weight, seat height and power.</p>
   <a class="strong-link" href="/compare">Compare motorcycles</a>
 </div>
@@ -23,7 +25,7 @@ const trio = motorcycles.filter((m) => ["hunter-350", "classic-350", "himalayan-
     border: 1px solid var(--ink);
     line-height: 1.4;
   }
-  h3 {
+  .ask {
     font-size: 1.25rem;
   }
   p {
