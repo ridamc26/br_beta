@@ -117,7 +117,7 @@ const open = (status: string) => status === "new" || status === "called" || stat
                 const c = m.colours.find((x) => x.id === colour) ?? m.colours[0];
                 return (
                   <li>
-                    <a class="tile" href={`/motorcycles/${m.slug}${colour ? `?colour=${colour}` : ""}`} style={`--wall:${c.wall}`}><Picture of={sideOf(m)} alt="" sizes="(min-width: 900px) 280px, 46vw" /><b>{m.name}</b><span>{colour ? c.name : from(m.price)}</span></a>
+                    <a class="tile" href={`/motorcycles/${m.slug}${colour ? `?colour=${colour}` : ""}`} style={`--wall:${c.wall}`}><Picture of={sideOf(m)} alt="" sizes="(min-width: 900px) 224px, 30vw" /><b>{m.name}</b><span>{colour ? c.name : from(m.price)}</span></a>
                     <form method="post"><input type="hidden" name="do" value="unsave" /><input type="hidden" name="id" value={m.slug} /><button class="link" aria-label={`Remove ${m.name}`}>Remove</button></form>
                   </li>
                 );

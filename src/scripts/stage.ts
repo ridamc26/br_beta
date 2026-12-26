@@ -21,10 +21,11 @@ const around = (a: number) => ((a % 360) + 360) % 360;
 const apart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const line = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+const line = (navigator as { connection?: { saveData?: boolean; effectiveType?: string; downlink?: number } }).connection;
 /** Very slow or metered connections only fetch the views when somebody turns the motorcycle. */
 const sparing = Boolean(line?.saveData || /2g/.test(line?.effectiveType ?? ""));
-const roomy = !line?.effectiveType || line.effectiveType === "4g";
+/** Ordinary ones fetch a dozen views beforehand, good ones fetch them all. */
+const roomy = (!line?.effectiveType || line.effectiveType === "4g") && (line?.downlink ?? 10) >= 1.5;
 
 /** The photos of one colour: fetched in two files, unpacked as they arrive, drawn from memory. */
 class Views {
@@ -40,11 +41,11 @@ class Views {
   constructor(readonly turn: Turn, private changed: () => void) {
     this.files = new Array(turn.angles.length);
   }
-  first() {
-    return (this.near ??= this.fetch(this.turn.near, "high"));
+  first(priority: RequestPriority = "low") {
+    return (this.near ??= this.fetch(this.turn.near, priority));
   }
-  rest() {
-    return (this.all ??= this.first().then(() => this.fetch(this.turn.all, "low")));
+  rest(priority?: RequestPriority) {
+    return (this.all ??= this.first(priority).then(() => this.fetch(this.turn.all, "low")));
   }
   close() {
     this.closed = true;
@@ -195,16 +196,17 @@ export function startStage(stage: HTMLElement) {
       turn.setAttribute("aria-label", `Turn the ${stage.dataset.name}`);
       turn.setAttribute("aria-valuemin", "0");
       turn.setAttribute("aria-valuemax", "359");
-      if (!sparing) whenQuiet(() => fetchViews(roomy));
+      const mine = photos;
+      if (!sparing) quiet().then(() => mine === photos && fetchViews(roomy));
     } else {
       turn.removeAttribute("tabindex");
       turn.removeAttribute("role");
     }
     ask();
   }
-  function fetchViews(everything: boolean) {
+  function fetchViews(everything: boolean, priority?: RequestPriority) {
     const mine = photos;
-    const work = everything ? mine?.rest() : mine?.first();
+    const work = everything ? mine?.rest(priority) : mine?.first(priority);
     // If the photos cannot be fetched, the still picture simply stays.
     return work?.then(
       () => true,
@@ -218,7 +220,7 @@ export function startStage(stage: HTMLElement) {
   let startX = 0, startAngle = 0, speed = 0, lastX = 0, lastTime = 0;
   turn.addEventListener("pointerdown", (e) => {
     if (!photos || (e.pointerType === "mouse" && e.button !== 0)) return;
-    fetchViews(true);
+    fetchViews(true, "high");
     begin();
     held = true;
     startX = lastX = e.clientX;
@@ -253,7 +255,7 @@ export function startStage(stage: HTMLElement) {
     const step = { ArrowRight: 10, ArrowUp: 10, ArrowLeft: -10, ArrowDown: -10, PageUp: 45, PageDown: -45 }[e.key];
     if (!photos || (step === undefined && e.key !== "Home")) return;
     e.preventDefault();
-    fetchViews(true);
+    fetchViews(true, "high");
     begin();
     target = step === undefined ? home() + 360 * Math.round((angle - home()) / 360) : target + step;
     ask();
@@ -311,9 +313,19 @@ export function startStage(stage: HTMLElement) {
 
   /* -------------------------------------------------------- start */
 
-  function whenQuiet(work: () => void) {
-    const later = () => ("requestIdleCallback" in window ? requestIdleCallback(work, { timeout: 2500 }) : setTimeout(work, 600));
-    document.readyState === "complete" ? later() : addEventListener("load", later, { once: true });
+  /** Waits until the page has loaded and every picture on the screen is there. */
+  async function quiet() {
+    if (document.readyState !== "complete") await new Promise((done) => addEventListener("load", done, { once: true }));
+    for (let i = 0; i < 40; i++) {
+      await new Promise<unknown>((done) => ("requestIdleCallback" in window ? requestIdleCallback(done, { timeout: 1500 }) : setTimeout(done, 300)));
+      const missing = [...document.images].some((img) => {
+        if (img.naturalWidth) return false;
+        const box = img.getBoundingClientRect();
+        return box.width > 0 && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth;
+      });
+      if (!missing) return;
+      await wait(200);
+    }
   }
   // The turning photos are AVIF files. The still picture tells whether this browser reads them.
   const img = picture.querySelector("img")!;
@@ -333,7 +345,7 @@ export function startStage(stage: HTMLElement) {
     } catch {
       return;
     }
-    await new Promise<void>((done) => whenQuiet(done));
+    await quiet();
     const mine = photos;
     if (!(await fetchViews(true)) || touched || mine !== photos || scrollY > 260 || document.hidden) return;
     sessionStorage.setItem("turned", "1");

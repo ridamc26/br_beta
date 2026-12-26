@@ -10,7 +10,7 @@ interface Props {
   sizes?: string;
   first?: boolean;
 }
-const { m, more, first, sizes = "(min-width: 1240px) 240px, (min-width: 960px) 24vw, (min-width: 640px) 31vw, 46vw" } = Astro.props;
+const { m, more, first, sizes = "(min-width: 640px) 224px, 30vw" } = Astro.props;
 ---
 <a class="tile" href={`/motorcycles/${m.slug}`} style={`--wall:${m.colours[0].wall}`} data-band={bandOf(m.price)} data-type={m.type}>
   <Picture of={sideOf(m)} alt="" sizes={sizes} first={first} />

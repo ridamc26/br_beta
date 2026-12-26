@@ -130,7 +130,7 @@ const product = {
 
   <section class="section wide">
     <h2>Similar motorcycles</h2>
-    <div class="tiles three near">{others.map((x) => <Tile m={x} sizes="(min-width: 960px) 30vw, 46vw" />)}</div>
+    <div class="tiles three near">{others.map((x) => <Tile m={x} sizes="(min-width: 960px) 28vw, 30vw" />)}</div>
     <p class="actions"><a class="button line" href={`/compare?${[m, ...others.slice(0, 2)].map((x) => `m=${x.slug}`).join("&")}`}>Compare the {m.name} with others</a></p>
   </section>
 </Page>

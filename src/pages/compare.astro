@@ -43,7 +43,7 @@ const best = compared.map((row) => {
           <td></td>
           {shown.map((m) => (
             <th scope="col" data-m={m.slug} hidden={!on.has(m.slug)}>
-              <a class="tile" href={`/motorcycles/${m.slug}`} style={`--wall:${m.colours[0].wall}`}><Picture of={sideOf(m)} alt="" sizes="(min-width: 900px) 330px, 32vw" /><b>{m.name}</b></a>
+              <a class="tile" href={`/motorcycles/${m.slug}`} style={`--wall:${m.colours[0].wall}`}><Picture of={sideOf(m)} alt="" sizes="(min-width: 900px) 315px, 30vw" /><b>{m.name}</b></a>
             </th>
           ))}
         </tr>

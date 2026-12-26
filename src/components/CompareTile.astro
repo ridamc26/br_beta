@@ -8,7 +8,7 @@ const { heading: Heading = "h3" } = Astro.props;
 const trio = motorcycles.filter((m) => ["hunter-350", "classic-350", "himalayan-450"].includes(m.slug));
 ---
 <div class="fill">
-  <div class="trio" aria-hidden="true">{trio.map((m) => <Picture of={sideOf(m)} alt="" sizes="200px" />)}</div>
+  <div class="trio" aria-hidden="true">{trio.map((m) => <Picture of={sideOf(m)} alt="" sizes="224px" />)}</div>
   <Heading class="h3 ask">Not sure which one?</Heading>
   <p class="soft">Put two or three side by side and compare price, weight, seat height and power.</p>
   <a class="strong-link" href="/compare">Compare motorcycles</a>

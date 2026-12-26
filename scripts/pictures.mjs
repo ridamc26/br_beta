@@ -20,9 +20,10 @@ import { copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises"
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { liftOff } from "./floor.mjs";
 
 const VERSION = 6; // raise this to redo every picture
-const FLOOR = 2;
+const FLOOR = 3; // the same, only for motorcycles photographed on a studio floor
 const root = fileURLToPath(new URL("..", import.meta.url));
 const HOST = process.env.PICTURES_HOST ?? "https://www.royalenfield.com/content/dam/";
 const CACHE = path.join(root, "node_modules/.cache/pictures");
@@ -36,6 +37,7 @@ const W = 800;
 const H = 501;
 const DISC = { cx: 400, cy: 392, a: 395, b: 98 };
 const GROUND = 408; // where the tyres stand in the side view
+const SIDES = [360, 480, 640]; // widths of the small side views; most screens share the first
 const REST = 38; // resting view, in degrees from the side view towards the front
 
 const models = JSON.parse(await readFile(path.join(root, "src/data/motorcycles.json"), "utf8")).filter((m) => !only || only.includes(m.slug));
@@ -49,7 +51,6 @@ sharp.cache(false);
 
 const hash = (x, n = 10) => createHash("sha256").update(x).digest("hex").slice(0, n);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const smooth = (a, b, x) => ((x = clamp((x - a) / (b - a))), x * x * (3 - 2 * x));
 
 /** Runs at most `n` jobs at a time. */
 function limiter(n) {
@@ -206,19 +207,10 @@ async function alignDisc(img, disc, k) {
 
 /** Sets on a pale studio floor: take the floor away and stand the motorcycle on our turntable. */
 async function standOnDisc(img, fit, k, table) {
-  const { data, w, h } = img;
-  const clean = Buffer.from(data);
-  for (let y = 0; y < h; y++) {
-    // Only near the ground: windscreens further up are meant to be see-through.
-    const low = smooth(0.52, 0.68, (y - fit.top) / (fit.ground - fit.top));
-    if (!low) continue;
-    for (let i = (y * w) * 4 + 3, end = i + w * 4; i < end; i += 4) {
-      const a = clean[i];
-      if (a && a < 254) clean[i] = a * (1 - low + low * smooth(236, 253, a));
-    }
-  }
+  const { img: clean, swept } = liftOff(img, fit);
+  fit.swept = Math.max(fit.swept ?? 0, swept);
   const scale = fit.scale * k;
-  const piece = await sharp(clean, rawInput(img)).resize(Math.round(w * scale), Math.round(h * scale), { kernel: "lanczos3" }).raw().toBuffer({ resolveWithObject: true });
+  const piece = await sharp(clean.data, rawInput(clean)).resize(Math.round(img.w * scale), Math.round(img.h * scale), { kernel: "lanczos3" }).raw().toBuffer({ resolveWithObject: true });
   const top = { data: piece.data, w: piece.info.width, h: piece.info.height };
   const base = { ...table, data: Buffer.from(table.data) };
   return lay(base, top, Math.round(DISC.cx * k - fit.axis * scale), Math.round(GROUND * k - fit.ground * scale));
@@ -360,7 +352,9 @@ async function prepareColour(model, colour) {
   const table = hasDisc ? null : turntable(k, rim);
   let fit = null;
   if (!hasDisc) {
-    const box = solidBox(first);
+    // Measured twice: marks on the floor must not count as part of the motorcycle.
+    const rough = solidBox(first);
+    const box = solidBox(liftOff(first, { top: rough.t, ground: rough.b }).img);
     fit = { top: box.t, ground: box.b, axis: first.w / 2, scale: (0.735 * W * (model.stage ?? 1.03)) / (box.r - box.l) };
   }
   const build = async (buffer, size, ring) => {
@@ -414,7 +408,7 @@ async function prepareColour(model, colour) {
     };
     out.info.bytes = list.reduce((n, x) => n + x.file.length, 0);
   }
-  out.info.note = `${hasDisc ? "disc" : "floor"} ${first.w}x${first.h}, ${have.length} photos, ${turn ? `${turn.order.length} views, front ${views[turn.front].i}, back ${views[turn.back].i}, start ${views[turn.start].i}, ${turn.dir > 0 ? "forwards" : "backwards"}, sure ${turn.sure}` : "one view only"}`;
+  out.info.note = `${hasDisc ? "disc" : `floor, ${(fit.swept * 100).toFixed(1)}% swept,`} ${first.w}x${first.h}, ${have.length} photos, ${turn ? `${turn.order.length} views, front ${views[turn.front].i}, back ${views[turn.back].i}, start ${views[turn.start].i}, ${turn.dir > 0 ? "forwards" : "backwards"}, sure ${turn.sure}` : "one view only"}`;
 
   // A row of small views for checking by eye. It never reaches the website.
   {
@@ -439,7 +433,7 @@ async function prepareSide(model) {
   if (box.l < 0 || box.r <= box.l) return null;
   const area = { left: box.l, top: box.t, width: box.r - box.l + 1, height: box.b - box.t + 1 };
   const out = { files: {}, info: { w: 640, h: Math.round((640 * area.height) / area.width), sizes: [] } };
-  for (const w of [320, 640]) {
+  for (const w of SIDES) {
     const cut = await sharp(img.data, rawInput(img)).extract(area).resize({ width: w }).raw().toBuffer({ resolveWithObject: true });
     const input = { raw: { width: cut.info.width, height: cut.info.height, channels: 4 } };
     const size = { w };
@@ -523,7 +517,7 @@ let made = 0, kept = 0, missing = 0, bytes = 0;
 async function prepareModel(model) {
   const entry = { side: null, share: null, photos: [], colours: {} };
   pictures.models[model.slug] = entry;
-  const side = await remembered(`side ${model.side}`, () => prepareSide(model));
+  const side = await remembered(`side ${SIDES} ${model.side}`, () => prepareSide(model));
   if (side) {
     await publish(side);
     entry.side = side.info;
