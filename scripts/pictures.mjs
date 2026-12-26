@@ -23,7 +23,7 @@ import sharp from "sharp";
 import { liftOff } from "./floor.mjs";
 
 const VERSION = 6; // raise this to redo every picture
-const FLOOR = 4; // the same, only for motorcycles photographed on a studio floor
+const FLOOR = 5; // the same, only for motorcycles photographed on a studio floor
 const root = fileURLToPath(new URL("..", import.meta.url));
 const HOST = process.env.PICTURES_HOST ?? "https://www.royalenfield.com/content/dam/";
 const CACHE = path.join(root, "node_modules/.cache/pictures");
