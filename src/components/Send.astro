@@ -1,0 +1,14 @@
+---
+// The end of every form: the button, and what happens with the details.
+const { label, note = "We use your details only to answer this request." } = Astro.props as { label: string; note?: string };
+---
+<div>
+  <button class="button">{label}</button>
+  <p class="small soft">{note} <a href="/privacy">Privacy</a></p>
+</div>
+
+<style>
+  p {
+    margin-top: 14px;
+  }
+</style>

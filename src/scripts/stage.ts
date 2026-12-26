@@ -251,7 +251,7 @@ export function startStage(stage: HTMLElement) {
   turn.addEventListener("pointercancel", drop);
   turn.addEventListener("dragstart", (e) => e.preventDefault());
   turn.addEventListener("keydown", (e) => {
-    const step = { ArrowLeft: 10, ArrowDown: 10, ArrowRight: -10, ArrowUp: -10, PageDown: 45, PageUp: -45 }[e.key];
+    const step = { ArrowRight: 10, ArrowUp: 10, ArrowLeft: -10, ArrowDown: -10, PageUp: 45, PageDown: -45 }[e.key];
     if (!photos || (step === undefined && e.key !== "Home")) return;
     e.preventDefault();
     fetchViews(true);

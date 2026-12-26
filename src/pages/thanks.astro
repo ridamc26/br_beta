@@ -1,0 +1,43 @@
+---
+import Page from "../layouts/Page.astro";
+import { dealer, map, whatsapp } from "../lib/dealer";
+import { kinds, type Kind } from "../server/requests";
+
+const asked = Astro.url.searchParams.get("for") ?? "";
+const kind = (asked in kinds ? asked : "message") as Kind;
+const reference = /^\d{1,12}$/.exec(Astro.url.searchParams.get("reference") ?? "")?.[0];
+Astro.response.headers.set("cache-control", "private, no-store");
+
+const words = {
+  "test-ride": ["We have your booking", "We will call you to confirm the time of your test ride. Please bring your driving licence."],
+  service: ["We have your booking", "We will call you to confirm the time of your service. Please bring the registration certificate and your service book."],
+  price: ["We have your request", "We will call you with the full on-road price."],
+  finance: ["We have your request", "We will call you about the loan. You can get your papers ready in the meantime."],
+  exchange: ["We have your request", "We will call you with an idea of what your motorcycle is worth."],
+  message: ["We have your message", "We will call you with an answer."],
+}[kind];
+const line = kind === "service" ? "service" : "sales";
+---
+<Page title={`${words[0]} | Birbhum Riders`} own bar="none">
+  <section class="wide top">
+    <h1>{words[0]}</h1>
+    <p class="lead">{words[1]}</p>
+    {reference && <p class="lead">Your reference is <strong>{reference}</strong>.</p>}
+    <p class="lead">The showroom is open every day from 9 AM to 7 PM. If you would like an answer sooner, call <a class="strong-link" href={`tel:${dealer[line].tel}`}>{dealer[line].shown}</a>.</p>
+    <div class="actions">
+      <a class="button" href={whatsapp(line, `Hello, I sent a request on your website${reference ? `, reference ${reference}` : ""}.`)}>WhatsApp us</a>
+      {(kind === "test-ride" || kind === "service") && <a class="button line" href={map.directions}>Get directions</a>}
+      <a class="button line is-in" href="/account">See your bookings</a>
+      <a class="button line is-out" href="/account/join">Create an account to see your bookings</a>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .top {
+    padding-block: clamp(56px, 8vw, 120px);
+  }
+  :global(.in) .is-in {
+    display: inline-flex;
+  }
+</style>

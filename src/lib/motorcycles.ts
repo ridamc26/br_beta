@@ -39,6 +39,8 @@ export interface Motorcycle {
   phone: { lines: [string, string]; stretch: number };
   /** Name in Royal Enfield's 3D viewer, if it is there. */
   viewer3d: string | null;
+  /** Page in Royal Enfield's 3D configurator, if there is one. */
+  configurator: string | null;
   /** Page on royalenfield.com. */
   official: string;
   side: string;
@@ -157,6 +159,9 @@ const viewerTitles: Record<string, [string, string]> = {
   "classic-350/medallion-bronze": ["HERITAGE PREMIUM", "Medallion Bronze"],
   "classic-350/madras-red": ["HERITAGE CLASSIC", "Madras Red"],
 };
+/** Royal Enfield's 3D configurator, where parts and accessories can be tried on. */
+export const configuratorLink = (m: Motorcycle) => (m.configurator ? `https://makeityours.royalenfield.com/configurator/${m.configurator}/` : null);
+
 /** Royal Enfield's own 3D viewer, which stands a full-size motorcycle in front of a phone's camera. */
 export function viewerLink(m: Motorcycle, colour?: Colour) {
   if (!m.viewer3d) return null;
@@ -168,3 +173,21 @@ export function viewerLink(m: Motorcycle, colour?: Colour) {
   }
   return `https://royalenfield.metadome.ai/?${q.toString().replaceAll("+", "%20")}`;
 }
+
+/** Short facts for a tile in a list. */
+export const inShort = (m: Motorcycle) => `${m.specs.weight} kg, seat ${m.specs.seat} mm`;
+export const types = [...new Set(motorcycles.map((m) => m.type))];
+
+/** Rows of the comparison, and which figure is the best one in each. */
+export const compared: { label: string; show: (m: Motorcycle) => string; value?: (m: Motorcycle) => number | null; best?: "low" | "high"; mark?: string }[] = [
+  { label: "Starting price", show: (m) => (m.price ? rupees(m.price) : "Ask us"), value: (m) => m.price, best: "low", mark: "Lowest" },
+  { label: "Engine", show: (m) => m.specs.engine },
+  { label: "Power", show: (m) => m.specs.power, value: (m) => parseFloat(m.specs.power), best: "high", mark: "Most" },
+  { label: "Torque", show: (m) => m.specs.torque, value: (m) => parseFloat(m.specs.torque), best: "high", mark: "Most" },
+  { label: "Gearbox", show: (m) => m.specs.gearbox },
+  { label: "Seat height", show: (m) => `${m.specs.seat} mm`, value: (m) => m.specs.seat, best: "low", mark: "Lowest" },
+  { label: "Weight with fuel", show: (m) => `${m.specs.weight} kg`, value: (m) => m.specs.weight, best: "low", mark: "Lightest" },
+  { label: "Fuel tank", show: (m) => `${m.specs.tank} litres`, value: (m) => m.specs.tank, best: "high", mark: "Largest" },
+  { label: "Ground clearance", show: (m) => `${m.specs.clearance} mm`, value: (m) => m.specs.clearance, best: "high", mark: "Most" },
+  { label: "Colours", show: (m) => String(m.colours.length) },
+];

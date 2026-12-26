@@ -1,0 +1,242 @@
+---
+import Field from "../../components/Field.astro";
+import Picture from "../../components/Picture.astro";
+import Problem from "../../components/Problem.astro";
+import Page from "../../layouts/Page.astro";
+import { from, motorcycles, sideOf } from "../../lib/motorcycles";
+import { catalogue, nameOf } from "../../server/catalogue";
+import { accountOf, addOwned, cancelOwn, currentCustomer, dropOwned, dropSaved, sendConfirmLink } from "../../server/customers";
+import { dayName, moment } from "../../server/dates";
+import { shownMobile } from "../../server/fields";
+import { handle } from "../../server/guard";
+import { canEmailCustomers } from "../../server/mail";
+import { blank } from "../../server/page";
+import { kinds, statuses } from "../../server/requests";
+
+const customer = await currentCustomer(Astro.cookies);
+if (!customer) return Astro.redirect("/account/sign-in", 303);
+
+const form = await handle(Astro, async (f) => {
+  const id = String(f.get("id") ?? "");
+  switch (f.get("do")) {
+    case "cancel":
+      if (/^\d+$/.test(id)) await cancelOwn(customer, id);
+      return Astro.redirect("/account?cancelled", 303);
+    case "add":
+      return (await addOwned(customer, f)) ?? Astro.redirect("/account#yours", 303);
+    case "remove":
+      if (/^\d+$/.test(id)) await dropOwned(customer, id);
+      return Astro.redirect("/account#yours", 303);
+    case "unsave":
+      await dropSaved(customer, id);
+      return Astro.redirect("/account#saved", 303);
+    case "confirm":
+      await sendConfirmLink(customer.id, customer.name, customer.email);
+      return Astro.redirect("/account?sent", 303);
+  }
+  return null;
+});
+if (form instanceof Response) return form;
+const state = form ?? blank();
+
+const { requests, saved, garage } = await accountOf(customer);
+const { all } = await catalogue();
+const kept = saved.flatMap((s) => all.filter((m) => m.slug === s.motorcycle).map((m) => ({ m, colour: s.colour })));
+const has = (name: string) => Astro.url.searchParams.has(name);
+const news = has("password") ? "Your new password is saved." : has("cancelled") ? "Your booking is cancelled." : has("sent") ? `We have sent a link to ${customer.email}.` : has("changed") ? "Your details are saved." : null;
+const models = [...motorcycles.map((m): [string, string] => [m.slug, m.name]).sort((a, b) => a[1].localeCompare(b[1])), ["Another Royal Enfield", "Another Royal Enfield"] as [string, string]];
+const open = (status: string) => status === "new" || status === "called" || status === "confirmed";
+---
+<Page title="Your account | Birbhum Riders" own bar="none">
+  <section class="wide top">
+    <header>
+      <h1>Your account</h1>
+      <form method="post" action="/account/sign-out"><button class="button line">Sign out</button></form>
+    </header>
+    {news && <p class="done" role="status">{news}</p>}
+    {canEmailCustomers() && !customer.email_confirmed_at && !has("sent") && (
+      <form method="post" class="notice"><input type="hidden" name="do" value="confirm" />Please confirm your email address. We sent a link to {customer.email}. <button class="link">Send it again</button></form>
+    )}
+
+    <div class="halves">
+      <div class="stack">
+        <section aria-labelledby="bookings">
+          <h2 class="h3" id="bookings">Bookings and requests</h2>
+          <ul class="facts">
+            {requests.map((r) => (
+              <li class="booking">
+                <div>
+                  <strong>{[kinds[r.kind].name, nameOf(r.motorcycle)].filter(Boolean).join(", ")}</strong>
+                  <p>{r.booked_for && r.status === "confirmed" ? moment(r.booked_for) : r.day ? `You asked for ${dayName(r.day)}` : `Sent on ${dayName(r.created_at.toISOString().slice(0, 10))}`}</p>
+                  <p class="small soft">Reference {r.id}</p>
+                </div>
+                <span class:list={["state", r.status]}>{statuses[r.status].customer}</span>
+                {open(r.status) && (
+                  <details>
+                    <summary>Cancel</summary>
+                    <form method="post"><input type="hidden" name="do" value="cancel" /><input type="hidden" name="id" value={r.id} /><button class="button small-button">Yes, cancel this</button></form>
+                  </details>
+                )}
+              </li>
+            ))}
+            {!requests.length && <li>Nothing yet. <a class="strong-link" href="/test-ride">Book a test ride</a> or <a class="strong-link" href="/service#book">book a service</a>.</li>}
+          </ul>
+        </section>
+
+        <section id="yours" aria-labelledby="yours-title">
+          <h2 class="h3" id="yours-title">Your motorcycles</h2>
+          <ul class="facts">
+            {garage.map((g) => (
+              <li class="owned">
+                <div><strong>{nameOf(g.motorcycle)}</strong>{g.registration && <p>{g.registration}</p>}</div>
+                <a class="button line small-button" href={`/service?${new URLSearchParams({ motorcycle: g.motorcycle })}#book`}>Book a service</a>
+                <form method="post"><input type="hidden" name="do" value="remove" /><input type="hidden" name="id" value={g.id} /><button class="link" aria-label={`Remove ${nameOf(g.motorcycle)}`}>Remove</button></form>
+              </li>
+            ))}
+            {!garage.length && <li>Add the Royal Enfield you own and booking a service takes a few seconds.</li>}
+          </ul>
+          <details class="add" open={Object.keys(state.problems).length > 0}>
+            <summary>Add a motorcycle</summary>
+            <form class="form" method="post">
+              <Problem form={state} />
+              <input type="hidden" name="do" value="add" />
+              <Field form={state} name="motorcycle" label="Motorcycle" half options={models} choose="Choose your motorcycle" required />
+              <Field form={state} name="registration" label="Registration number" half maxlength={16} autocapitalize="characters" placeholder="WB 54 AB 1234" />
+              <div><button class="button">Add it</button></div>
+            </form>
+          </details>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section id="saved" aria-labelledby="saved-title">
+          <h2 class="h3" id="saved-title">Saved motorcycles</h2>
+          {kept.length ? (
+            <ul class="saved">
+              {kept.map(({ m, colour }) => {
+                const c = m.colours.find((x) => x.id === colour) ?? m.colours[0];
+                return (
+                  <li>
+                    <a class="tile" href={`/motorcycles/${m.slug}${colour ? `?colour=${colour}` : ""}`} style={`--wall:${c.wall}`}><Picture of={sideOf(m)} alt="" sizes="(min-width: 900px) 280px, 46vw" /><b>{m.name}</b><span>{colour ? c.name : from(m.price)}</span></a>
+                    <form method="post"><input type="hidden" name="do" value="unsave" /><input type="hidden" name="id" value={m.slug} /><button class="link" aria-label={`Remove ${m.name}`}>Remove</button></form>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p class="facts none">Press "Save" on a motorcycle to keep it here. <a class="strong-link" href="/motorcycles">See all motorcycles</a></p>
+          )}
+        </section>
+
+        <section aria-labelledby="details">
+          <h2 class="h3" id="details">Your details</h2>
+          <dl class="facts">
+            <div><dt>Name</dt><dd>{customer.name}</dd></div>
+            <div><dt>Mobile</dt><dd>{shownMobile(customer.mobile)}</dd></div>
+            <div><dt>Email</dt><dd>{customer.email}</dd></div>
+          </dl>
+          <p class="more"><a class="strong-link" href="/account/details">Change details or password</a></p>
+        </section>
+      </div>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .top {
+    padding-block: clamp(36px, 5vw, 72px) var(--space);
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+  .done,
+  .notice {
+    margin-bottom: 32px;
+  }
+  .notice {
+    padding: 14px 18px;
+    background: #fbf0d6;
+  }
+  .stack {
+    display: grid;
+    align-content: start;
+    gap: 52px;
+    min-width: 0;
+  }
+  .h3 {
+    margin-bottom: 14px;
+  }
+  .booking,
+  .owned {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+  }
+  .booking > div,
+  .owned > div {
+    flex: 1 1 200px;
+  }
+  .booking strong,
+  .owned strong {
+    font-size: 1.1875rem;
+  }
+  .booking details {
+    flex-basis: 100%;
+  }
+  .state {
+    align-self: flex-start;
+    padding: 4px 11px;
+    border-radius: 3px;
+    background: #fae2a6;
+    color: #4f3700;
+    font-size: 1rem;
+    font-weight: 650;
+  }
+  .state.confirmed {
+    background: #1b6b43;
+    color: #fff;
+  }
+  .state.finished,
+  .state.cancelled {
+    background: #e4e8e9;
+    color: #3d474c;
+  }
+  summary {
+    width: fit-content;
+    font-weight: 650;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.24em;
+    cursor: pointer;
+  }
+  .booking details form {
+    margin-top: 12px;
+  }
+  .add {
+    margin-top: 18px;
+  }
+  .add .form {
+    margin-top: 18px;
+  }
+  .saved {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 10px;
+  }
+  .saved form {
+    margin-top: 6px;
+    font-size: 1rem;
+  }
+  .none {
+    padding-top: 16px;
+  }
+  .more {
+    margin-top: 18px;
+  }
+</style>

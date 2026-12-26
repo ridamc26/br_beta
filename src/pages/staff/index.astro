@@ -1,0 +1,143 @@
+---
+import Staff from "../../layouts/Staff.astro";
+import { ago, moment } from "../../server/dates";
+import { requestList } from "../../server/desk";
+import { shownMobile } from "../../server/fields";
+import { dayLine, isStatus, kinds, motorcycleLine, statuses, type Status } from "../../server/requests";
+
+const ask = Astro.url.searchParams;
+const q = (ask.get("q") ?? "").trim().slice(0, 80);
+const wanted = ask.get("status") ?? (q ? "all" : "new");
+const status: Status | "all" = isStatus(wanted) ? wanted : wanted === "all" ? "all" : "new";
+const page = Math.max(1, Math.min(500, Number(ask.get("page")) || 1));
+const { rows, more, counts } = await requestList(status, q, page);
+const link = (change: Record<string, string | number>) => `/staff?${new URLSearchParams(Object.entries({ status, q, ...change }).filter(([, v]) => v !== "").map(([k, v]) => [k, String(v)]))}`;
+---
+<Staff title="Requests">
+  <div class="head">
+    <h1>Requests</h1>
+    <a class="button line small-button" href="/staff/requests.csv" download>Download for Excel</a>
+  </div>
+  <div class="head tools">
+    <nav class="choices" aria-label="Status">
+      {Object.entries(statuses).map(([key, s]) => <a class="choice" href={link({ status: key })} aria-current={status === key ? "true" : undefined}>{s.staff}{(key === "new" || key === "called" || key === "confirmed") && counts.get(key) ? `, ${counts.get(key)}` : ""}</a>)}
+      <a class="choice" href={link({ status: "all" })} aria-current={status === "all" ? "true" : undefined}>All</a>
+    </nav>
+    <form class="search" action="/staff">
+      <input type="hidden" name="status" value="all" />
+      <label for="q">Search</label>
+      <input class="input" id="q" type="search" name="q" value={q} placeholder="Name, number or motorcycle" />
+    </form>
+  </div>
+
+  {rows.length ? (
+    <table>
+      <thead><tr><th>Received</th><th>Customer</th><th>Wants</th><th>{status === "confirmed" ? "Time" : "Day asked for"}</th><th>Status</th><th><span class="unseen">Open</span></th></tr></thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr>
+            <td class="when">{ago(r.created_at)}</td>
+            <td><strong>{r.name}</strong><br /><a href={`tel:+91${r.mobile}`}>{shownMobile(r.mobile)}</a></td>
+            <td><strong>{kinds[r.kind].name}</strong><br />{[motorcycleLine(r), r.registration].filter(Boolean).join(", ") || (r.details ?? "").slice(0, 70)}</td>
+            <td>{r.booked_for ? moment(r.booked_for) : (dayLine(r) ?? <span class="soft">No day given</span>)}</td>
+            <td><span class:list={["state", r.status]}>{statuses[r.status].staff}</span></td>
+            <td class="go"><a class="button small-button" href={`/staff/requests/${r.id}`} aria-label={`Open the request from ${r.name}`}>Open</a></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  ) : (
+    <p class="none">{q ? `Nothing found for "${q}".` : status === "new" ? "No new requests. Every one has been answered." : "Nothing here."}</p>
+  )}
+  {(page > 1 || more) && (
+    <p class="actions">
+      {page > 1 && <a class="button line small-button" href={link({ page: page - 1 })}>Newer</a>}
+      {more && <a class="button line small-button" href={link({ page: page + 1 })}>Older</a>}
+    </p>
+  )}
+</Staff>
+
+<style>
+  .tools .choice {
+    min-height: 42px;
+    padding: 7px 14px;
+    font-size: 1rem;
+  }
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .search .input {
+    width: min(260px, 60vw);
+    height: 42px;
+    margin: 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  th {
+    padding: 0 16px 10px 0;
+    border-bottom: 1px solid var(--ink);
+    color: var(--soft);
+    font-weight: 600;
+  }
+  td {
+    padding: 14px 16px 14px 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    line-height: 1.45;
+  }
+  .when {
+    white-space: nowrap;
+  }
+  .go {
+    padding-right: 0;
+    text-align: right;
+  }
+  .none {
+    padding: 36px 0;
+    border-top: 1px solid var(--ink);
+  }
+  @media (max-width: 899px) {
+    thead {
+      display: none;
+    }
+    table,
+    tbody {
+      display: block;
+    }
+    tr {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    tr:first-child {
+      border-top: 1px solid var(--ink);
+    }
+    td {
+      padding: 0;
+      border: 0;
+    }
+    td:nth-child(1) {
+      color: var(--soft);
+      font-size: 0.9375rem;
+    }
+    td:nth-child(5) {
+      grid-area: 1 / 2;
+    }
+    td:nth-child(2),
+    td:nth-child(3),
+    td:nth-child(4) {
+      grid-column: 1 / -1;
+    }
+    td:nth-child(6) {
+      grid-column: 1 / -1;
+      text-align: left;
+    }
+  }
+</style>

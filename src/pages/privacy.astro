@@ -1,0 +1,64 @@
+---
+import Page from "../layouts/Page.astro";
+import { dealer } from "../lib/dealer";
+import { keep } from "../server/page";
+
+keep(Astro);
+---
+<Page title="Privacy | Birbhum Riders" description="What Birbhum Riders keeps when you use this website, why, who sees it, and how to have it removed.">
+  <article class="wide">
+    <h1>Privacy</h1>
+    <p class="lead">What we keep when you use this website, and how you can see, change or remove it.</p>
+
+    <h2 class="h3">What we keep</h2>
+    <ul>
+      <li><strong>When you send a request:</strong> your name, mobile number, email if you give it, the motorcycle, and what you write to us.</li>
+      <li><strong>When you make an account:</strong> your name, mobile number, email, saved motorcycles, the motorcycles you add, and your bookings. Your password is stored in a scrambled form that nobody can read, including us.</li>
+      <li><strong>To stop misuse:</strong> a short code made from your internet address when you send a request or enter a wrong password. We do not keep the address itself.</li>
+    </ul>
+
+    <h2 class="h3">What we use it for</h2>
+    <p>We use it to call you back and to arrange your test ride, service, price, loan or exchange. We do not sell your details, and we do not send you advertising because you filled in a form.</p>
+
+    <h2 class="h3">Who sees it</h2>
+    <p>Our showroom and workshop staff. If you ask for a loan or insurance, we share your details with the lender or insurer only after you agree.</p>
+    <p>Three companies run the technical side for us: Supabase stores the information in Mumbai, Vercel runs the website, and Resend delivers our emails.</p>
+
+    <h2 class="h3">Cookies and visit counts</h2>
+    <p>This website sets a cookie only when you sign in, so that you stay signed in for up to 60 days. There are no advertising cookies. We count visits and measure how fast pages open, without cookies and without knowing who you are.</p>
+    <p>The map loads only when you press "Show the map here". Google then receives your internet address, as with any Google map.</p>
+
+    <h2 class="h3">Your choices</h2>
+    <p>In <a href="/account">your account</a> you can see, change and download your details, cancel bookings, and delete the account. If you have no account, write to us or call us and we will do it for you. Deleting an account keeps past bookings in the showroom's records without a link to an account. Ask us if you want those removed as well.</p>
+
+    <h2 class="h3">Questions or complaints</h2>
+    <p>
+      {dealer.name}, {dealer.address.join(", ")}<br />
+      <a href={`mailto:${dealer.email}`}>{dealer.email}</a><br />
+      <a href={`tel:${dealer.sales.tel}`}>{dealer.sales.shown}</a>, every day from 9 AM to 7 PM
+    </p>
+    <p class="soft">Last changed on 26 December 2026.</p>
+  </article>
+</Page>
+
+<style>
+  article {
+    padding-block: clamp(40px, 5vw, 72px) var(--space);
+  }
+  article > * {
+    max-width: 44rem;
+  }
+  h2 {
+    margin: 40px 0 10px;
+  }
+  p + p {
+    margin-top: 14px;
+  }
+  ul {
+    list-style: disc;
+    padding-left: 1.2em;
+  }
+  li + li {
+    margin-top: 10px;
+  }
+</style>

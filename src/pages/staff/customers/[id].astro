@@ -1,0 +1,80 @@
+---
+import Staff from "../../../layouts/Staff.astro";
+import { newPasswordLink } from "../../../server/customers";
+import { ago, moment } from "../../../server/dates";
+import { oneCustomer } from "../../../server/desk";
+import { shownMobile } from "../../../server/fields";
+import { handle } from "../../../server/guard";
+import { nameOf } from "../../../server/catalogue";
+import { kinds, motorcycleLine, statuses } from "../../../server/requests";
+
+const id = Astro.params.id!;
+if (!/^\d{1,15}$/.test(id)) return Astro.redirect("/staff/customers");
+let link = "";
+const form = await handle(Astro, async (f) => {
+  if (f.get("do") === "password") link = await newPasswordLink(id);
+  return null;
+});
+if (form instanceof Response) return form;
+const found = await oneCustomer(id);
+if (!found) return Astro.redirect("/staff/customers");
+const { c, requests, garage } = found;
+---
+<Staff title={c.name}>
+  <p><a class="strong-link" href="/staff/customers">All customers</a></p>
+  <h1>{c.name}</h1>
+  {form?.problems.form && <p class="alert">{form.problems.form}</p>}
+  <div class="halves">
+    <div>
+      <dl class="facts">
+        <div><dt>Mobile</dt><dd><a class="strong-link" href={`tel:+91${c.mobile}`}>{shownMobile(c.mobile)}</a></dd></div>
+        <div><dt>Email</dt><dd><a href={`mailto:${c.email}`}>{c.email}</a>{c.email_confirmed_at ? ", confirmed" : ", not confirmed yet"}</dd></div>
+        <div><dt>Joined</dt><dd>{moment(c.created_at)}</dd></div>
+        <div><dt>Motorcycles</dt><dd>{garage.map((g) => [nameOf(g.motorcycle), g.registration].filter(Boolean).join(", ")).join("; ") || "None added"}</dd></div>
+      </dl>
+      <div class="box">
+        <h2 class="h3">Forgotten password</h2>
+        {link ? (
+          <>
+            <p>Send this link to the customer. It works once, for 24 hours.</p>
+            <input class="input" readonly value={link} aria-label="Link for a new password" />
+            <a class="button" href={`https://wa.me/91${c.mobile}?text=${encodeURIComponent(`Hello ${c.name.split(" ")[0]}, use this link to choose a new password for your Birbhum Riders account. It works for 24 hours: ${link}`)}`} target="_blank" rel="noopener">Send by WhatsApp</a>
+          </>
+        ) : (
+          <form method="post">
+            <input type="hidden" name="do" value="password" />
+            <p>Make a link that lets the customer choose a new password. Only do this when the customer asks from this mobile number.</p>
+            <button class="button line">Make the link</button>
+          </form>
+        )}
+      </div>
+    </div>
+    <div>
+      <h2 class="h3">Requests</h2>
+      <ul class="facts">
+        {requests.map((r) => <li><a class="strong-link" href={`/staff/requests/${r.id}`}>{[kinds[r.kind].name, motorcycleLine(r)].filter(Boolean).join(", ")}</a><br /><span class="soft">{ago(r.created_at)}, {statuses[r.status].staff.toLowerCase()}</span></li>)}
+        {!requests.length && <li>None yet.</li>}
+      </ul>
+    </div>
+  </div>
+</Staff>
+
+<style>
+  h1 {
+    margin: 18px 0 28px;
+  }
+  .h3 {
+    margin-bottom: 12px;
+  }
+  .box {
+    margin-top: 28px;
+    padding: clamp(18px, 2.4vw, 32px);
+    background: var(--mist);
+  }
+  .box p {
+    margin-bottom: 14px;
+  }
+  .box .input {
+    margin: 0 0 14px;
+  }
+</style>

@@ -1,0 +1,157 @@
+---
+import CompareTile from "../../components/CompareTile.astro";
+import Tile from "../../components/Tile.astro";
+import Page from "../../layouts/Page.astro";
+import { bands, inShort, shareOf, types } from "../../lib/motorcycles";
+import { catalogue } from "../../server/catalogue";
+import { keep } from "../../server/page";
+
+const { shown, fresh } = await catalogue();
+keep(Astro, fresh);
+
+const inUse = { price: bands.filter((b) => shown.some((m) => b.has(m.price))), type: types.filter((t) => shown.some((m) => m.type === t)) };
+const asked = Astro.url.searchParams;
+const price = inUse.price.find((b) => b.id === asked.get("price"))?.id ?? "";
+const type = inUse.type.find((t) => t === asked.get("type")) ?? "";
+const link = (change: { price?: string; type?: string }) => {
+  const q = new URLSearchParams(Object.entries({ price, type, ...change }).filter(([, v]) => v));
+  return `/motorcycles${q.size ? `?${q}` : ""}`;
+};
+const fits = (m: (typeof shown)[number]) => (!price || bands.find((b) => b.id === price)!.has(m.price)) && (!type || m.type === type);
+const count = shown.filter(fits).length;
+const colours = shown.reduce((n, m) => n + m.colours.length, 0);
+---
+<Page
+  title="All Royal Enfield motorcycles and prices | Birbhum Riders, Suri"
+  description={`All ${shown.length} Royal Enfield models with starting prices, weight and seat height. See every colour and book a test ride in Suri, Birbhum.`}
+  share={shareOf("classic-350")}
+>
+  <section class="wide top">
+    <h1>Motorcycles</h1>
+    <p class="lead">{shown.length} models in {colours} colours. Prices are ex-&NoBreak;showroom and show where each model starts.</p>
+
+    <div class="filters" data-filters>
+      <div class="line">
+        <p class="label" id="by-price">Price</p>
+        <div class="choices" role="group" aria-labelledby="by-price" data-filter="price">
+          <a class="choice" href={link({ price: "" })} data-pick="" aria-current={price ? undefined : "true"} rel="nofollow">All</a>
+          {inUse.price.map((b) => <a class="choice" href={link({ price: b.id })} data-pick={b.id} aria-current={b.id === price ? "true" : undefined} rel="nofollow">{b.label}</a>)}
+        </div>
+      </div>
+      <div class="line">
+        <p class="label" id="by-type">Type</p>
+        <div class="choices" role="group" aria-labelledby="by-type" data-filter="type">
+          <a class="choice" href={link({ type: "" })} data-pick="" aria-current={type ? undefined : "true"} rel="nofollow">All</a>
+          {inUse.type.map((t) => <a class="choice" href={link({ type: t })} data-pick={t} aria-current={t === type ? "true" : undefined} rel="nofollow">{t}</a>)}
+        </div>
+      </div>
+      <div class="line order" data-order hidden>
+        <label for="order">Order</label>
+        <select class="input" id="order">
+          <option value="price">Lowest price first</option>
+          <option value="weight">Lightest first</option>
+          <option value="seat">Lowest seat first</option>
+        </select>
+      </div>
+    </div>
+
+    <p class="soft found" role="status" data-found>{count === 1 ? "1 motorcycle" : `${count} motorcycles`}</p>
+    <div class="tiles four" data-tiles>
+      {shown.map((m, i) => (
+        <div hidden={!fits(m)} data-price={m.price ?? 9e9} data-weight={m.specs.weight} data-seat={m.specs.seat}>
+          <Tile m={m} more={inShort(m)} first={i < 2} sizes="(min-width: 960px) 24vw, (min-width: 640px) 31vw, 46vw" />
+        </div>
+      ))}
+      <CompareTile />
+    </div>
+    <p class="none" data-none hidden={count > 0}>No motorcycle fits both choices. <a class="strong-link" href="/motorcycles">Show all</a></p>
+  </section>
+</Page>
+
+<script>
+  const filters = document.querySelector<HTMLElement>("[data-filters]")!;
+  const tiles = document.querySelector<HTMLElement>("[data-tiles]")!;
+  const all = [...tiles.querySelectorAll<HTMLElement>("[data-price]")];
+  const chosen: Record<string, string> = {};
+  for (const g of filters.querySelectorAll<HTMLElement>("[data-filter]")) {
+    chosen[g.dataset.filter!] = g.querySelector<HTMLElement>("[aria-current]")?.dataset.pick ?? "";
+    g.addEventListener("click", (e) => {
+      const a = (e.target as Element).closest<HTMLAnchorElement>("a");
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      chosen[g.dataset.filter!] = a.dataset.pick!;
+      for (const x of g.querySelectorAll("a")) x === a ? x.setAttribute("aria-current", "true") : x.removeAttribute("aria-current");
+      show();
+    });
+  }
+  function show() {
+    let n = 0;
+    for (const box of all) {
+      const t = box.querySelector<HTMLElement>(".tile")!.dataset;
+      box.hidden = Boolean((chosen.price && t.band !== chosen.price) || (chosen.type && t.type !== chosen.type));
+      if (!box.hidden) n++;
+    }
+    document.querySelector("[data-found]")!.textContent = n === 1 ? "1 motorcycle" : `${n} motorcycles`;
+    document.querySelector<HTMLElement>("[data-none]")!.hidden = n > 0;
+    const q = new URLSearchParams(Object.entries(chosen).filter(([, v]) => v));
+    history.replaceState(history.state, "", q.size ? `?${q}` : location.pathname);
+    // The links keep the other choice, for opening in a new tab.
+    for (const g of filters.querySelectorAll<HTMLElement>("[data-filter]"))
+      for (const a of g.querySelectorAll("a")) a.search = new URLSearchParams(Object.entries({ ...chosen, [g.dataset.filter!]: a.dataset.pick! }).filter(([, v]) => v)).toString();
+  }
+  const order = document.querySelector<HTMLElement>("[data-order]")!;
+  order.hidden = false;
+  order.querySelector("select")!.addEventListener("change", (e) => {
+    const by = (e.target as HTMLSelectElement).value;
+    tiles.prepend(...all.sort((a, b) => Number(a.dataset[by]) - Number(b.dataset[by]) || Number(a.dataset.price) - Number(b.dataset.price)));
+  });
+</script>
+
+<style>
+  .top {
+    padding-block: clamp(40px, 5vw, 72px) var(--space);
+  }
+  .filters {
+    display: grid;
+    gap: 18px 40px;
+    margin-top: 32px;
+  }
+  .line .label,
+  .line label {
+    margin-bottom: 8px;
+  }
+  .order .input {
+    width: 230px;
+    height: 46px;
+    margin-top: 0;
+  }
+  .found {
+    margin: 26px 0 12px;
+  }
+  .tiles > [data-price] {
+    display: grid;
+  }
+  .none {
+    padding: 28px 0;
+  }
+  @media (max-width: 639px) {
+    .choices {
+      flex-wrap: nowrap;
+      margin-inline: calc(var(--side) * -1);
+      padding: 4px var(--side);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+  }
+  @media (min-width: 960px) {
+    .filters {
+      grid-template-columns: auto auto 1fr;
+    }
+    .line:first-child {
+      grid-column: 1 / -1;
+    }
+    .order {
+      justify-self: end;
+    }
+  }
+</style>

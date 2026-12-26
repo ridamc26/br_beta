@@ -40,7 +40,7 @@ const views = m.colours.map((c) => {
       </div>
       <div class="buy">
         <p class="price">
-          {m.price ? <><span>Ex-showroom price from</span><b>{rupees(m.price)}</b></> : <><span>Ex-showroom price</span><b>Ask us</b></>}
+          {m.price ? <><span>Ex-&NoBreak;showroom price from</span><b>{rupees(m.price)}</b></> : <><span>Ex-showroom price</span><b>Ask us</b></>}
         </p>
         <slot name="right" />
       </div>
@@ -176,7 +176,7 @@ const views = m.colours.map((c) => {
     background: var(--paint);
   }
   .swatches a[aria-current] i {
-    border-color: transparent;
+    border-color: rgb(255 255 255 / 0.4);
     box-shadow: 0 0 0 3px var(--wall), 0 0 0 5px #fff;
   }
   .buy {
@@ -204,11 +204,15 @@ const views = m.colours.map((c) => {
     order: -1;
     margin-bottom: 16px;
   }
-  .stage:not(.home) .left {
-    margin-top: 20px;
-  }
   @media (max-width: 959px) {
-    .home .left :global(.large-only) {
+    .stage:not(.home) .left {
+      order: 2;
+      margin-top: 24px;
+    }
+    .stage:not(.home) .right {
+      order: 1;
+    }
+    .left :global(.large-only) {
       display: none;
     }
   }
@@ -226,7 +230,7 @@ const views = m.colours.map((c) => {
   @media (min-width: 960px) {
     .floor {
       --bike: min(1000px, 70vw, 112vh);
-      --column: min(290px, (100% - 2 * var(--side) - 0.8 * var(--bike)) / 2);
+      --column: min(296px, (100% - 2 * var(--side) - 0.76 * var(--bike)) / 2);
       display: block;
       padding-block: 98px 22px;
     }
@@ -258,6 +262,7 @@ const views = m.colours.map((c) => {
     }
     .left {
       left: var(--side);
+      font-size: 1.0625rem;
     }
     .right {
       right: var(--side);

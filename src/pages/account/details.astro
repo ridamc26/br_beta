@@ -1,0 +1,111 @@
+---
+import Field from "../../components/Field.astro";
+import Problem from "../../components/Problem.astro";
+import Page from "../../layouts/Page.astro";
+import { changeDetails, changePassword, closeAccount, currentCustomer, rightPassword } from "../../server/customers";
+import { shownMobile } from "../../server/fields";
+import { handle } from "../../server/guard";
+import { blank } from "../../server/page";
+
+const customer = await currentCustomer(Astro.cookies);
+if (!customer) return Astro.redirect("/account/sign-in?next=/account/details", 303);
+
+let which = "";
+const form = await handle(Astro, async (f) => {
+  which = String(f.get("do"));
+  if (which === "details") return (await changeDetails(customer, f)) ?? Astro.redirect("/account?changed", 303);
+  if (which === "password") return (await changePassword(customer, f, Astro.cookies)) ?? Astro.redirect("/account?password", 303);
+  if (which === "delete") {
+    if (!(await rightPassword(customer, f))) return { password: "This is not your password." };
+    await closeAccount(customer, Astro.cookies);
+    return Astro.redirect("/account/closed", 303);
+  }
+  return null;
+});
+if (form instanceof Response) return form;
+const state = (name: string) => (form && which === name ? form : blank());
+const [details, password, remove] = [state("details"), state("password"), state("delete")];
+---
+<Page title="Change your details | Birbhum Riders" own bar="none">
+  <section class="wide top">
+    <p><a class="strong-link" href="/account">Back to your account</a></p>
+    <h1>Change your details</h1>
+    <div class="halves">
+      <form class="form" method="post" data-send="Saving…">
+        <Problem form={details} />
+        <input type="hidden" name="do" value="details" />
+        <Field form={details} name="name" label="Your name" value={customer.name} required minlength={2} maxlength={80} autocomplete="name" />
+        <Field form={details} name="mobile" label="Mobile number" value={shownMobile(customer.mobile)} required type="tel" inputmode="tel" maxlength={18} autocomplete="tel-national" />
+        <Field form={details} name="email" label="Email" value={customer.email} type="email" required maxlength={200} autocomplete="email" />
+        <Field form={details} id="details-password" name="password" label="Current password" hint="only needed for a new email" type="password" value="" autocomplete="current-password" />
+        <div><button class="button">Save</button></div>
+      </form>
+
+      <div class="stack">
+        <form class="form" method="post" data-send="Saving…">
+          <h2 class="h3">New password</h2>
+          <Problem form={password} />
+          <input type="hidden" name="do" value="password" />
+          <Field form={password} id="old-password" name="password" label="Current password" type="password" value="" required autocomplete="current-password" />
+          <Field form={password} id="next-password" name="next" label="New password" hint="at least 8 characters" type="password" value="" required minlength={8} maxlength={200} autocomplete="new-password" />
+          <div><button class="button">Save the new password</button></div>
+        </form>
+
+        <div>
+          <h2 class="h3">Your information</h2>
+          <p class="more">You can download everything we keep about you as one file.</p>
+          <p class="more"><a class="button line" href="/account/download" download>Download my information</a></p>
+        </div>
+
+        <details open={Boolean(form && which === "delete")}>
+          <summary>Delete my account</summary>
+          <form class="form" method="post" data-send="Deleting…">
+            <p>This removes your account, saved motorcycles and details for good, and cancels open bookings. It cannot be undone.</p>
+            <Problem form={remove} />
+            <input type="hidden" name="do" value="delete" />
+            <Field form={remove} id="delete-password" name="password" label="Your password" type="password" value="" required autocomplete="current-password" />
+            <div><button class="button danger">Delete my account</button></div>
+          </form>
+        </details>
+      </div>
+    </div>
+  </section>
+</Page>
+
+<script>
+  import "../../scripts/forms";
+</script>
+
+<style>
+  .top {
+    padding-block: clamp(28px, 4vw, 56px) var(--space);
+  }
+  h1 {
+    margin: 20px 0 36px;
+  }
+  .stack {
+    display: grid;
+    align-content: start;
+    gap: 48px;
+  }
+  .more {
+    margin-top: 12px;
+  }
+  summary {
+    width: fit-content;
+    font-weight: 650;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.24em;
+    cursor: pointer;
+  }
+  details .form {
+    margin-top: 20px;
+  }
+  .danger {
+    background: #a3201a;
+  }
+  .danger:hover {
+    background: #831711;
+  }
+</style>

@@ -1,0 +1,38 @@
+---
+import Field from "../../components/Field.astro";
+import Problem from "../../components/Problem.astro";
+import Door from "../../layouts/Door.astro";
+import { dealer, whatsapp } from "../../lib/dealer";
+import { askNewPassword } from "../../server/customers";
+import { handle } from "../../server/guard";
+import { canEmailCustomers } from "../../server/mail";
+import { blank } from "../../server/page";
+
+const emails = canEmailCustomers();
+const form = await handle(Astro, async (f, address) => (await askNewPassword(f, address)) ?? Astro.redirect("/account/forgot?sent", 303));
+if (form instanceof Response) return form;
+const state = form ?? blank();
+const sent = Astro.url.searchParams.has("sent");
+---
+{emails ? (
+  <Door title="Set a new password" lead={sent ? undefined : "Enter your email and we will send you a link to choose a new password."}>
+    {sent ? (
+      <p class="lead">If there is an account with this email, a link is on its way. It works for 24 hours. Check the spam folder too.</p>
+    ) : (
+      <form class="form" method="post" data-send="Sending…">
+        <Problem form={state} />
+        <Field form={state} name="email" label="Email" type="email" required autocomplete="username" />
+        <div><button class="button">Send the link</button></div>
+      </form>
+    )}
+    <p class="after">No email? Call us on <a class="strong-link" href={`tel:${dealer.sales.tel}`}>{dealer.sales.shown}</a> and we will help you.</p>
+  </Door>
+) : (
+  <Door title="Set a new password" lead="Message us from the mobile number on your account and we will send you a link to choose a new password.">
+    <div class="actions">
+      <a class="button" href={whatsapp("sales", "Hello, I forgot the password of my account on your website. Please send me a link for a new one.")}>WhatsApp us</a>
+      <a class="button line" href={`tel:${dealer.sales.tel}`}>Call {dealer.sales.shown}</a>
+    </div>
+    <p class="after"><a class="strong-link" href="/account/sign-in">Back to sign in</a></p>
+  </Door>
+)}

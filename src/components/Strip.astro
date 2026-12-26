@@ -9,7 +9,7 @@ const { all, current } = Astro.props as { all: Listed[]; current: string };
   <ul>
     {all.map((m) => (
       <li>
-        <a href={m.slug === "classic-350" && Astro.url.pathname === "/" ? "/motorcycles/classic-350" : `/motorcycles/${m.slug}`} aria-current={m.slug === current ? "page" : undefined}>
+        <a href={`/motorcycles/${m.slug}`} aria-current={m.slug === current ? "page" : undefined}>
           <Picture of={sideOf(m)} alt="" sizes="126px" />
           {m.name}
         </a>
@@ -60,8 +60,8 @@ const { all, current } = Astro.props as { all: Listed[]; current: string };
   }
   a {
     display: block;
-    width: clamp(112px, 10.4vw, 150px);
-    padding: 14px 10px 12px;
+    min-width: clamp(112px, 10.4vw, 150px);
+    padding: 14px 12px 12px;
     border-bottom: 3px solid transparent;
     font-size: 0.9375rem;
     font-weight: 600;
@@ -74,7 +74,8 @@ const { all, current } = Astro.props as { all: Listed[]; current: string };
     border-color: var(--ink);
   }
   a :global(img) {
-    width: 100%;
+    width: clamp(92px, 8.8vw, 126px);
+    margin-inline: auto;
     height: clamp(56px, 5.3vw, 76px);
     margin-bottom: 8px;
     object-fit: contain;

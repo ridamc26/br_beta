@@ -1,0 +1,274 @@
+---
+import { renderSVG } from "uqr";
+import Person from "../../components/Person.astro";
+import Picture from "../../components/Picture.astro";
+import Problem from "../../components/Problem.astro";
+import Send from "../../components/Send.astro";
+import Stage from "../../components/Stage.astro";
+import Strip from "../../components/Strip.astro";
+import Tile from "../../components/Tile.astro";
+import Page from "../../layouts/Page.astro";
+import { siteUrl } from "../../lib/dealer";
+import { example, usual } from "../../lib/emi";
+import { configuratorLink, from, photosOf, rupees, shareOf, similar, specList, viewerLink } from "../../lib/motorcycles";
+import { catalogue } from "../../server/catalogue";
+import { keep, receive } from "../../server/page";
+
+const { shown, fresh } = await catalogue();
+const m = shown.find((x) => x.slug === Astro.params.slug);
+if (!m) return Astro.rewrite("/404");
+
+const form = await receive(Astro);
+if (form instanceof Response) return form;
+keep(Astro, fresh);
+
+const colour = m.colours.find((c) => c.id === Astro.url.searchParams.get("colour")) ?? m.colours[0];
+const photos = photosOf(m);
+const others = similar(m, shown) as typeof shown;
+const emi = m.price ? example(m.price) : null;
+const viewer = viewerLink(m, colour);
+const configurator = configuratorLink(m);
+const code = viewer ? renderSVG(viewer, { border: 2, whiteColor: "#fff", blackColor: "#14181b" }) : null;
+
+const product = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: `Royal Enfield ${m.name}`,
+  description: m.text,
+  category: `${m.type} motorcycle`,
+  brand: { "@type": "Brand", name: "Royal Enfield" },
+  image: shareOf(m.slug) ? siteUrl + shareOf(m.slug) : undefined,
+  offers: m.price ? { "@type": "AggregateOffer", lowPrice: m.price, priceCurrency: "INR", offerCount: m.colours.length, seller: { "@type": "MotorcycleDealer", name: "Birbhum Riders" } } : undefined,
+};
+---
+<Page
+  title={`Royal Enfield ${m.name}: price, colours and test ride in Suri | Birbhum Riders`}
+  description={`${m.text} ${from(m.price)}${m.price ? " ex-showroom" : ""}. See all ${m.colours.length} colours and book a test ride in Suri, Birbhum.`}
+  over
+  colour={colour.wall}
+  share={shareOf(m.slug)}
+  about={m.name}
+>
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(product)} />
+
+  <Stage m={m} colour={colour}>
+    <Fragment slot="left">
+      <p>{m.text}</p>
+      {m.showroom === "here" && <p class="stock"><strong>In the showroom now.</strong></p>}
+      {m.showroom === "order" && <p class="stock"><strong>We order this one for you.</strong></p>}
+      <div class="actions tight">
+        <a class="button light large-only" href={`/test-ride?motorcycle=${m.slug}`}>Book a test ride</a>
+        <form method="post" action="/account/saved" data-save={m.slug}>
+          <input type="hidden" name="motorcycle" value={m.slug} />
+          <input type="hidden" name="colour" value={colour.id} data-now-colour />
+          <button class="button line">Save</button>
+        </form>
+      </div>
+    </Fragment>
+    <a slot="right" class="strong-link" href="#price">Get the on-road price</a>
+  </Stage>
+
+  <Strip all={shown} current={m.slug} />
+
+  <section class="section wide">
+    <h2>Specifications</h2>
+    <dl class="specs">
+      {specList(m.specs).map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+    </dl>
+    {m.note && <p class="lead">{m.note}</p>}
+    {emi && (
+      <p class="lead">
+        EMI from {rupees(emi.monthly)} a month, with {rupees(emi.down)} paid at the start and the rest over {usual.months} months at {usual.rate}% a year.{" "}
+        <a class="strong-link" href={`/finance?motorcycle=${m.slug}`}>Work out your own EMI</a>
+      </p>
+    )}
+  </section>
+
+  {photos.length > 0 && (
+    <section class="photos wide" aria-label="Photos">
+      {photos.map((p, i) => <Picture of={p} alt={p.alt} sizes={i ? "(min-width: 900px) 460px, 50vw" : "(min-width: 900px) 900px, 100vw"} />)}
+    </section>
+  )}
+
+  <section class="section wide halves" id="price">
+    <div>
+      <h2>Get the on-road price</h2>
+      <p class="lead">The on-road price adds road tax, registration and insurance to the ex-&NoBreak;showroom price. Leave your number and we will call you with the full figure.</p>
+    </div>
+    <form class="form" method="post" action="#price" data-send="Sending…">
+      <Problem form={form} />
+      <input type="hidden" name="kind" value="price" />
+      <input type="hidden" name="motorcycle" value={m.slug} />
+      <input type="hidden" name="colour" value={colour.id} data-now-colour />
+      <Person form={form} />
+      <label class="check"><input type="checkbox" name="loan" checked={form.values.has("loan")} />I want a loan</label>
+      <label class="check"><input type="checkbox" name="exchange" checked={form.values.has("exchange")} />I have a motorcycle or scooter to exchange</label>
+      <Send label="Get the price" />
+    </form>
+  </section>
+
+  {(viewer || configurator) && (
+    <section class="dark three-d" id="3d">
+      <div class="wide">
+        <div>
+          <h2>See it in 3D</h2>
+          {viewer && <p>Royal Enfield's 3D viewer stands a full-size {m.name} on your own floor. Open it on your phone and point the camera at the ground.</p>}
+          <div class="actions">
+            {viewer && <a class="button light phone-only" href={viewer} rel="noopener">Open the 3D view</a>}
+            {configurator && <a class:list={["button", viewer ? "line" : "light"]} href={configurator} target="_blank" rel="noopener">Customise it on Royal Enfield's site</a>}
+          </div>
+        </div>
+        {code && (
+          <figure>
+            <Fragment set:html={code} />
+            <figcaption>Scan with your phone's camera</figcaption>
+          </figure>
+        )}
+      </div>
+    </section>
+  )}
+
+  <section class="section wide">
+    <h2>Similar motorcycles</h2>
+    <div class="tiles three near">{others.map((x) => <Tile m={x} sizes="(min-width: 960px) 30vw, 46vw" />)}</div>
+    <p class="actions"><a class="button line" href={`/compare?${[m, ...others.slice(0, 2)].map((x) => `m=${x.slug}`).join("&")}`}>Compare the {m.name} with others</a></p>
+  </section>
+</Page>
+
+<script>
+  import { mine } from "../../scripts/forms";
+
+  // The forms take along the colour that is on show.
+  document.addEventListener("colour", (e) => {
+    for (const field of document.querySelectorAll<HTMLInputElement>("[data-now-colour]")) field.value = (e as CustomEvent<string>).detail;
+  });
+
+  const save = document.querySelector<HTMLFormElement>("[data-save]")!;
+  const button = save.querySelector("button")!;
+  let saved = false;
+  const label = () => {
+    button.textContent = saved ? "Saved" : "Save";
+    button.setAttribute("aria-pressed", String(saved));
+  };
+  mine.then((me) => {
+    if (!me) return; // the button then leads to the sign-in page
+    saved = me.saved.includes(save.dataset.save!);
+    label();
+    save.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      saved = !saved;
+      label();
+      const body = new FormData(save);
+      if (!saved) body.set("remove", "1");
+      const answer = await fetch(save.action, { method: "POST", body, headers: { accept: "application/json" } }).catch(() => null);
+      if (!answer?.ok) {
+        saved = !saved;
+        label();
+      }
+    });
+  });
+</script>
+
+<style>
+  .stock {
+    margin-top: 8px;
+  }
+  .tight {
+    margin-top: 18px;
+  }
+  .specs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 clamp(16px, 2.4vw, 32px);
+    margin-top: 32px;
+  }
+  .specs div {
+    padding: 14px 0 18px;
+    border-top: 1px solid var(--ink);
+  }
+  .specs dt {
+    font-size: 1rem;
+    color: var(--soft);
+  }
+  .specs dd {
+    font-size: clamp(1.1875rem, 2vw, 1.625rem);
+    font-weight: 650;
+    font-stretch: 106%;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .photos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .photos :global(picture:first-child) {
+    grid-column: 1 / -1;
+  }
+  .photos :global(img) {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1.5;
+    object-fit: cover;
+    background: var(--mist);
+  }
+  .three-d .wide {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+    padding-block: clamp(48px, 5.6vw, 84px);
+  }
+  .three-d p {
+    max-width: 33em;
+    margin-top: 14px;
+    font-size: 1.1875rem;
+  }
+  .three-d figure {
+    display: none;
+    flex: none;
+    margin: 0;
+    text-align: center;
+    font-size: 1rem;
+  }
+  .three-d figure :global(svg) {
+    width: 190px;
+    height: 190px;
+    margin: 0 auto 12px;
+    border-radius: 5px;
+  }
+  .near {
+    margin-top: 28px;
+  }
+  @media (max-width: 639px) {
+    .near > :global(:last-child) {
+      display: none;
+    }
+  }
+  /* The 3D viewer needs a phone's camera, so computers get a code to scan. */
+  @media (min-width: 900px) and (hover: hover) {
+    .phone-only {
+      display: none;
+    }
+    .three-d figure {
+      display: block;
+    }
+  }
+  @media (min-width: 900px) {
+    .specs {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .photos {
+      grid-template-columns: 2fr 1fr;
+      gap: 12px;
+    }
+    .photos :global(picture:first-child) {
+      grid-column: auto;
+      grid-row: 1 / 3;
+    }
+    .photos :global(picture:only-child) {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

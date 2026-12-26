@@ -1,0 +1,70 @@
+---
+import Field from "../../components/Field.astro";
+import Problem from "../../components/Problem.astro";
+import Staff from "../../layouts/Staff.astro";
+import { today } from "../../server/dates";
+import { deleteOffer, everyOffer, refreshSite, saveOffer } from "../../server/desk";
+import { handle } from "../../server/guard";
+import { blank } from "../../server/page";
+
+const form = await handle(Astro, async (f) => {
+  if (f.get("do") === "delete") await deleteOffer(String(f.get("id")));
+  else {
+    const problem = await saveOffer(f);
+    if (problem) return problem;
+  }
+  await refreshSite(Astro.cache);
+  return Astro.redirect("/staff/offers?saved", 303);
+});
+if (form instanceof Response) return form;
+const state = form ?? blank();
+const offers = await everyOffer();
+const editing = String(state.values.get("id") ?? "");
+const stateOf = (id: string) => (editing === id ? state : blank());
+const none = { id: "", title: "", details: "", ends_on: "", shown: true };
+---
+<Staff title="Offers">
+  <div class="head"><h1>Offers</h1></div>
+  {Astro.url.searchParams.has("saved") && <p class="done" role="status">Saved. The home page shows the change now.</p>}
+  <div class="halves">
+    {[none, ...offers].map((o) => {
+      const s = stateOf(o.id);
+      const over = o.ends_on && o.ends_on < today();
+      return (
+        <div class="box">
+          <h2 class="h3">{o.id ? o.title : "New offer"}</h2>
+          {o.id && (over || !o.shown) && <p class="soft">{over ? "This offer has ended, so the website no longer shows it." : "Hidden from the website."}</p>}
+          <form class="form" method="post" data-send="Saving…">
+            <Problem form={s} />
+            <input type="hidden" name="id" value={o.id} />
+            <Field form={s} id={`title-${o.id}`} name="title" label="Title" value={o.title} required minlength={3} maxlength={120} placeholder={o.id ? undefined : "For example, ₹5,000 exchange bonus"} />
+            <Field form={s} id={`details-${o.id}`} name="details" label="Details" hint="optional" lines={3} value={o.details} maxlength={600} />
+            <Field form={s} id={`ends-${o.id}`} name="ends_on" label="Last day" hint="optional" type="date" value={o.ends_on} />
+            <label class="check"><input type="checkbox" name="shown" checked={o.shown} />Show on the website</label>
+            <div><button class="button">{o.id ? "Save" : "Add this offer"}</button></div>
+          </form>
+          {o.id && <form class="remove" method="post"><input type="hidden" name="do" value="delete" /><input type="hidden" name="id" value={o.id} /><button class="link">Delete</button></form>}
+        </div>
+      );
+    })}
+  </div>
+</Staff>
+
+<style>
+  .done {
+    margin-bottom: 24px;
+  }
+  .halves {
+    gap: 24px;
+  }
+  .box {
+    padding: clamp(18px, 2.4vw, 32px);
+    background: var(--mist);
+  }
+  .form {
+    margin-top: 18px;
+  }
+  .remove {
+    margin-top: 16px;
+  }
+</style>

@@ -1,0 +1,224 @@
+---
+import Picture from "../components/Picture.astro";
+import Page from "../layouts/Page.astro";
+import { compared, sideOf } from "../lib/motorcycles";
+import { catalogue } from "../server/catalogue";
+import { keep } from "../server/page";
+
+const { shown, fresh } = await catalogue();
+keep(Astro, fresh);
+
+const asked = Astro.url.searchParams.getAll("m").flatMap((x) => x.split(","));
+let picked = shown.filter((m) => asked.includes(m.slug)).slice(0, 3);
+if (!picked.length) picked = shown.filter((m) => ["hunter-350", "bullet-350", "classic-350"].includes(m.slug));
+const on = new Set(picked.map((m) => m.slug));
+
+const best = compared.map((row) => {
+  if (!row.value || picked.length < 2) return null;
+  const values = picked.map(row.value).filter((v) => v !== null);
+  const top = row.best === "low" ? Math.min(...values) : Math.max(...values);
+  // No mark when they are all the same.
+  return values.every((v) => v === top) ? null : top;
+});
+---
+<Page title="Compare Royal Enfield motorcycles | Birbhum Riders, Suri" description="Put two or three Royal Enfield motorcycles side by side: price, power, weight, seat height, fuel tank and ground clearance.">
+  <section class="wide top">
+    <h1>Compare motorcycles</h1>
+    <p class="lead">Pick up to three. The best figure in each row is marked.</p>
+
+    <form class="pick" action="/compare" data-pick>
+      <fieldset>
+        <legend class="unseen">Motorcycles</legend>
+        <div class="choices">
+          {shown.map((m) => <label><input class="unseen" type="checkbox" name="m" value={m.slug} checked={on.has(m.slug)} /><span class="choice">{m.name}</span></label>)}
+        </div>
+      </fieldset>
+      <noscript><button class="button">Compare</button></noscript>
+      <p class="soft small" role="status" data-say></p>
+    </form>
+
+    <table data-table>
+      <thead>
+        <tr>
+          <td></td>
+          {shown.map((m) => (
+            <th scope="col" data-m={m.slug} hidden={!on.has(m.slug)}>
+              <a class="tile" href={`/motorcycles/${m.slug}`} style={`--wall:${m.colours[0].wall}`}><Picture of={sideOf(m)} alt="" sizes="(min-width: 900px) 330px, 32vw" /><b>{m.name}</b></a>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {compared.map((row, r) => (
+          <tr data-best={row.best}>
+            <th scope="row">{row.label}</th>
+            {shown.map((m) => {
+              const v = row.value?.(m) ?? null;
+              return <td data-m={m.slug} data-v={v} hidden={!on.has(m.slug)}>{row.show(m)}{row.mark && <i hidden={!(on.has(m.slug) && best[r] !== null && v === best[r])}>{row.mark}</i>}</td>;
+            })}
+          </tr>
+        ))}
+        <tr>
+          <th scope="row">Test ride</th>
+          {shown.map((m) => <td data-m={m.slug} hidden={!on.has(m.slug)}><a class="strong-link" href={`/test-ride?motorcycle=${m.slug}`}>Book</a></td>)}
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</Page>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-pick]")!;
+  const table = document.querySelector<HTMLTableElement>("[data-table]")!;
+  const say = document.querySelector<HTMLElement>("[data-say]")!;
+  const boxes = [...form.querySelectorAll<HTMLInputElement>("input")];
+  // The order in which they were picked, so that a fourth one replaces the first.
+  let order = boxes.filter((b) => b.checked).map((b) => b.value);
+
+  form.addEventListener("change", (e) => {
+    const box = e.target as HTMLInputElement;
+    say.textContent = "";
+    if (box.checked) {
+      order.push(box.value);
+      if (order.length > 3) {
+        const gone = boxes.find((b) => b.value === order[0])!;
+        gone.checked = false;
+        order = order.slice(1);
+        say.textContent = `Three fit side by side, so the ${gone.nextElementSibling!.textContent} made room.`;
+      }
+    } else if (order.length === 1) {
+      box.checked = true;
+      say.textContent = "Pick another one first.";
+      return;
+    } else order = order.filter((x) => x !== box.value);
+    show();
+  });
+
+  function show() {
+    for (const cell of table.querySelectorAll<HTMLElement>("[data-m]")) cell.hidden = !order.includes(cell.dataset.m!);
+    for (const row of table.querySelectorAll<HTMLElement>("tr[data-best]")) {
+      const cells = [...row.querySelectorAll<HTMLElement>("td:not([hidden])[data-v]")];
+      const values = cells.map((c) => Number(c.dataset.v));
+      const top = row.dataset.best === "low" ? Math.min(...values) : Math.max(...values);
+      const mark = cells.length > 1 && values.some((v) => v !== top);
+      for (const c of cells) c.querySelector("i")!.hidden = !(mark && Number(c.dataset.v) === top);
+    }
+    history.replaceState(history.state, "", `?${order.map((x) => `m=${x}`).join("&")}`);
+  }
+</script>
+
+<style>
+  .top {
+    padding-block: clamp(40px, 5vw, 72px) var(--space);
+  }
+  .pick {
+    margin-top: 28px;
+  }
+  .pick .choice {
+    min-height: 42px;
+    padding: 7px 14px;
+    font-size: 1rem;
+  }
+  .pick p {
+    min-height: 1.5em;
+    margin: 8px 0 12px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    text-align: left;
+  }
+  th,
+  td {
+    padding: 0;
+    font-weight: 650;
+    vertical-align: top;
+  }
+  tbody th {
+    font-weight: 400;
+    color: var(--soft);
+  }
+  .tile {
+    height: 100%;
+  }
+  i {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: #d3e6e4;
+    color: #0f4245;
+    font-size: 0.875rem;
+    font-style: normal;
+    font-weight: 650;
+  }
+  /* On a phone every row puts its name above the figures. */
+  @media (max-width: 899px) {
+    table,
+    thead,
+    tbody {
+      display: block;
+    }
+    tr {
+      display: grid;
+      grid-auto-columns: 1fr;
+      grid-auto-flow: column;
+      gap: 2px 8px;
+      padding: 10px 0 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    thead tr {
+      padding-top: 0;
+      border-color: var(--ink);
+    }
+    thead td {
+      display: none;
+    }
+    tbody th {
+      grid-column: 1 / span 3;
+      font-size: 0.9375rem;
+    }
+    tbody td {
+      grid-row: 2;
+      font-size: 1rem;
+      line-height: 1.35;
+    }
+    .tile {
+      padding: 10px 8px;
+    }
+    .tile b {
+      margin-top: 8px;
+      font-size: 0.9375rem;
+    }
+    i {
+      display: table;
+      margin: 3px 0 0;
+      font-size: 0.8125rem;
+    }
+  }
+  @media (min-width: 900px) {
+    thead td {
+      width: 19%;
+    }
+    thead th {
+      padding: 0 0 24px 12px;
+    }
+    tbody tr {
+      border-top: 1px solid var(--line);
+    }
+    tbody tr:first-child {
+      border-color: var(--ink);
+    }
+    tbody tr:last-child {
+      border-bottom: 1px solid var(--line);
+    }
+    tbody th,
+    tbody td {
+      padding: 15px 0;
+    }
+    tbody td {
+      padding-left: 12px;
+    }
+  }
+</style>

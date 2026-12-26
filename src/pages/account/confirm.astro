@@ -1,0 +1,15 @@
+---
+import Door from "../../layouts/Door.astro";
+import { confirmEmail } from "../../server/customers";
+
+const done = await confirmEmail(Astro.url.searchParams.get("link") ?? "").catch(() => false);
+---
+{done ? (
+  <Door title="Thank you" lead="Your email address is confirmed. Earlier requests sent with this address now show in your account.">
+    <div class="actions"><a class="button" href="/account">Go to your account</a></div>
+  </Door>
+) : (
+  <Door title="This link no longer works" lead="It may have been used already, or it is more than 3 days old. You can ask for a new one in your account.">
+    <div class="actions"><a class="button" href="/account">Go to your account</a></div>
+  </Door>
+)}

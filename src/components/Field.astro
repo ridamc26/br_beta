@@ -1,0 +1,46 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import type { FormState } from "../server/page";
+
+type Props = {
+  name: string;
+  label: string;
+  /** Shown after the label in lighter type. */
+  hint?: string;
+  form: FormState;
+  half?: boolean;
+  id?: string;
+  value?: string | null;
+  /** Makes a drop-down list: value, label, and any extra attributes. */
+  options?: [string, string, Record<string, string>?][];
+  /** The first, empty line of a drop-down list. */
+  choose?: string;
+  lines?: number;
+} & Omit<HTMLAttributes<"input">, "value" | "form" | "list" | "id">;
+
+const { name, label, hint, form, half = false, id = name, value: start, options, choose, lines, ...rest } = Astro.props;
+const problem = form.problems[name];
+const typed = form.values.get(name);
+const value = typeof typed === "string" ? typed : (start ?? "");
+const common = {
+  class: "input",
+  id,
+  name,
+  "aria-invalid": problem ? ("true" as const) : undefined,
+  "aria-describedby": problem ? `${id}-problem` : undefined,
+};
+---
+<div class:list={{ half }}>
+  <label for={id}>{label}{hint && <span>{" "}({hint})</span>}</label>
+  {options ? (
+    <select {...common} {...(rest as object)}>
+      {choose && <option value="" selected={!value}>{choose}</option>}
+      {options.map(([v, text, more]) => <option value={v} selected={v === value} {...more}>{text}</option>)}
+    </select>
+  ) : lines ? (
+    <textarea {...common} rows={lines} {...(rest as object)}>{value}</textarea>
+  ) : (
+    <input {...common} value={value} {...rest} />
+  )}
+  {problem && <p class="problem" id={`${id}-problem`}>{problem}</p>}
+</div>

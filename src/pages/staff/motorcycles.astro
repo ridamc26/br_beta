@@ -1,0 +1,131 @@
+---
+import Picture from "../../components/Picture.astro";
+import Problem from "../../components/Problem.astro";
+import Staff from "../../layouts/Staff.astro";
+import { bySlug, rupees, sideOf } from "../../lib/motorcycles";
+import { catalogue } from "../../server/catalogue";
+import { refreshSite, saveMotorcycle } from "../../server/desk";
+import { handle } from "../../server/guard";
+import { blank } from "../../server/page";
+
+const form = await handle(Astro, async (f) => {
+  const problem = await saveMotorcycle(f);
+  if (problem) return problem;
+  await refreshSite(Astro.cache);
+  return Astro.redirect(`/staff/motorcycles?saved=${f.get("motorcycle")}#${f.get("motorcycle")}`, 303);
+});
+if (form instanceof Response) return form;
+const state = form ?? blank();
+const { all } = await catalogue();
+const saved = Astro.url.searchParams.get("saved");
+---
+<Staff title="Motorcycles">
+  <div class="head"><h1>Motorcycles</h1></div>
+  <p class="soft lead">Change a price here and the whole website follows straight away. Hidden models do not appear on the website.</p>
+  <Problem form={state} />
+  <ul>
+    {all.map((m) => {
+      const list = bySlug.get(m.slug)!.price;
+      const problem = state.problems[`price-${m.slug}`];
+      return (
+        <li id={m.slug}>
+          <form method="post" data-send="Saving…">
+            <input type="hidden" name="motorcycle" value={m.slug} />
+            <div class="which"><Picture of={sideOf(m)} alt="" sizes="110px" /><strong>{m.name}</strong></div>
+            <div>
+              <label for={`price-${m.slug}`}>Starting price</label>
+              <input class="input" id={`price-${m.slug}`} name="price" inputmode="numeric" value={m.price ? m.price.toLocaleString("en-IN") : ""} placeholder="Ask us" aria-invalid={problem ? "true" : undefined} />
+              {problem ? <p class="problem">{problem}</p> : <p class="small soft">{list ? `Leave empty for ${rupees(list)}` : "Empty shows \"Ask us\""}</p>}
+            </div>
+            <div>
+              <label for={`showroom-${m.slug}`}>In the showroom</label>
+              <select class="input" id={`showroom-${m.slug}`} name="showroom">
+                <option value="" selected={!m.showroom}>Say nothing</option>
+                <option value="here" selected={m.showroom === "here"}>In the showroom now</option>
+                <option value="order" selected={m.showroom === "order"}>We order it</option>
+              </select>
+            </div>
+            <div class="note">
+              <label for={`note-${m.slug}`}>Note on its page</label>
+              <input class="input" id={`note-${m.slug}`} name="note" value={m.note ?? ""} maxlength={300} />
+            </div>
+            <div class="last">
+              <label class="check"><input type="checkbox" name="hidden" checked={m.hidden} />Hide</label>
+              <button class="button small-button">Save</button>
+              {saved === m.slug && <span class="ok" role="status">Saved</span>}
+            </div>
+          </form>
+        </li>
+      );
+    })}
+  </ul>
+</Staff>
+
+<style>
+  .lead {
+    margin: 0 0 26px;
+    font-size: 1.0625rem;
+  }
+  ul {
+    border-top: 1px solid var(--ink);
+  }
+  li {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: 20px;
+  }
+  form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 18px;
+  }
+  .which {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 1.125rem;
+  }
+  .which :global(img) {
+    width: 104px;
+    height: auto;
+  }
+  .note,
+  .last {
+    grid-column: 1 / -1;
+  }
+  .last {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 18px;
+  }
+  .input {
+    height: 44px;
+    margin-top: 5px;
+  }
+  label {
+    font-size: 1rem;
+  }
+  .ok {
+    color: #1b6b43;
+    font-weight: 650;
+  }
+  @media (min-width: 1100px) {
+    form {
+      grid-template-columns: 250px 160px 210px 1fr 200px;
+      align-items: start;
+    }
+    .which,
+    .note,
+    .last {
+      grid-column: auto;
+    }
+    .which {
+      align-self: center;
+    }
+    .last {
+      padding-top: 28px;
+    }
+  }
+</style>

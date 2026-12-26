@@ -1,0 +1,7 @@
+---
+import type { FormState } from "../server/page";
+
+const { form } = Astro.props as { form: FormState };
+const count = Object.keys(form.problems).filter((k) => k !== "form").length;
+---
+{form.problems.form ? <p class="alert" role="alert">{form.problems.form}</p> : count > 0 && <p class="alert" role="alert">{count === 1 ? "One answer needs another look. It is marked below." : `${count} answers need another look. They are marked below.`}</p>}

@@ -1,0 +1,147 @@
+---
+import Field from "../../../components/Field.astro";
+import Problem from "../../../components/Problem.astro";
+import Staff from "../../../layouts/Staff.astro";
+import { dealer, map } from "../../../lib/dealer";
+import { ago, dayName, forFields, moment } from "../../../server/dates";
+import { deleteRequest, oneRequest, updateRequest } from "../../../server/desk";
+import { shownMobile } from "../../../server/fields";
+import { handle } from "../../../server/guard";
+import { canEmailCustomers } from "../../../server/mail";
+import { blank } from "../../../server/page";
+import { dayLine, kinds, motorcycleLine, statuses } from "../../../server/requests";
+
+const id = Astro.params.id!;
+if (!/^\d{1,15}$/.test(id)) return Astro.redirect("/staff");
+const form = await handle(Astro, async (f) => {
+  if (f.get("do") === "delete") {
+    await deleteRequest(id);
+    return Astro.redirect("/staff", 303);
+  }
+  return (await updateRequest(id, f)) ?? Astro.redirect(`/staff/requests/${id}?saved`, 303);
+});
+if (form instanceof Response) return form;
+const state = form ?? blank();
+const found = await oneRequest(id);
+if (!found) return Astro.redirect("/staff");
+const { r, others } = found;
+const visit = r.kind === "test-ride" || r.kind === "service";
+const booked = forFields(r.booked_for);
+const first = r.name.split(" ")[0];
+const what = [kinds[r.kind].name.toLowerCase(), motorcycleLine(r)].filter(Boolean).join(", ");
+
+const messages: [string, string][] = [
+  ["Say hello", `Hello ${first}, this is Birbhum Riders in Suri. Thank you for your request (${what}). When can we call you?`],
+  ...(visit && r.booked_for ? [["Send the confirmed time", `Hello ${first}, your ${kinds[r.kind].name.toLowerCase()} at Birbhum Riders is confirmed for ${moment(r.booked_for)}. ${r.kind === "test-ride" ? "Please bring your driving licence." : "Please bring the registration certificate and service book."} Address: ${dealer.address.join(", ")}. Directions: ${map.directions}`] as [string, string]] : []),
+];
+---
+<Staff title={`${kinds[r.kind].name}, ${r.name}`}>
+  <p><a class="strong-link" href="/staff">All requests</a></p>
+  <div class="head name">
+    <h1>{r.name}</h1>
+    <span class:list={["state", r.status]}>{statuses[r.status].staff}</span>
+  </div>
+  {Astro.url.searchParams.has("saved") && <p class="done" role="status">Saved.</p>}
+
+  <div class="halves">
+    <div>
+      <dl class="facts">
+        <div><dt>Wants</dt><dd><strong>{kinds[r.kind].name}</strong></dd></div>
+        <div><dt>Mobile</dt><dd><a class="strong-link" href={`tel:+91${r.mobile}`}>{shownMobile(r.mobile)}</a></dd></div>
+        {r.email && <div><dt>Email</dt><dd><a href={`mailto:${r.email}`}>{r.email}</a></dd></div>}
+        {r.motorcycle && <div><dt>Motorcycle</dt><dd>{motorcycleLine(r)}</dd></div>}
+        {r.registration && <div><dt>Registration</dt><dd>{r.registration}</dd></div>}
+        {r.day && <div><dt>Day asked for</dt><dd>{dayLine(r)}</dd></div>}
+        {r.details && <div><dt>Details</dt><dd class="lines">{r.details}</dd></div>}
+        <div><dt>Received</dt><dd>{moment(r.created_at)}, reference {r.id}</dd></div>
+        {r.customer_id && <div><dt>Account</dt><dd><a href={`/staff/customers/${r.customer_id}`}>Open the customer's account</a></dd></div>}
+      </dl>
+      <div class="actions">
+        <a class="button" href={`tel:+91${r.mobile}`}>Call</a>
+        {messages.map(([label, text]) => <a class="button line" href={`https://wa.me/91${r.mobile}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener">WhatsApp: {label.toLowerCase()}</a>)}
+      </div>
+      {others.length > 0 && (
+        <>
+          <h2 class="h3 others">Other requests from this number</h2>
+          <ul class="facts">{others.map((o) => <li><a class="strong-link" href={`/staff/requests/${o.id}`}>{[kinds[o.kind].name, motorcycleLine(o)].filter(Boolean).join(", ")}</a><br /><span class="soft">{ago(o.created_at)}, {statuses[o.status].staff.toLowerCase()}{o.day ? `, for ${dayName(o.day)}` : ""}</span></li>)}</ul>
+        </>
+      )}
+    </div>
+
+    <div>
+      <form class="form box" method="post" data-send="Saving…">
+        <h2 class="h3">What happened?</h2>
+        <Problem form={state} />
+        <fieldset>
+          <legend>Status</legend>
+          <div class="choices">
+            {Object.entries(statuses).map(([key, s]) => <label><input class="unseen" type="radio" name="status" value={key} checked={(state.values.get("status") ?? r.status) === key} /><span class="choice">{s.staff}</span></label>)}
+          </div>
+        </fieldset>
+        {visit && <Field form={state} name="booked_day" label="Confirmed day" half type="date" value={booked.day} />}
+        {visit && <Field form={state} name="booked_time" label="Time" half type="time" value={booked.time} step={900} />}
+        {visit && r.day && !r.booked_for && <p class="small soft"><button class="link" type="button" data-use={r.day}>Use the day the customer asked for</button></p>}
+        <Field form={state} name="staff_note" label="Notes" hint="only staff see these" lines={4} value={r.staff_note} maxlength={2000} />
+        <div><button class="button">Save</button></div>
+        {visit && (
+          <p class="small soft">{canEmailCustomers() ? (r.email ? "When you confirm or cancel, the customer gets an email." : "This customer gave no email. Tell them by phone or WhatsApp.") : "Customer emails are not switched on yet. Tell the customer by phone or WhatsApp."}</p>
+        )}
+      </form>
+      <details>
+        <summary>Delete this request</summary>
+        <form method="post"><input type="hidden" name="do" value="delete" /><p>This removes it for good.</p><button class="button danger small-button">Yes, delete it</button></form>
+      </details>
+    </div>
+  </div>
+</Staff>
+
+<script>
+  document.querySelector<HTMLElement>("[data-use]")?.addEventListener("click", (e) => {
+    document.querySelector<HTMLInputElement>("[name=booked_day]")!.value = (e.target as HTMLElement).dataset.use!;
+    document.querySelector<HTMLInputElement>("[name=booked_time]")!.focus();
+  });
+</script>
+
+<style>
+  .name {
+    justify-content: flex-start;
+    margin-top: 18px;
+  }
+  .done {
+    margin-bottom: 24px;
+  }
+  .lines {
+    white-space: pre-line;
+  }
+  .others {
+    margin: 44px 0 14px;
+  }
+  .box {
+    padding: clamp(18px, 2.4vw, 32px);
+    background: var(--mist);
+  }
+  .box .choice {
+    background: #fff;
+  }
+  .box input:checked + .choice {
+    background: var(--ink);
+  }
+  .choices {
+    margin-top: 10px;
+  }
+  details {
+    margin-top: 24px;
+  }
+  summary {
+    width: fit-content;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.24em;
+  }
+  details p {
+    margin: 12px 0;
+  }
+  .danger {
+    background: #a3201a;
+  }
+</style>

@@ -1,0 +1,27 @@
+---
+const services = [
+  ["Regular service", "Oil, filters, chain, brakes and a full check by trained technicians."],
+  ["Repairs", "Mechanical, electrical and accident work, with an estimate first."],
+  ["Genuine parts", "Royal Enfield parts and oil, fitted here or to take home."],
+  ["Accessories", "Helmets, jackets, guards, luggage and more. We fit them for you."],
+  ["Extended warranty", "More years of cover after the standard warranty ends."],
+  ["Insurance", "New policies and renewals."],
+];
+---
+<dl class="facts services">
+  {services.map(([name, about]) => <div><dt>{name}</dt><dd>{about}</dd></div>)}
+</dl>
+
+<style>
+  .services dt {
+    flex: 0 0 10.5em;
+    color: var(--ink);
+    font-size: 1.1875rem;
+    font-weight: 680;
+    font-stretch: 106%;
+  }
+  .services dd {
+    flex: 1 1 15em;
+    color: var(--soft);
+  }
+</style>

@@ -1,11 +1,12 @@
 import type { AstroCookies } from "astro";
 import { dealer } from "../lib/dealer";
+import { bySlug } from "../lib/motorcycles";
 import { hasDatabase, query } from "./db";
-import { email, mobile, name, newPassword, text, type Problems } from "./fields";
+import { email, mobile, name, newPassword, registration, text, type Problems } from "./fields";
 import { later } from "./later";
 import { clearTries, noteTry, tooMany } from "./limits";
 import { canEmailCustomers, link, mailCustomer } from "./mail";
-import { columns, type Request } from "./requests";
+import { columns, tellStaffCancelled, type Request } from "./requests";
 import { checkPassword, fingerprint, hashPassword, newToken, visitor } from "./secrets";
 
 export interface Customer {
@@ -58,6 +59,7 @@ export async function signOut(cookies: AstroCookies) {
 
 /* ------------------------------------------------ joining and signing in */
 
+/** Both give back what to correct, or nothing when the customer is signed in. */
 export async function join(form: FormData, cookies: AstroCookies): Promise<Problems | null> {
   const problems: Problems = {};
   const c = { name: name(form, problems), mobile: mobile(form, problems), email: email(form, problems, true)!, password: newPassword(form, problems) };
@@ -67,6 +69,7 @@ export async function join(form: FormData, cookies: AstroCookies): Promise<Probl
     insert into web.customers ${sql({ ...c, password })} on conflict (lower(email)) do nothing returning id`);
   if (!made) return { email: "There is already an account with this email. Sign in, or set a new password." };
   await remember(cookies, made.id);
+  await saveFrom(form, made.id);
   later(sendConfirmLink(made.id, c.name, c.email));
   return null;
 }
@@ -86,7 +89,15 @@ export async function signIn(form: FormData, cookies: AstroCookies, address: str
   }
   await clearTries(who[0]);
   await remember(cookies, c.id);
+  await saveFrom(form, c.id);
   return null;
+}
+
+/** Saves the motorcycle that somebody wanted to save before signing in. */
+async function saveFrom(form: FormData, id: string) {
+  const [motorcycle, colour] = text(form, "save", 100).split(".");
+  const model = bySlug.get(motorcycle);
+  if (model) await keepSaved({ id }, motorcycle, model.colours.some((x) => x.id === colour) ? colour : null);
 }
 
 /* ------------------------------------------------------------ one-time links */
@@ -124,7 +135,7 @@ export async function confirmEmail(token: string) {
     await sql`update web.customers set email_confirmed_at = now() where id = ${found.customer_id}`;
     // Requests sent earlier with this address now show up in the account.
     await sql`update web.requests set customer_id = ${found.customer_id} where customer_id is null and lower(email) = ${found.email.toLowerCase()}`;
-    await sql`delete from web.links where token = ${fingerprint(token)}`;
+    // The link keeps working until it expires, because some mail programs open links before people do.
   });
   return true;
 }
@@ -188,9 +199,29 @@ export const accountOf = (c: Customer) =>
   });
 
 export const cancelOwn = (c: Customer, id: string) =>
-  query(async (sql) => (await sql<Request[]>`
-    update web.requests set status = 'cancelled', updated_at = now()
-    where id = ${id} and customer_id = ${c.id} and status in ('new', 'called', 'confirmed') returning ${sql.unsafe(columns)}`)[0]);
+  query(async (sql) => {
+    const [r] = await sql<Request[]>`
+      update web.requests set status = 'cancelled', updated_at = now()
+      where id = ${id} and customer_id = ${c.id} and status in ('new', 'called', 'confirmed') returning ${sql.unsafe(columns)}`;
+    if (r) later(tellStaffCancelled(r));
+    return r;
+  });
+
+export const keepSaved = (c: { id: string }, motorcycle: string, colour: string | null) =>
+  query((sql) => sql`
+    insert into web.saved ${sql({ customer_id: c.id, motorcycle, colour })}
+    on conflict (customer_id, motorcycle) do update set colour = excluded.colour`);
+export const dropSaved = (c: Customer, motorcycle: string) => query((sql) => sql`delete from web.saved where customer_id = ${c.id} and motorcycle = ${motorcycle}`);
+
+export async function addOwned(c: Customer, form: FormData): Promise<Problems | null> {
+  const motorcycle = text(form, "motorcycle", 60);
+  if (!motorcycle) return { motorcycle: "Please choose your motorcycle." };
+  const added = await query((sql) => sql`
+    insert into web.garage (customer_id, motorcycle, registration)
+    select ${c.id}, ${motorcycle}, ${registration(form)} where (select count(*) from web.garage where customer_id = ${c.id}) < 20`);
+  return added.count ? null : { form: "You can keep up to 20 motorcycles here." };
+}
+export const dropOwned = (c: Customer, id: string) => query((sql) => sql`delete from web.garage where customer_id = ${c.id} and id = ${id}`);
 
 export async function changeDetails(c: Customer, form: FormData): Promise<Problems | null> {
   const problems: Problems = {};

@@ -1,0 +1,65 @@
+---
+import { motorcycles, sideOf } from "../lib/motorcycles";
+import Picture from "./Picture.astro";
+
+// Fills whatever is left of the last row of tiles.
+const trio = motorcycles.filter((m) => ["hunter-350", "classic-350", "himalayan-450"].includes(m.slug));
+---
+<div class="fill">
+  <div class="trio" aria-hidden="true">{trio.map((m) => <Picture of={sideOf(m)} alt="" sizes="200px" />)}</div>
+  <h3>Not sure which one?</h3>
+  <p class="soft">Put two or three side by side and compare price, weight, seat height and power.</p>
+  <a class="strong-link" href="/compare">Compare motorcycles</a>
+</div>
+
+<style>
+  .fill {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 18px;
+    border: 1px solid var(--ink);
+    line-height: 1.4;
+  }
+  h3 {
+    font-size: 1.25rem;
+  }
+  p {
+    max-width: 25em;
+    font-size: 1rem;
+  }
+  a {
+    margin-top: 4px;
+  }
+  .trio {
+    display: none;
+  }
+  @media (min-width: 960px) {
+    .fill {
+      container-type: inline-size;
+      position: relative;
+    }
+    @container (min-width: 480px) {
+      .trio {
+        position: absolute;
+        right: 14px;
+        bottom: 20px;
+        display: flex;
+        width: 56%;
+      }
+      .trio > :global(*) {
+        flex: 0 0 43%;
+        margin-right: -14.5%;
+      }
+      .trio :global(img) {
+        width: 100%;
+        height: auto;
+      }
+      p {
+        max-width: 17em;
+      }
+    }
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+import Field from "../components/Field.astro";
+import Person from "../components/Person.astro";
+import Problem from "../components/Problem.astro";
+import Send from "../components/Send.astro";
+import Visit from "../components/Visit.astro";
+import Page from "../layouts/Page.astro";
+import { dealer } from "../lib/dealer";
+import { shareOf } from "../lib/motorcycles";
+import { keep, receive } from "../server/page";
+
+const form = await receive(Astro);
+if (form instanceof Response) return form;
+keep(Astro);
+---
+<Page title="Contact and directions | Birbhum Riders, Royal Enfield in Suri" description="Birbhum Riders, Plot No 1782, NH 60, Suri, West Bengal 731101. Open every day from 9 AM to 7 PM. Sales 74777 70007, service 74777 70008." share={shareOf("classic-350")}>
+  <section class="wide top"><Visit heading="h1" /></section>
+
+  <section class="section mist" id="write">
+    <div class="wide halves">
+      <div>
+        <h2>Send us a message</h2>
+        <p class="lead">Ask about a motorcycle, a part, an accessory, insurance or anything else. We answer by phone.</p>
+      </div>
+      <form class="form" method="post" action="#write" data-send="Sending…">
+        <Problem form={form} />
+        <input type="hidden" name="kind" value="message" />
+        <Field form={form} name="details" label="Your question" lines={5} required minlength={3} maxlength={2000} />
+        <Person form={form} email="optional" />
+        <Send label="Send the message" />
+      </form>
+    </div>
+  </section>
+
+  <section class="section wide" id="about">
+    <h2>About Birbhum Riders</h2>
+    <p class="lead">We are the authorised Royal Enfield dealer in Suri, and have been here since {dealer.since}. The showroom and the workshop are at the same address on NH 60. We sell new Royal Enfield motorcycles, genuine parts, accessories and riding gear, and we service and repair every Royal Enfield.</p>
+  </section>
+</Page>
+
+<script>
+  import "../scripts/forms";
+</script>
+
+<style>
+  .top {
+    padding-block: clamp(40px, 5vw, 72px) var(--space);
+  }
+</style>

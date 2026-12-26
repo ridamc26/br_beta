@@ -186,3 +186,11 @@ export const tellCancelled = (r: Request) =>
     text: [hello(r), `Your ${kinds[r.kind].name.toLowerCase()} at ${dealer.name} is cancelled. To choose another day, call us on ${line(r)}.`],
     facts: [["Motorcycle", motorcycleLine(r)], ["Day asked for", dayLine(r)], ["Reference", r.id]],
   });
+
+export const tellStaffCancelled = (r: Request) =>
+  mailStaff({
+    subject: `Cancelled by the customer: ${[kinds[r.kind].name.toLowerCase(), nameOf(r.motorcycle), r.day && dayName(r.day)].filter(Boolean).join(", ")}`,
+    text: [`${r.name} has cancelled on the website.`],
+    facts: [["Mobile", shownMobile(r.mobile)], ["Time", r.booked_for ? moment(r.booked_for) : null], ...facts(r)],
+    button: { label: "Open this request", href: link(`/staff/requests/${r.id}`) },
+  });

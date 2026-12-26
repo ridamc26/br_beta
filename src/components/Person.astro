@@ -1,0 +1,11 @@
+---
+import type { FormState } from "../server/page";
+import Field from "./Field.astro";
+
+// Name, mobile number and email, asked the same way everywhere.
+const { form, email = "" } = Astro.props as { form: FormState; email?: string };
+---
+<Field form={form} name="name" label="Your name" half required minlength={2} maxlength={80} autocomplete="name" data-mine="name" />
+<Field form={form} name="mobile" label="Mobile number" half required type="tel" inputmode="tel" maxlength={18} autocomplete="tel-national" placeholder="10 digits" data-mine="mobile" />
+{email && <Field form={form} name="email" label="Email" hint={email} type="email" maxlength={200} autocomplete="email" data-mine="email" />}
+<label class="trap" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label>

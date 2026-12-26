@@ -300,6 +300,16 @@ input:focus-visible + .choice {
   );
   transition: --wall 0.45s;
 }
+@supports (color: oklch(from red l c h)) {
+  .wall {
+    background-image: radial-gradient(
+      56% 62% at 50% 50%,
+      oklch(from var(--wall) calc(l + 0.085) calc(c * 1.12) h),
+      oklch(from var(--wall) calc(l + 0.015) c h) 55%,
+      oklch(from var(--wall) calc(l - 0.095) calc(c * 0.92) h)
+    );
+  }
+}
 .dark {
   color: #fff;
   background: var(--brand);
@@ -391,6 +401,7 @@ input:focus-visible + .choice {
 
 .form {
   display: grid;
+  align-content: start;
   gap: 24px 20px;
 }
 @media (min-width: 560px) {

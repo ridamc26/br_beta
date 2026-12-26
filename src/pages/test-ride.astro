@@ -1,0 +1,107 @@
+---
+import Field from "../components/Field.astro";
+import Person from "../components/Person.astro";
+import Picture from "../components/Picture.astro";
+import Problem from "../components/Problem.astro";
+import Send from "../components/Send.astro";
+import Page from "../layouts/Page.astro";
+import { dealer, whatsapp } from "../lib/dealer";
+import { from, shareOf, sideOf } from "../lib/motorcycles";
+import { catalogue } from "../server/catalogue";
+import { keep, receive } from "../server/page";
+import { LAST_DAY, times } from "../server/requests";
+
+const { shown, fresh } = await catalogue();
+const form = await receive(Astro);
+if (form instanceof Response) return form;
+keep(Astro, fresh);
+
+const asked = String(form.values.get("motorcycle") ?? Astro.url.searchParams.get("motorcycle") ?? "");
+const m = shown.find((x) => x.slug === asked) ?? shown.find((x) => x.slug === "classic-350") ?? shown[0];
+const options = shown.map((x): [string, string, Record<string, string>] => {
+  const p = sideOf(x);
+  return [x.slug, x.name, { "data-src": p.webp?.split(", ").at(-1)?.split(" ")[0] ?? p.src, "data-wall": x.colours[0].wall, "data-price": from(x.price) }];
+});
+---
+<Page title="Book a Royal Enfield test ride in Suri | Birbhum Riders" description="Choose a Royal Enfield and a day for your test ride at Birbhum Riders, NH 60, Suri. We call you to confirm the time." share={shareOf(m.slug)} bar="none">
+  <section class="wide halves top">
+    <div>
+      <h1>Book a test ride</h1>
+      <p class="lead">Choose a motorcycle and a day. We call you to confirm the time.</p>
+      <form class="form" method="post" data-send="Sending…">
+        <Problem form={form} />
+        <input type="hidden" name="kind" value="test-ride" />
+        <Field form={form} name="motorcycle" label="Motorcycle" options={options} value={m.slug} required data-motorcycle />
+        <Field form={form} name="day" label="Day" half type="date" required data-days={LAST_DAY} />
+        <Field form={form} name="time" label="Time" half options={Object.entries(times)} value="morning" />
+        <Person form={form} email="optional, for a written confirmation" />
+        <Send label="Book my test ride" note="We use your details only to arrange this ride." />
+      </form>
+    </div>
+
+    <aside>
+      <div class="tile show" style={`--wall:${m.colours[0].wall}`} data-show>
+        <Picture of={sideOf(m)} alt="" sizes="(min-width: 900px) 580px, 92vw" first />
+        <p><b data-show-name>{m.name}</b><span data-show-price>{from(m.price)}</span></p>
+      </div>
+      <h2 class="h3">Before you come</h2>
+      <ul class="facts">
+        <li>Bring your driving licence for motorcycles with gears.</li>
+        <li>Wear closed shoes, and bring your helmet if you have one.</li>
+        <li>To ride today, call <a class="strong-link" href={`tel:${dealer.sales.tel}`}>{dealer.sales.shown}</a> or <a class="strong-link" href={whatsapp("sales", "Hello, I would like a test ride today.")}>send a WhatsApp message</a>.</li>
+      </ul>
+    </aside>
+  </section>
+</Page>
+
+<script>
+  import "../scripts/forms";
+  const list = document.querySelector<HTMLSelectElement>("[data-motorcycle]")!;
+  const box = document.querySelector<HTMLElement>("[data-show]")!;
+  list.addEventListener("change", () => {
+    const o = list.selectedOptions[0];
+    box.style.setProperty("--wall", o.dataset.wall!);
+    box.querySelector("[data-show-name]")!.textContent = o.textContent;
+    box.querySelector("[data-show-price]")!.textContent = o.dataset.price!;
+    const img = new Image();
+    img.src = o.dataset.src!;
+    img.alt = "";
+    img.decode().catch(() => {}).then(() => list.selectedOptions[0] === o && box.querySelector("picture")!.replaceChildren(img));
+  });
+</script>
+
+<style>
+  .top {
+    padding-block: clamp(40px, 5vw, 72px) var(--space);
+  }
+  .form {
+    margin-top: 32px;
+  }
+  .show {
+    padding: clamp(20px, 3vw, 40px);
+    transition: --wall 0.4s;
+  }
+  .show p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 20px;
+    margin-top: 22px;
+  }
+  .show b {
+    margin: 0;
+    font-size: clamp(1.5rem, 2.4vw, 2.125rem);
+  }
+  .show span {
+    font-size: 1.125rem;
+  }
+  .h3 {
+    margin: 36px 0 16px;
+  }
+  @media (max-width: 899px) {
+    aside {
+      order: 2;
+    }
+  }
+</style>

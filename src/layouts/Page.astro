@@ -5,7 +5,7 @@ import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import font from "../fonts/archivo.woff2?url";
 import { siteUrl } from "../lib/dealer";
-import { early } from "../lib/early.js";
+import { ahead, early } from "../lib/early.js";
 
 interface Props {
   title: string;
@@ -24,9 +24,6 @@ interface Props {
 }
 const { title, description, over = false, colour = "#ffffff", share, bar = "sales", about, own = false } = Astro.props;
 const address = siteUrl + Astro.url.pathname.replace(/(.)\/$/, "$1");
-const ahead = JSON.stringify({
-  prefetch: [{ where: { and: [{ href_matches: "/*" }, { not: { href_matches: ["/account*", "/staff*", "/api/*", "/_astro/*"] } }] }, eagerness: "moderate" }],
-});
 const count = Boolean(process.env.VERCEL) && !own;
 ---
 <!doctype html>

@@ -1,0 +1,92 @@
+---
+import Emi from "../components/Emi.astro";
+import Field from "../components/Field.astro";
+import Person from "../components/Person.astro";
+import Problem from "../components/Problem.astro";
+import Send from "../components/Send.astro";
+import Page from "../layouts/Page.astro";
+import { example, usual, within } from "../lib/emi";
+import { rupees, shareOf } from "../lib/motorcycles";
+import { catalogue } from "../server/catalogue";
+import { blank, keep, receive } from "../server/page";
+
+const { shown, fresh } = await catalogue();
+const form = await receive(Astro);
+if (form instanceof Response) return form;
+keep(Astro, fresh);
+
+const q = Astro.url.searchParams;
+const chosen = String(form.values.get("motorcycle") ?? q.get("motorcycle") ?? "");
+const share = within(q.get("share"), 5, 80, usual.share);
+const months = within(q.get("months"), 12, 60, usual.months);
+const rate = within(q.get("rate"), 7, 20, usual.rate);
+const m = shown.find((x) => x.slug === chosen && x.price);
+const exchange = form.values.get("kind") === "exchange";
+const [loanForm, exchangeForm] = exchange ? [blank(), form] : [form, blank()];
+const options = shown.map((x): [string, string] => [x.slug, x.price ? `${x.name}, from ${rupees(x.price)}` : x.name]);
+
+const papers = [
+  ["Who you are", "Aadhaar card and PAN card"],
+  ["Where you live", "Aadhaar, voter card, driving licence or an electricity bill"],
+  ["What you earn", "Salary slips, or income tax returns if you work for yourself"],
+  ["Your bank account", "Statements for the last six months"],
+  ["Photos", "Two passport-size photos"],
+];
+---
+<Page title="Royal Enfield loan, EMI and exchange | Birbhum Riders, Suri" description="Work out the monthly payment for any Royal Enfield, see which papers a loan needs, and ask for the exchange value of your old motorcycle." share={shareOf("classic-350")}>
+  <section class="wide top">
+    <Emi all={shown} chosen={m?.slug} share={share} months={months} rate={rate} heading="h1" />
+  </section>
+
+  <section class="section mist" id="ask">
+    <div class="wide halves">
+      <div>
+        <h2>Ask us about a loan</h2>
+        <p class="lead">We help you compare lenders and fill in the forms at the showroom. These papers are usually needed:</p>
+        <dl class="facts papers">{papers.map(([what, which]) => <div><dt>{what}</dt><dd>{which}</dd></div>)}</dl>
+      </div>
+      <form class="form" method="post" action="#ask" data-send="Sending…">
+        <Problem form={loanForm} />
+        <input type="hidden" name="kind" value="finance" />
+        <Field form={loanForm} id="loan-motorcycle" name="motorcycle" label="Motorcycle" options={options} value={m?.slug ?? "classic-350"} />
+        <Field form={loanForm} id="loan-down" name="down" label="Down payment" hint="in rupees" half type="number" inputmode="numeric" min={0} max={2000000} step={500} value={m || q.has("share") ? String(example(m?.price ?? 188000, share).down) : ""} />
+        <Field form={loanForm} id="loan-months" name="months" label="Loan period" half options={[12, 24, 36, 48, 60].map((n) => [String(n), `${n} months`])} value={String(months)} />
+        <Person form={loanForm} />
+        <Send label="Ask for a call" />
+      </form>
+    </div>
+  </section>
+
+  <section class="section wide halves" id="exchange">
+    <div>
+      <h2>Exchange your old motorcycle</h2>
+      <p class="lead">Any brand, and scooters too. Tell us what you have and we call you with an idea of its value. We give the final value after we have seen it at the showroom, and take it off the price of your new Royal Enfield.</p>
+      <p class="lead">Bring the registration certificate, the insurance and both keys.</p>
+    </div>
+    <form class="form" method="post" action="#exchange" data-send="Sending…">
+      <Problem form={exchangeForm} />
+      <input type="hidden" name="kind" value="exchange" />
+      <Field form={exchangeForm} name="old" label="What do you have now?" half required minlength={2} maxlength={100} placeholder="For example, Pulsar 150" />
+      <Field form={exchangeForm} name="year" label="Year you bought it" hint="optional" half type="number" inputmode="numeric" min={1980} max={2100} />
+      <Field form={exchangeForm} id="exchange-for" name="motorcycle" label="Which Royal Enfield would you like?" options={options} choose="Not decided yet" />
+      <Person form={exchangeForm} />
+      <Send label="Ask for the value" />
+    </form>
+  </section>
+</Page>
+
+<script>
+  import "../scripts/forms";
+</script>
+
+<style>
+  .top {
+    padding-block: clamp(40px, 5vw, 72px) var(--space);
+  }
+  .papers {
+    margin-top: 28px;
+  }
+  .papers dt {
+    flex-basis: 9.5em;
+  }
+</style>

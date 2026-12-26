@@ -1,0 +1,26 @@
+---
+import Field from "../../components/Field.astro";
+import Problem from "../../components/Problem.astro";
+import Door from "../../layouts/Door.astro";
+import { currentCustomer, signIn } from "../../server/customers";
+import { goingTo, handle } from "../../server/guard";
+import { blank } from "../../server/page";
+
+const next = goingTo(Astro, "/account");
+if (Astro.request.method === "GET" && (await currentCustomer(Astro.cookies))) return Astro.redirect(next);
+const save = Astro.url.searchParams.get("save") ?? "";
+const form = await handle(Astro, async (f, address) => (await signIn(f, Astro.cookies, address)) ?? Astro.redirect(next, 303));
+if (form instanceof Response) return form;
+const state = form ?? blank();
+---
+<Door title="Sign in" lead={save ? "Sign in to save this motorcycle to your account." : "See your bookings, saved motorcycles and details."}>
+  <form class="form" method="post" data-send="Signing in…">
+    <Problem form={state} />
+    <input type="hidden" name="save" value={save} />
+    <Field form={state} name="email" label="Email" type="email" required autocomplete="username" />
+    <Field form={state} name="password" label="Password" type="password" value="" required autocomplete="current-password" />
+    <div><button class="button">Sign in</button></div>
+  </form>
+  <p class="after"><a class="strong-link" href="/account/forgot">Forgot your password?</a></p>
+  <p>New here? <a class="strong-link" href={`/account/join${Astro.url.search}`}>Create an account</a></p>
+</Door>

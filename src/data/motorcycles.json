@@ -74,7 +74,7 @@
   "photos": [
    {
     "file": "royal-enfield/motorcycles/hunter-350/new-gallery/desktop/gallery-1920x1080-4.jpeg",
-    "alt": "Rider in an orange jacket on a Hunter 350, in front of a yellow wall"
+    "alt": "Rider standing behind a black Hunter 350, in front of a yellow wall"
    },
    {
     "file": "royal-enfield/motorcycles/hunter-350/new-gallery/desktop/gallery-1920x1080-3.jpeg",
@@ -91,7 +91,8 @@
     "350"
    ],
    "stretch": 125
-  }
+  },
+  "configurator": "hunter-350"
  },
  {
   "slug": "bullet-350",
@@ -159,11 +160,11 @@
    },
    {
     "file": "royal-enfield/bullet/gallery/thumbnail/new/gallery-1920x1080-7.webp",
-    "alt": "Black and gold Bullet 350 in front of green ferns"
+    "alt": "Black and gold Bullet 350 beside a green hedge"
    },
    {
     "file": "royal-enfield/bullet/gallery/thumbnail/new/gallery-1920x1080-6.webp",
-    "alt": "Bullet 350 on the grass in front of a red building"
+    "alt": "Maroon Bullet 350 on the grass in front of a red building"
    }
   ],
   "phone": {
@@ -172,7 +173,8 @@
     "350"
    ],
    "stretch": 125
-  }
+  },
+  "configurator": "bullet350"
  },
  {
   "slug": "classic-350",
@@ -267,11 +269,11 @@
   "photos": [
    {
     "file": "royal-enfield/motorcycles/new-classic-350/revamp/gallery/download/desktop/gallery_3.jpg",
-    "alt": "Two Classic 350s outside an old mansion"
+    "alt": "Black and white Classic 350s outside an old mansion"
    },
    {
     "file": "royal-enfield/motorcycles/new-classic-350/revamp/gallery/download/desktop/gallery_1.jpg",
-    "alt": "Classic 350 in a sunny courtyard"
+    "alt": "Classic 350 in front of carved wooden doors"
    },
    {
     "file": "royal-enfield/motorcycles/new-classic-350/revamp/gallery/download/desktop/gallery_2.jpg",
@@ -284,7 +286,8 @@
     "350"
    ],
    "stretch": 120
-  }
+  },
+  "configurator": "classic-350"
  },
  {
   "slug": "meteor-350",
@@ -365,11 +368,11 @@
    },
    {
     "file": "royal-enfield/motorcycles/meteor/gallery-new/download/desktop/gallery-2.png",
-    "alt": "Meteor 350 with its rider standing beside it"
+    "alt": "Black Meteor 350 with its rider standing beside it"
    },
    {
     "file": "royal-enfield/motorcycles/meteor/gallery-new/download/desktop/gallery-4.png",
-    "alt": "Rider on a Meteor 350 among yellow fields"
+    "alt": "Rider on a Meteor 350 passing yellow fields"
    }
   ],
   "phone": {
@@ -378,7 +381,8 @@
     "350"
    ],
    "stretch": 121
-  }
+  },
+  "configurator": "meteor-350"
  },
  {
   "slug": "scram-440",
@@ -446,7 +450,7 @@
    },
    {
     "file": "royal-enfield/motorcycles/scram-440/new/gallery/download/desktop/gallery-2.jpg",
-    "alt": "Rider on a white Scram 440 in front of a red container"
+    "alt": "Rider on a white and blue Scram 440 in front of a red container"
    },
    {
     "file": "royal-enfield/motorcycles/scram-440/new/gallery/download/desktop/gallery-5.jpg",
@@ -459,7 +463,8 @@
     "440"
    ],
    "stretch": 125
-  }
+  },
+  "configurator": "scram-440"
  },
  {
   "slug": "goan-classic-350",
@@ -533,7 +538,8 @@
     "Classic 350"
    ],
    "stretch": 75
-  }
+  },
+  "configurator": "goan-350"
  },
  {
   "slug": "himalayan-440",
@@ -601,7 +607,8 @@
     "440"
    ],
    "stretch": 80.5
-  }
+  },
+  "configurator": "himalayan-440"
  },
  {
   "slug": "guerrilla-450",
@@ -609,10 +616,10 @@
   "type": "Roadster",
   "cc": 450,
   "price": 259000,
-  "text": "A modern roadster with a liquid-cooled 452 cc engine that makes 40 PS. Quick, light and good on winding roads.",
+  "text": "A modern roadster with a liquid-cooled 452 cc engine that makes 39.5 bhp. Quick, light and good on winding roads.",
   "specs": {
    "engine": "452 cc single, liquid-cooled",
-   "power": "40 PS",
+   "power": "39.5 bhp",
    "torque": "40 Nm",
    "gearbox": "6-speed",
    "seat": 780,
@@ -689,7 +696,7 @@
    },
    {
     "file": "royal-enfield/motorcycles/guerrilla-450/new/gallery/desktop/gallery-1920x1080-2.jpeg",
-    "alt": "Red Guerrilla 450 parked in the sun"
+    "alt": "Red Guerrilla 450 and its rider, seen from above"
    },
    {
     "file": "royal-enfield/motorcycles/guerrilla-450/new/gallery/desktop/gallery-1920x1080-5.jpeg",
@@ -702,7 +709,8 @@
     "450"
    ],
    "stretch": 103
-  }
+  },
+  "configurator": "guerrilla-450"
  },
  {
   "slug": "himalayan-450",
@@ -713,7 +721,7 @@
   "text": "Made for long trips and bad roads. A liquid-cooled 452 cc engine and 230 mm of ground clearance.",
   "specs": {
    "engine": "452 cc single, liquid-cooled",
-   "power": "40 PS",
+   "power": "39.5 bhp",
    "torque": "40 Nm",
    "gearbox": "6-speed",
    "seat": 825,
@@ -790,7 +798,8 @@
     "450"
    ],
    "stretch": 80.5
-  }
+  },
+  "configurator": "Himalayan"
  },
  {
   "slug": "interceptor-650",
@@ -801,7 +810,7 @@
   "text": "A comfortable all-rounder with a smooth 648 cc twin engine. Relaxed on the highway and easy in town.",
   "specs": {
    "engine": "648 cc twin",
-   "power": "47.5 PS",
+   "power": "46.8 bhp",
    "torque": "52.3 Nm",
    "gearbox": "6-speed",
    "seat": 804,
@@ -871,7 +880,8 @@
     "650"
    ],
    "stretch": 77
-  }
+  },
+  "configurator": "interceptor-650"
  },
  {
   "slug": "continental-gt-650",
@@ -882,7 +892,7 @@
   "text": "A café racer with low handlebars and a sporty riding position. It has the same 648 cc twin engine as the Interceptor.",
   "specs": {
    "engine": "648 cc twin",
-   "power": "47.5 PS",
+   "power": "46.8 bhp",
    "torque": "52.3 Nm",
    "gearbox": "6-speed",
    "seat": 804,
@@ -936,7 +946,7 @@
    },
    {
     "file": "royal-enfield/motorcycles/continental-gt/revamp/gallery/download/desk/gallery-4.jpg",
-    "alt": "Red Continental GT 650 in a red studio"
+    "alt": "Red Continental GT 650 with its rider in a red studio"
    }
   ],
   "phone": {
@@ -945,7 +955,8 @@
     "GT 650"
    ],
    "stretch": 73.5
-  }
+  },
+  "configurator": "continental-gt-650"
  },
  {
   "slug": "classic-650",
@@ -956,7 +967,7 @@
   "text": "The Classic shape with a 648 cc twin engine. More power for the highway, with the same relaxed riding position.",
   "specs": {
    "engine": "648 cc twin",
-   "power": "47 PS",
+   "power": "46.4 bhp",
    "torque": "52.3 Nm",
    "gearbox": "6-speed",
    "seat": 800,
@@ -1002,15 +1013,15 @@
   "photos": [
    {
     "file": "royal-enfield/motorcycles/classic-650/gallery/desktop/royal-enfield-classic-650-1920x1080-1.jpg",
-    "alt": "Teal Classic 650 and its rider at night"
+    "alt": "Teal Classic 650 and its rider in an old workshop"
    },
    {
     "file": "royal-enfield/motorcycles/classic-650/gallery/desktop/royal-enfield-classic-650-1920x1080-2.jpg",
-    "alt": "Classic 650 in an old workshop"
+    "alt": "Red and cream Classic 650 in an old workshop"
    },
    {
     "file": "royal-enfield/motorcycles/classic-650/gallery/desktop/royal-enfield-classic-650-1920x1080-4.jpg",
-    "alt": "Classic 650 beside a wooden building"
+    "alt": "Blue and cream Classic 650 in a boatyard"
    }
   ],
   "phone": {
@@ -1019,7 +1030,8 @@
     "650"
    ],
    "stretch": 120
-  }
+  },
+  "configurator": "classic-650"
  },
  {
   "slug": "bear-650",
@@ -1030,7 +1042,7 @@
   "text": "A scrambler with wide handlebars and chunky tyres. Its 648 cc twin pulls harder than the other 650s, with 56.5 Nm.",
   "specs": {
    "engine": "648 cc twin",
-   "power": "47.4 PS",
+   "power": "46.8 bhp",
    "torque": "56.5 Nm",
    "gearbox": "6-speed",
    "seat": 830,
@@ -1083,7 +1095,7 @@
   "photos": [
    {
     "file": "royal-enfield/motorcycles/bear-650/gallery/new/desktop/gallery-1920x1080-6.jpg",
-    "alt": "Rider on a Bear 650 at sunset"
+    "alt": "Rider sitting on a Bear 650 at sunset"
    },
    {
     "file": "royal-enfield/motorcycles/bear-650/gallery/new/desktop/gallery-1920x1080-3.jpg",
@@ -1100,7 +1112,8 @@
     "650"
    ],
    "stretch": 125
-  }
+  },
+  "configurator": "bear-650"
  },
  {
   "slug": "shotgun-650",
@@ -1111,7 +1124,7 @@
   "text": "A low, custom-style motorcycle with a 648 cc twin engine. Ride it as a single-seater or fit the pillion seat.",
   "specs": {
    "engine": "648 cc twin",
-   "power": "47 PS",
+   "power": "46.4 bhp",
    "torque": "52.3 Nm",
    "gearbox": "6-speed",
    "seat": 795,
@@ -1160,11 +1173,11 @@
    },
    {
     "file": "royal-enfield/shotgun-650/gallery/new/1440x940/gallery-1440x940-5.jpg",
-    "alt": "Shotgun 650 in a city street at sunset"
+    "alt": "Riders on Shotgun 650s in a city street at sunset"
    },
    {
     "file": "royal-enfield/shotgun-650/gallery/new/1440x940/gallery-1440x940-8.jpg",
-    "alt": "Two people on a Shotgun 650 at speed"
+    "alt": "Shotgun 650 at speed in front of a red wall"
    }
   ],
   "phone": {
@@ -1173,7 +1186,8 @@
     "650"
    ],
    "stretch": 103.5
-  }
+  },
+  "configurator": "shotgun-650"
  },
  {
   "slug": "super-meteor-650",
@@ -1184,7 +1198,7 @@
   "text": "A big, relaxed cruiser for long highway days. A very low seat, feet-forward position and a smooth 648 cc twin engine.",
   "specs": {
    "engine": "648 cc twin",
-   "power": "47 PS",
+   "power": "46.4 bhp",
    "torque": "52.3 Nm",
    "gearbox": "6-speed",
    "seat": 740,
@@ -1252,7 +1266,7 @@
    },
    {
     "file": "royal-enfield/motorcycles/super-meteor-650/gallery/new/download/desktop/gallery-1920x1080-06.png",
-    "alt": "Super Meteor 650 with a windscreen"
+    "alt": "Black Super Meteor 650 with side bags on a country road"
    }
   ],
   "phone": {
@@ -1261,7 +1275,8 @@
     "Meteor 650"
    ],
    "stretch": 76
-  }
+  },
+  "configurator": "supermeteor-650"
  },
  {
   "slug": "himalayan-750",
@@ -1272,7 +1287,7 @@
   "text": "The biggest Himalayan. A 743 cc twin engine and a 17.8-litre tank for long-distance touring.",
   "specs": {
    "engine": "743 cc twin",
-   "power": "55 PS",
+   "power": "54.2 bhp",
    "torque": "63 Nm",
    "gearbox": "6-speed",
    "seat": 815,
@@ -1329,7 +1344,7 @@
    },
    {
     "file": "royal-enfield/motorcycles/himalayan-750/gallery/desktop/gallery-3-1440X680.jpg",
-    "alt": "Himalayan 750 with side boxes"
+    "alt": "Himalayan 750 with luggage, parked on the grass"
    },
    {
     "file": "royal-enfield/motorcycles/himalayan-750/gallery/desktop/gallery-8-1440X680.jpg",
@@ -1342,7 +1357,8 @@
     "750"
    ],
    "stretch": 80.5
-  }
+  },
+  "configurator": "himalayan-750"
  },
  {
   "slug": "bullet-650",
@@ -1353,7 +1369,7 @@
   "text": "The Bullet with a 648 cc twin engine. Traditional looks, with plenty of power for the highway.",
   "specs": {
    "engine": "648 cc twin",
-   "power": "47 PS",
+   "power": "46.4 bhp",
    "torque": "52.3 Nm",
    "gearbox": "6-speed",
    "seat": 800,
@@ -1384,15 +1400,15 @@
   "photos": [
    {
     "file": "royal-enfield/motorcycles/bullet-650/gallery/1920x1080/gallery1.jpg",
-    "alt": "Bullet 650 outside a red and white building"
+    "alt": "Black Bullet 650 outside a red brick building"
    },
    {
     "file": "royal-enfield/motorcycles/bullet-650/gallery/1920x1080/gallery3.jpg",
-    "alt": "Bullet 650 beside a brick wall"
+    "alt": "Blue Bullet 650 beside a brick wall"
    },
    {
     "file": "royal-enfield/motorcycles/bullet-650/gallery/1920x1080/gallery5.jpg",
-    "alt": "Black Bullet 650 in front of a red wall"
+    "alt": "Black Bullet 650 in red light"
    }
   ],
   "phone": {
@@ -1401,6 +1417,7 @@
     "650"
    ],
    "stretch": 125
-  }
+  },
+  "configurator": null
  }
 ]

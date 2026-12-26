@@ -1,0 +1,30 @@
+---
+import Field from "../../components/Field.astro";
+import Problem from "../../components/Problem.astro";
+import Door from "../../layouts/Door.astro";
+import { currentCustomer, join } from "../../server/customers";
+import { goingTo, handle } from "../../server/guard";
+import { blank } from "../../server/page";
+
+const next = goingTo(Astro, "/account");
+if (Astro.request.method === "GET" && (await currentCustomer(Astro.cookies))) return Astro.redirect(next);
+const save = Astro.url.searchParams.get("save") ?? "";
+const form = await handle(Astro, async (f) => (await join(f, Astro.cookies)) ?? Astro.redirect(next, 303));
+if (form instanceof Response) return form;
+const state = form ?? blank();
+---
+<Door title="Create an account" lead="Keep your bookings and favourite motorcycles in one place, and fill in forms faster.">
+  <form class="form" method="post" data-send="Creating your account…">
+    <Problem form={state} />
+    <input type="hidden" name="save" value={save} />
+    <Field form={state} name="name" label="Your name" half required minlength={2} maxlength={80} autocomplete="name" />
+    <Field form={state} name="mobile" label="Mobile number" half required type="tel" inputmode="tel" maxlength={18} autocomplete="tel-national" placeholder="10 digits" />
+    <Field form={state} name="email" label="Email" type="email" required maxlength={200} autocomplete="username" />
+    <Field form={state} name="password" label="Password" hint="at least 8 characters" type="password" value="" required minlength={8} maxlength={200} autocomplete="new-password" />
+    <div>
+      <button class="button">Create my account</button>
+      <p class="small soft" style="margin-top:14px">We use these details only to serve you at Birbhum Riders. <a href="/privacy">Privacy</a></p>
+    </div>
+  </form>
+  <p class="after">Already have an account? <a class="strong-link" href={`/account/sign-in${Astro.url.search}`}>Sign in</a></p>
+</Door>

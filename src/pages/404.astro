@@ -1,0 +1,22 @@
+---
+import Page from "../layouts/Page.astro";
+
+Astro.response.status = 404;
+---
+<Page title="Page not found | Birbhum Riders" own>
+  <section class="wide top">
+    <h1>Page not found</h1>
+    <p class="lead">There is no page at this address. It may have moved, or the link has a mistake in it.</p>
+    <div class="actions">
+      <a class="button" href="/motorcycles">See all motorcycles</a>
+      <a class="button line" href="/">Go to the home page</a>
+      <a class="button line" href="/contact">Contact us</a>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .top {
+    padding-block: clamp(56px, 8vw, 120px);
+  }
+</style>

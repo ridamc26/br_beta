@@ -1,4 +1,219 @@
 ---
-const sheets = Array.from({ length: 8 }, (_, i) => i + 1);
+import CompareTile from "../components/CompareTile.astro";
+import Emi from "../components/Emi.astro";
+import Picture from "../components/Picture.astro";
+import Services from "../components/Services.astro";
+import Stage from "../components/Stage.astro";
+import Strip from "../components/Strip.astro";
+import Tile from "../components/Tile.astro";
+import Visit from "../components/Visit.astro";
+import Page from "../layouts/Page.astro";
+import { dealer, siteUrl } from "../lib/dealer";
+import { bands, pagePhoto, photosOf, shareOf } from "../lib/motorcycles";
+import { catalogue } from "../server/catalogue";
+import { dayName } from "../server/dates";
+import { keep } from "../server/page";
+
+const { shown, offers, fresh } = await catalogue();
+keep(Astro, fresh);
+
+const star = shown.find((m) => m.slug === "classic-350") ?? shown[0];
+const mansion = photosOf(star)[0];
+const workshop = pagePhoto("service");
+const inUse = bands.filter((b) => shown.some((m) => b.has(m.price)));
+
+const business = {
+  "@context": "https://schema.org",
+  "@type": "MotorcycleDealer",
+  name: "Birbhum Riders",
+  url: siteUrl,
+  image: shareOf(star.slug) ? siteUrl + shareOf(star.slug) : undefined,
+  telephone: dealer.sales.tel,
+  email: dealer.email,
+  brand: { "@type": "Brand", name: "Royal Enfield" },
+  address: { "@type": "PostalAddress", streetAddress: "Plot No 1782, JL No 103, Ward No 15, NH 60", addressLocality: "Suri", addressRegion: "West Bengal", postalCode: "731101", addressCountry: "IN" },
+  openingHoursSpecification: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: dealer.opens, closes: dealer.closes },
+};
 ---
-<html lang="en"><body style="margin:0;background:#222">{sheets.map((n) => <img src={`/_check/sheet-${n}.jpg`} style="display:block;width:100%" />)}<pre id="t" style="color:#fff">{new Date().toISOString()} {process.env.VERCEL_REGION}</pre></body></html>
+<Page
+  title="Birbhum Riders, Royal Enfield showroom in Suri"
+  description={`See all ${shown.length} Royal Enfield motorcycles in every colour, with prices and EMI. Book a test ride or a service at Birbhum Riders, NH 60, Suri, Birbhum.`}
+  over
+  colour={star.colours[0].wall}
+  share={shareOf(star.slug)}
+>
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(business)} />
+
+  <Stage m={star} colour={star.colours[0]} home>
+    <Fragment slot="left">
+      <h1 class="welcome">Royal Enfield showroom in Suri, Birbhum</h1>
+      <p class="large-only say">See every model and colour here. Then come and ride the one you like.</p>
+      <div class="large-only actions"><a class="button light" href="/test-ride">Book a test ride</a><a class="button line" href={`tel:${dealer.sales.tel}`}>Call us</a></div>
+    </Fragment>
+    <a slot="right" class="strong-link" href={`/motorcycles/${star.slug}`}>See the {star.name}</a>
+  </Stage>
+
+  <Strip all={shown} current={star.slug} />
+
+  <section class="section wide" id="range">
+    <h2>Choose by price</h2>
+    <p class="lead">Starting ex-&NoBreak;showroom prices. Ask us for the on-road price in Birbhum.</p>
+    <div class="choices bands" role="group" aria-label="Price" data-bands hidden>
+      <button class="choice" type="button" aria-pressed="true" data-pick="">All</button>
+      {inUse.map((b) => <button class="choice" type="button" aria-pressed="false" data-pick={b.id}>{b.label}</button>)}
+    </div>
+    <div class="tiles range" data-tiles>
+      {shown.map((m) => <Tile m={m} />)}
+      <CompareTile />
+    </div>
+    <p class="actions all"><a class="button line" href="/motorcycles">See all {shown.length} motorcycles</a></p>
+  </section>
+
+  {offers.length > 0 && (
+    <section class="section wide offers" id="offers">
+      <h2>Offers at the showroom</h2>
+      <ul class="facts">
+        {offers.map((o) => (
+          <li>
+            <h3>{o.title}</h3>
+            {o.details && <p>{o.details}</p>}
+            {o.ends_on && <p class="soft">Until {dayName(o.ends_on)}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {mansion && (
+    <section class="ride dark">
+      <Picture of={mansion} alt={mansion.alt} sizes="(min-width: 960px) 62vw, 100vw" />
+      <div>
+        <h2>Book a test ride</h2>
+        <p>Choose a motorcycle and a day. We call you to confirm the time. Bring your driving licence.</p>
+        <a class="button light" href="/test-ride">Book a test ride</a>
+      </div>
+    </section>
+  )}
+
+  <section class="section mist"><div class="wide"><Emi all={shown} /></div></section>
+
+  <section class="section wide halves service">
+    <div>
+      <h2>Service for your Royal Enfield</h2>
+      <p class="lead">Choose a day online or by phone. We call you back to confirm the time.</p>
+      <div class="actions"><a class="button" href="/service#book">Book a service</a><a class="button line" href={`tel:${dealer.service.tel}`}>Call {dealer.service.shown}</a></div>
+      <Services />
+    </div>
+    <Picture of={workshop} alt={workshop.alt} sizes="(min-width: 900px) 600px, 100vw" class="workshop" />
+  </section>
+
+  <section class="section mist" id="visit"><div class="wide"><Visit /></div></section>
+</Page>
+
+<script>
+  const group = document.querySelector<HTMLElement>("[data-bands]")!;
+  const tiles = document.querySelector<HTMLElement>("[data-tiles]")!;
+  const buttons = [...group.querySelectorAll("button")];
+  group.hidden = false;
+  for (const b of buttons)
+    b.addEventListener("click", () => {
+      tiles.classList.add("whole");
+      for (const x of buttons) x.setAttribute("aria-pressed", String(x === b));
+      for (const t of tiles.querySelectorAll<HTMLElement>("[data-band]")) t.hidden = Boolean(b.dataset.pick) && t.dataset.band !== b.dataset.pick;
+    });
+</script>
+
+<style>
+  .welcome {
+    font-size: 1.125rem;
+    font-weight: 650;
+    font-stretch: 104%;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+  .say {
+    margin-top: 12px;
+  }
+  .bands {
+    margin-top: 28px;
+  }
+  .range {
+    margin-top: 28px;
+  }
+  .all {
+    display: none;
+  }
+  /* A phone shows the first eight; choosing a price shows all that fit. */
+  @media (max-width: 639px) {
+    .range:not(.whole) > :global(.tile:nth-child(n + 9)) {
+      display: none;
+    }
+    .all {
+      display: flex;
+      margin-top: 16px;
+    }
+    .all a {
+      flex: 1;
+    }
+  }
+  .offers {
+    padding-top: 0;
+  }
+  .offers ul {
+    margin-top: 28px;
+  }
+  .offers li p {
+    margin-top: 6px;
+    max-width: 40em;
+  }
+  .ride {
+    display: grid;
+  }
+  .ride :global(img) {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1.5;
+    object-fit: cover;
+  }
+  .ride div {
+    align-self: center;
+    padding: 40px var(--side) 48px;
+  }
+  .ride p {
+    max-width: 26em;
+    margin: 16px 0 28px;
+    font-size: 1.1875rem;
+  }
+  .service :global(.services) {
+    margin-top: 40px;
+  }
+  .service :global(img) {
+    width: 100%;
+    height: 100%;
+    max-height: 760px;
+    object-fit: cover;
+  }
+  @media (min-width: 960px) {
+    .welcome {
+      font-size: clamp(1.25rem, min(2.15vw, 4.1vh), 1.9375rem);
+      font-weight: 700;
+      font-stretch: 110%;
+      letter-spacing: -0.02em;
+      line-height: 1.14;
+    }
+    .large-only.actions {
+      margin-top: 20px;
+    }
+    .ride {
+      grid-template-columns: 62fr 38fr;
+    }
+    .ride :global(img) {
+      aspect-ratio: auto;
+      min-height: 460px;
+      max-height: 600px;
+    }
+    .ride div {
+      padding: 48px clamp(40px, 5vw, 88px);
+    }
+  }
+</style>

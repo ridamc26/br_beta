@@ -3,7 +3,7 @@ import node from "@astrojs/node";
 import vercel from "@astrojs/vercel";
 import { cacheVercel } from "@astrojs/vercel/cache";
 import { defineConfig, memoryCache } from "astro/config";
-import { early } from "./src/lib/early.js";
+import { ahead, early } from "./src/lib/early.js";
 
 // Vercel sets this. Everywhere else the site runs as an ordinary Node server.
 const onVercel = Boolean(process.env.VERCEL);
@@ -40,8 +40,8 @@ export default defineConfig({
         "form-action 'self'",
       ],
       scriptDirective: {
-        resources: ["'self'", "'inline-speculation-rules'"],
-        hashes: [`sha256-${createHash("sha256").update(early).digest("base64")}`],
+        resources: ["'self'"],
+        hashes: [early, ahead].map((text) => `sha256-${createHash("sha256").update(text).digest("base64")}`),
       },
       // Each tile carries its own wall colour in a style attribute.
       styleDirective: { resources: ["'self'", { resource: "'unsafe-inline'", kind: "attribute" }] },

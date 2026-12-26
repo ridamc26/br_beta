@@ -1,0 +1,115 @@
+---
+import Field from "../components/Field.astro";
+import Person from "../components/Person.astro";
+import Picture from "../components/Picture.astro";
+import Problem from "../components/Problem.astro";
+import Send from "../components/Send.astro";
+import Services from "../components/Services.astro";
+import Page from "../layouts/Page.astro";
+import { dealer, whatsapp } from "../lib/dealer";
+import { motorcycles, pagePhoto, shareOf } from "../lib/motorcycles";
+import { keep, receive } from "../server/page";
+import { LAST_DAY, times, work } from "../server/requests";
+
+const form = await receive(Astro);
+if (form instanceof Response) return form;
+keep(Astro);
+
+const options = [...motorcycles.map((m): [string, string] => [m.slug, m.name]).sort((a, b) => a[1].localeCompare(b[1])), ["Another Royal Enfield", "Another Royal Enfield"] as [string, string]];
+const photo = pagePhoto("service");
+const chosen = form.values.getAll("work");
+const asked = Astro.url.searchParams.get("motorcycle");
+const mine = options.some(([slug]) => slug === asked) ? asked : null;
+---
+<Page title="Royal Enfield service in Suri, Birbhum | Birbhum Riders" description="Book a service or repair for your Royal Enfield at Birbhum Riders, NH 60, Suri. Trained technicians and genuine parts, open every day." share={shareOf("classic-350")} bar="service">
+  <section class="wide halves top">
+    <div>
+      <h1>Service</h1>
+      <p class="lead">Trained technicians and genuine Royal Enfield parts, at our workshop on NH 60 in Suri.</p>
+      <div class="actions"><a class="button" href="#book">Book a service</a><a class="button line" href={`tel:${dealer.service.tel}`}>Call {dealer.service.shown}</a></div>
+      <Services />
+    </div>
+    <Picture of={photo} alt={photo.alt} sizes="(min-width: 900px) 600px, 100vw" first class="workshop" />
+  </section>
+
+  <section class="section mist" id="book">
+    <div class="wide halves">
+      <div>
+        <h2>Book a service</h2>
+        <p class="lead">Choose a day and tell us what the motorcycle needs. We call you to confirm the time.</p>
+        <ul class="facts">
+          <li>Bring the registration certificate and your service book.</li>
+          <li>Your service book shows when the next service is due.</li>
+          <li>For a quick question, <a class="strong-link" href={whatsapp("service", "Hello, I have a question about a service.")}>send a WhatsApp message</a>.</li>
+        </ul>
+      </div>
+      <form class="form" method="post" action="#book" data-send="Sending…">
+        <Problem form={form} />
+        <input type="hidden" name="kind" value="service" />
+        <Field form={form} name="motorcycle" label="Motorcycle" half options={options} value={mine} choose="Choose your motorcycle" required data-my-motorcycle />
+        <Field form={form} name="registration" label="Registration number" hint="optional" half maxlength={16} autocapitalize="characters" placeholder="WB 54 AB 1234" data-my-registration />
+        <fieldset>
+          <legend>What does it need?</legend>
+          <div class="choices work">
+            {work.map((w) => <label><input class="unseen" type="checkbox" name="work" value={w} checked={chosen.includes(w)} /><span class="choice">{w}</span></label>)}
+          </div>
+        </fieldset>
+        <Field form={form} name="day" label="Day" half type="date" required data-days={LAST_DAY} />
+        <Field form={form} name="time" label="Time" half options={Object.entries(times)} value="morning" />
+        <Field form={form} name="details" label="Anything we should know?" hint="optional" lines={3} maxlength={2000} />
+        <Person form={form} email="optional, for a written confirmation" />
+        <Send label="Book my service" note="We use your details only to arrange this service." />
+      </form>
+    </div>
+  </section>
+
+  <section class="section wide help">
+    <h2>If you break down on the road</h2>
+    <p class="lead">Royal Enfield's roadside assistance is free for the first year after you buy a new motorcycle. Call <a class="strong-link" href="tel:18002100007">1800 2100 007</a>, day or night. They help you on the spot or bring the motorcycle to an authorised workshop.</p>
+    <p class="lead">You can renew this cover later. Ask us, or call our workshop on <a class="strong-link" href={`tel:${dealer.service.tel}`}>{dealer.service.shown}</a>.</p>
+  </section>
+</Page>
+
+<script>
+  import "../scripts/forms";
+</script>
+
+<style>
+  .top {
+    padding-block: clamp(40px, 5vw, 72px) var(--space);
+  }
+  .top :global(.services) {
+    margin-top: 40px;
+  }
+  .top :global(img) {
+    width: 100%;
+    height: 100%;
+    max-height: 780px;
+    object-fit: cover;
+  }
+  .mist .facts {
+    margin-top: 28px;
+  }
+  .work {
+    margin-top: 10px;
+  }
+  .work .choice {
+    background: #fff;
+  }
+  .work input:checked + .choice {
+    background: var(--ink);
+  }
+  @media (max-width: 899px) {
+    .top :global(.workshop) {
+      order: -1;
+      margin-inline: calc(var(--side) * -1);
+    }
+    .top :global(img) {
+      height: 62vw;
+      object-position: 50% 35%;
+    }
+    .top {
+      padding-top: 0;
+    }
+  }
+</style>

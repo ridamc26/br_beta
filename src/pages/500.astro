@@ -1,0 +1,20 @@
+---
+import Page from "../layouts/Page.astro";
+import { dealer } from "../lib/dealer";
+---
+<Page title="Something went wrong | Birbhum Riders" own>
+  <section class="wide top">
+    <h1>Something went wrong</h1>
+    <p class="lead">We could not open this page just now. Please try again in a minute. You can also call us on <a class="strong-link" href={`tel:${dealer.sales.tel}`}>{dealer.sales.shown}</a>.</p>
+    <div class="actions">
+      <a class="button" href="">Try again</a>
+      <a class="button line" href="/">Go to the home page</a>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .top {
+    padding-block: clamp(56px, 8vw, 120px);
+  }
+</style>

@@ -1,0 +1,134 @@
+---
+import "../styles/site.css";
+import font from "../fonts/archivo.woff2?url";
+
+const { title, open = true } = Astro.props as { title: string; open?: boolean };
+const links = [
+  ["/staff", "Requests"],
+  ["/staff/motorcycles", "Motorcycles"],
+  ["/staff/offers", "Offers"],
+  ["/staff/customers", "Customers"],
+];
+const path = Astro.url.pathname;
+const here = (href: string) => (href === "/staff" ? path === href || path.startsWith("/staff/requests") : path.startsWith(href));
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | Birbhum Riders staff</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#14181b" />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  </head>
+  <body class="staff">
+    <header>
+      <div class="wide">
+        <a class="brand" href="/staff">Birbhum Riders staff</a>
+        {open && <nav aria-label="Staff">{links.map(([href, label]) => <a href={href} aria-current={here(href) ? "page" : undefined}>{label}</a>)}</nav>}
+        <div class="end">
+          <a href="/">Open website</a>
+          {open && <form method="post" action="/staff/sign-out"><button class="button line small-button">Sign out</button></form>}
+        </div>
+      </div>
+    </header>
+    <main class="wide"><slot /></main>
+  </body>
+</html>
+
+<script>
+  import "../scripts/forms";
+</script>
+
+<style>
+  .staff {
+    --side: clamp(16px, 3.4vw, 48px);
+    font-size: 1.0625rem;
+  }
+  header {
+    background: var(--ink);
+    color: #fff;
+  }
+  header .wide {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 36px;
+    min-height: 68px;
+    padding-block: 10px;
+  }
+  .brand {
+    font-size: 1.1875rem;
+    font-weight: 720;
+    font-stretch: 110%;
+    letter-spacing: -0.015em;
+    text-decoration: none;
+  }
+  nav {
+    display: flex;
+    gap: 22px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    font-weight: 600;
+  }
+  nav a {
+    padding: 8px 0;
+    text-decoration: none;
+  }
+  nav a[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 0.45em;
+  }
+  .end {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-left: auto;
+  }
+  header :focus-visible {
+    outline-color: #fff;
+  }
+  @media (max-width: 899px) {
+    nav {
+      order: 3;
+      flex-basis: 100%;
+    }
+  }
+  main {
+    padding-block: 40px 88px;
+  }
+  main :global(h1) {
+    font-size: clamp(2rem, 3.4vw, 2.875rem);
+  }
+  main :global(.head) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 24px;
+    margin-bottom: 26px;
+  }
+  main :global(.state) {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 3px;
+    background: #e4e8e9;
+    color: #3d474c;
+    font-size: 0.9375rem;
+    font-weight: 650;
+  }
+  main :global(.state.new) {
+    background: #fae2a6;
+    color: #4f3700;
+  }
+  main :global(.state.called) {
+    background: #d6e4f5;
+    color: #173c66;
+  }
+  main :global(.state.confirmed) {
+    background: #1b6b43;
+    color: #fff;
+  }
+</style>

@@ -1,0 +1,37 @@
+---
+import Staff from "../../../layouts/Staff.astro";
+import { moment } from "../../../server/dates";
+import { customerList } from "../../../server/desk";
+import { shownMobile } from "../../../server/fields";
+
+const q = (Astro.url.searchParams.get("q") ?? "").trim().slice(0, 80);
+const rows = await customerList(q);
+---
+<Staff title="Customers">
+  <div class="head">
+    <h1>Customers</h1>
+    <form action="/staff/customers"><label class="unseen" for="q">Search</label><input class="input" id="q" type="search" name="q" value={q} placeholder="Name, number or email" /></form>
+  </div>
+  <p class="soft">People who have made an account on the website.</p>
+  <ul class="facts">
+    {rows.map((c) => (
+      <li>
+        <a class="strong-link" href={`/staff/customers/${c.id}`}>{c.name}</a><br />
+        {shownMobile(c.mobile)}, {c.email}<br />
+        <span class="soft">Joined {moment(c.created_at)}. {c.bookings === 1 ? "1 request" : `${c.bookings} requests`}.</span>
+      </li>
+    ))}
+    {!rows.length && <li>{q ? `Nobody found for "${q}".` : "Nobody has made an account yet."}</li>}
+  </ul>
+</Staff>
+
+<style>
+  .input {
+    width: min(300px, 80vw);
+    height: 44px;
+    margin: 0;
+  }
+  .facts {
+    margin-top: 20px;
+  }
+</style>

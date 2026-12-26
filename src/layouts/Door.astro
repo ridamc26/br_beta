@@ -1,0 +1,36 @@
+---
+import Page from "./Page.astro";
+
+// The small pages around signing in: one heading, one form.
+const { title, lead } = Astro.props as { title: string; lead?: string };
+---
+<Page title={`${title} | Birbhum Riders`} own bar="none">
+  <section class="wide door">
+    <div>
+      <h1>{title}</h1>
+      {lead && <p class="lead">{lead}</p>}
+      <slot />
+    </div>
+  </section>
+</Page>
+
+<script>
+  import "../scripts/forms";
+</script>
+
+<style>
+  .door {
+    padding-block: clamp(40px, 6vw, 88px) var(--space);
+  }
+  .door > div {
+    max-width: 560px;
+  }
+  .door :global(.form) {
+    margin-top: 30px;
+  }
+  .door :global(.after) {
+    margin-top: 26px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+</style>
