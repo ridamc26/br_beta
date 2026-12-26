@@ -31,10 +31,20 @@
   font-family: "Archivo wait";
   src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arial"), local("Roboto");
   font-weight: 700;
-  font-stretch: 105% 116%;
-  size-adjust: 113%;
-  ascent-override: 77.7%;
-  descent-override: 18.6%;
+  font-stretch: 105% 111%;
+  size-adjust: 108.5%;
+  ascent-override: 80.9%;
+  descent-override: 19.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Archivo wait";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arial"), local("Roboto");
+  font-weight: 700;
+  font-stretch: 112% 116%;
+  size-adjust: 117.8%;
+  ascent-override: 74.5%;
+  descent-override: 17.8%;
   line-gap-override: 0%;
 }
 @font-face {
@@ -60,11 +70,12 @@
   --soft: #525b60;
   --line: #dadedf;
   --mist: #eef1f1;
-  --brand: #0f4245;
-  --deep: #0b2e31;
+  /* The yellow of a national highway milestone: the showroom's own colour, for
+     its signs and for the main thing to press on a dark or painted ground. */
+  --sign: #ffc61a;
   --focus: #0b6bcb;
   --side: clamp(20px, 3.4vw, 48px);
-  --space: clamp(64px, 7.2vw, 104px);
+  --space: clamp(64px, 7.6vw, 112px);
 }
 
 *,
@@ -128,17 +139,17 @@ b {
 
 h1,
 h2 {
-  font-weight: 700;
-  font-stretch: 114%;
-  letter-spacing: -0.03em;
-  line-height: 1.04;
+  font-weight: 780;
+  font-stretch: 116%;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-size: clamp(2.75rem, 6.2vw, 5.75rem);
 }
 h2 {
-  font-size: clamp(2rem, 3.8vw, 3.375rem);
+  font-size: clamp(2.25rem, 4.7vw, 4.375rem);
 }
 h3,
 .h3 {
@@ -149,7 +160,7 @@ h3,
   line-height: 1.15;
 }
 .lead {
-  margin-top: 14px;
+  margin-top: 18px;
   max-width: 33em;
   font-size: 1.1875rem;
   color: var(--soft);
@@ -218,19 +229,19 @@ h3,
   min-height: 50px;
   padding: 11px 20px;
   border: 1px solid transparent;
-  border-radius: 5px;
-  background: var(--brand);
+  border-radius: 4px;
+  background: var(--ink);
   color: #fff;
   font: inherit;
-  font-weight: 650;
+  font-weight: 680;
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.12s, border-color 0.12s;
 }
-.button.light {
-  background: #fff;
+.button.sign {
+  background: var(--sign);
   color: var(--ink);
 }
 .button.line {
@@ -250,13 +261,18 @@ h3,
 }
 @media (hover: hover) {
   .button:hover {
-    background: #17595d;
+    background: var(--sign);
+    color: var(--ink);
   }
-  .button.light:hover {
-    background: #e2eaea;
+  .button.sign:hover {
+    background: #fff;
+  }
+  .sign-ground .button:hover {
+    background: #fff;
   }
   .button.line:hover {
     background: rgb(20 24 27 / 0.07);
+    color: inherit;
   }
   .wall .button.line:hover,
   .dark .button.line:hover {
@@ -288,7 +304,7 @@ h3,
   min-height: 46px;
   padding: 9px 17px;
   border: 1px solid var(--ink);
-  border-radius: 5px;
+  border-radius: 4px;
   background: none;
   color: var(--ink);
   font: inherit;
@@ -331,7 +347,6 @@ input:focus-visible + .choice {
     color-mix(in srgb, var(--wall), #fff 3%) 55%,
     color-mix(in srgb, var(--wall), #000 30%)
   );
-  transition: --wall 0.45s;
 }
 @supports (color: oklch(from red l c h)) {
   .wall {
@@ -343,9 +358,22 @@ input:focus-visible + .choice {
     );
   }
 }
+/* New paint that spreads over a wall. See src/scripts/paint.ts. */
+.wall > .flood.flood {
+  grid-column: 1 / -1;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
 .dark {
   color: #fff;
-  background: var(--brand);
+  background: var(--ink);
+}
+.sign-ground {
+  --soft: var(--ink);
+  color: var(--ink);
+  background: var(--sign);
 }
 
 .tiles {
@@ -353,25 +381,23 @@ input:focus-visible + .choice {
   --between: 8px;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--between);
+  gap: 14px var(--between);
 }
 @media (min-width: 640px) {
   .tiles {
     --across: 3;
-    --between: 12px;
+    --between: 14px;
+    row-gap: 22px;
   }
 }
-@media (min-width: 960px) {
+@media (min-width: 1040px) {
   .tiles {
     --across: 4;
+    --between: 16px;
+    row-gap: 26px;
   }
   .tiles.three {
     --across: 3;
-  }
-}
-@media (min-width: 1240px) {
-  .tiles:not(.three, .four) {
-    --across: 5;
   }
 }
 .tiles > * {
@@ -380,53 +406,70 @@ input:focus-visible + .choice {
 .tiles > .fill {
   flex-grow: 1;
 }
+/* The paint stops below the handlebar, so the motorcycle stands out of its box.
+   Under the pointer the paint rises to the top. */
 .tile {
+  --out: 26px;
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 14px 12px 12px;
-  background: var(--wall);
+  padding: 0 12px 13px;
   color: #fff;
   line-height: 1.3;
   text-decoration: none;
+  isolation: isolate;
+}
+.tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--wall);
+  clip-path: inset(var(--out) 0 0);
+  transition: clip-path 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .tile img {
   width: 100%;
   height: auto;
-  aspect-ratio: 1.55;
+  aspect-ratio: 1.5;
   object-fit: contain;
   object-position: bottom;
 }
 .tile b {
   margin-top: 12px;
   font-size: 1.0625rem;
-  font-weight: 700;
-  font-stretch: 106%;
-  letter-spacing: -0.015em;
-  line-height: 1.15;
+  font-weight: 750;
+  font-stretch: 110%;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
 }
 .tile span {
-  margin-top: 3px;
+  margin-top: 4px;
   font-size: 0.9375rem;
 }
 @media (min-width: 640px) {
   .tile {
-    padding: 22px 18px 16px;
+    --out: 40px;
+    padding: 0 20px 18px;
   }
   .tile b {
-    margin-top: 16px;
-    font-size: 1.25rem;
+    margin-top: 18px;
+    font-size: clamp(1.25rem, 1.75vw, 1.5625rem);
   }
   .tile span {
-    font-size: 1rem;
+    font-size: 1.0625rem;
   }
 }
 @media (hover: hover) {
   .tile img {
-    transition: transform 0.25s;
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .tile:hover::before {
+    clip-path: inset(0);
   }
   .tile:hover img {
-    transform: translateX(6px);
+    transform: translateX(8px) scale(1.03);
   }
 }
 
@@ -470,7 +513,7 @@ legend span {
   margin-top: 8px;
   padding: 0 14px;
   border: 1px solid #7c868b;
-  border-radius: 5px;
+  border-radius: 4px;
   background-color: #fff;
   color: var(--ink);
   font: inherit;
@@ -530,7 +573,7 @@ textarea.input {
   width: 22px;
   height: 22px;
   margin: 1px 0 0;
-  accent-color: var(--brand);
+  accent-color: var(--ink);
 }
 .trap {
   position: absolute;
@@ -564,12 +607,42 @@ textarea.input {
 
 /* ------------------------------------------------- moving between pages */
 
+/* A tile that is pressed grows into the wall of the next page, and its
+   motorcycle rolls onto the turntable. src/scripts/grow.ts gives the tile the
+   same names. Browsers that cannot do this simply open the page. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
   }
   ::view-transition-group(root) {
     animation-duration: 0.16s;
+  }
+  .stage {
+    view-transition-name: wall;
+  }
+  .stage .turn picture {
+    view-transition-name: bike;
+  }
+  .site-top {
+    view-transition-name: top;
+  }
+  ::view-transition-group(wall),
+  ::view-transition-group(bike) {
+    animation-duration: 0.42s;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+  }
+  ::view-transition-old(wall),
+  ::view-transition-new(wall) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  ::view-transition-old(bike),
+  ::view-transition-new(bike) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -3,7 +3,7 @@ import Field from "../../components/Field.astro";
 import Picture from "../../components/Picture.astro";
 import Problem from "../../components/Problem.astro";
 import Page from "../../layouts/Page.astro";
-import { from, motorcycles, sideOf } from "../../lib/motorcycles";
+import { from, motorcycles, stillOf } from "../../lib/motorcycles";
 import { catalogue, nameOf } from "../../server/catalogue";
 import { accountOf, addOwned, cancelOwn, currentCustomer, dropOwned, dropSaved, sendConfirmLink } from "../../server/customers";
 import { dayName, moment } from "../../server/dates";
@@ -117,7 +117,7 @@ const open = (status: string) => status === "new" || status === "called" || stat
                 const c = m.colours.find((x) => x.id === colour) ?? m.colours[0];
                 return (
                   <li>
-                    <a class="tile" href={`/motorcycles/${m.slug}${colour ? `?colour=${colour}` : ""}`} style={`--wall:${c.wall}`}><Picture of={sideOf(m)} alt="" sizes="(min-width: 900px) 224px, 30vw" /><b>{m.name}</b><span>{colour ? c.name : from(m.price)}</span></a>
+                    <a class="tile" href={`/motorcycles/${m.slug}${colour ? `?colour=${colour}` : ""}`} style={`--wall:${c.wall}`}><Picture of={stillOf(m.slug, c)} alt="" sizes="(min-width: 900px) 224px, 40vw" /><b>{m.name}</b><span>{colour ? c.name : from(m.price)}</span></a>
                     <form method="post"><input type="hidden" name="do" value="unsave" /><input type="hidden" name="id" value={m.slug} /><button class="link" aria-label={`Remove ${m.name}`}>Remove</button></form>
                   </li>
                 );

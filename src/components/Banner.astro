@@ -1,0 +1,100 @@
+---
+import type { Source } from "../lib/motorcycles";
+import Picture from "./Picture.astro";
+
+interface Props {
+  photo?: Source;
+  alt: string;
+  title: string;
+  heading?: "h1" | "h2";
+  /** Colour that the photo fades into, taken from its own dark side. */
+  ground: string;
+  /** The part of the photo that must stay in view. */
+  focus?: string;
+  /** Set when it is at the top of a page. */
+  first?: boolean;
+}
+const { photo, alt, title, heading: Heading = "h2", ground, focus = "60% 50%", first = false } = Astro.props;
+---
+<section class="banner" style={`--ground:${ground};--focus-at:${focus}`}>
+  {photo && <Picture of={photo} alt={alt} sizes="(min-width: 900px) 78vw, 124vw" first={first} />}
+  <div class="wide">
+    <Heading>{title}</Heading>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .banner {
+    position: relative;
+    overflow: hidden;
+    background: var(--ground);
+    color: #fff;
+  }
+  .banner :global(img) {
+    width: 124vw;
+    max-width: none;
+    height: auto;
+    margin-left: -17vw;
+    aspect-ratio: 1.6;
+    object-fit: cover;
+    -webkit-mask-image: linear-gradient(#000 62%, transparent);
+    mask-image: linear-gradient(#000 62%, transparent);
+  }
+  .wide {
+    position: relative;
+    margin-top: -42px;
+    padding-bottom: 48px;
+  }
+  h1,
+  h2 {
+    max-width: 5.6em;
+    font-size: clamp(3rem, 7.4vw, 7rem);
+    font-weight: 800;
+    font-stretch: 122%;
+    letter-spacing: -0.05em;
+    line-height: 0.9;
+  }
+  .banner :global(p) {
+    max-width: 23em;
+    margin-top: 20px;
+    font-size: 1.1875rem;
+  }
+  .banner :global(.actions) {
+    margin-top: 26px;
+  }
+  .banner :focus-visible,
+  .banner :global(:focus-visible) {
+    outline-color: #fff;
+  }
+  .banner :global(.button.line:hover) {
+    background: rgb(255 255 255 / 0.14);
+  }
+  @media (min-width: 900px) {
+    .banner {
+      display: grid;
+      align-items: center;
+      min-height: clamp(500px, 45vw, 760px);
+    }
+    .banner :global(picture) {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 78%;
+    }
+    .banner :global(img) {
+      /* Starts and ends slowly, so that no edge can be seen. */
+      --fade: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.04) 7%, rgb(0 0 0 / 0.16) 15%, rgb(0 0 0 / 0.42) 25%, rgb(0 0 0 / 0.72) 34%, rgb(0 0 0 / 0.93) 43%, #000 51%);
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      object-position: var(--focus-at);
+      -webkit-mask-image: var(--fade);
+      mask-image: var(--fade);
+    }
+    .wide {
+      width: 100%;
+      margin-top: 0;
+      padding-block: 64px;
+    }
+  }
+</style>

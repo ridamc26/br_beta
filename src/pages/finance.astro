@@ -38,6 +38,14 @@ const papers = [
     <Emi all={shown} chosen={m?.slug} share={share} months={months} rate={rate} heading="h1" />
   </section>
 
+  <section class="sign-ground">
+    <div class="wide canteen">
+      <h2 class="h3">Do you serve in the armed forces or the police, or have you retired from them?</h2>
+      <p>Save with the CSD or CPC price. It is lower than the showroom price.</p>
+      <a class="button" href="/csd-cpc">See how it works</a>
+    </div>
+  </section>
+
   <section class="section mist" id="ask">
     <div class="wide halves">
       <div>
@@ -82,6 +90,18 @@ const papers = [
 <style>
   .top {
     padding-block: clamp(40px, 5vw, 72px) var(--space);
+  }
+  .canteen {
+    display: grid;
+    gap: 12px 48px;
+    justify-items: start;
+    padding-block: clamp(28px, 3.2vw, 48px);
+  }
+  @media (min-width: 900px) {
+    .canteen {
+      grid-template-columns: 1.25fr 1fr auto;
+      align-items: center;
+    }
   }
   .papers {
     margin-top: 28px;

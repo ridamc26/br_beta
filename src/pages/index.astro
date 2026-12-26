@@ -1,6 +1,10 @@
 ---
+import Banner from "../components/Banner.astro";
+import Canteens from "../components/Canteens.astro";
 import CompareTile from "../components/CompareTile.astro";
 import Emi from "../components/Emi.astro";
+import Kinds from "../components/Kinds.astro";
+import Paints from "../components/Paints.astro";
 import Picture from "../components/Picture.astro";
 import Services from "../components/Services.astro";
 import Stage from "../components/Stage.astro";
@@ -9,7 +13,7 @@ import Tile from "../components/Tile.astro";
 import Visit from "../components/Visit.astro";
 import Page from "../layouts/Page.astro";
 import { dealer, siteUrl } from "../lib/dealer";
-import { bands, pagePhoto, photosOf, shareOf } from "../lib/motorcycles";
+import { bands, bySlug, pagePhoto, photosOf, shareOf } from "../lib/motorcycles";
 import { catalogue } from "../server/catalogue";
 import { dayName } from "../server/dates";
 import { keep } from "../server/page";
@@ -18,8 +22,8 @@ const { shown, offers, fresh } = await catalogue();
 keep(Astro, fresh);
 
 const star = shown.find((m) => m.slug === "classic-350") ?? shown[0];
-const mansion = photosOf(star)[0];
 const workshop = pagePhoto("service");
+const night = photosOf(bySlug.get("himalayan-450")!)[2];
 const inUse = bands.filter((b) => shown.some((m) => b.has(m.price)));
 
 const business = {
@@ -37,9 +41,8 @@ const business = {
 ---
 <Page
   title="Birbhum Riders, Royal Enfield showroom in Suri"
-  description={`See all ${shown.length} Royal Enfield motorcycles in every colour, with prices and EMI. Book a test ride or a service at Birbhum Riders, NH 60, Suri, Birbhum.`}
+  description={`See all ${shown.length} Royal Enfield motorcycles in every colour, with prices and EMI. CSD and CPC savings available. Book a test ride at Birbhum Riders, NH 60, Suri, Birbhum.`}
   over
-  colour={star.colours[0].wall}
   share={shareOf(star.slug)}
 >
   <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(business)} />
@@ -48,12 +51,28 @@ const business = {
     <Fragment slot="left">
       <h1 class="welcome">Royal Enfield showroom in Suri, Birbhum</h1>
       <p class="large-only say">See every model and colour here. Then come and ride the one you like.</p>
-      <div class="large-only actions"><a class="button light" href="/test-ride">Book a test ride</a><a class="button line" href={`tel:${dealer.sales.tel}`}>Call us</a></div>
+      <div class="large-only actions"><a class="button sign" href="/test-ride">Book a test ride</a><a class="button line" href={`tel:${dealer.sales.tel}`}>Call us</a></div>
     </Fragment>
-    <a slot="right" class="strong-link" href={`/motorcycles/${star.slug}`}>See the {star.name}</a>
+    <a slot="go" class="button line" href={`/motorcycles/${star.slug}`} data-more>See the {star.name}</a>
   </Stage>
 
   <Strip all={shown} current={star.slug} />
+
+  <section class="section kinds-section">
+    <div class="wide"><h2>What will you ride it for?</h2></div>
+    <Kinds all={shown} />
+  </section>
+
+  <section class="sign-ground canteen" id="csd-cpc">
+    <div class="wide">
+      <h2>CSD and CPC savings, here in Suri</h2>
+      <div>
+        <p>If you serve in the armed forces or the police, or have retired from them, you can buy your Royal Enfield from us at the canteen price. It is lower than the showroom price because you pay less GST.</p>
+        <a class="button" href="/csd-cpc">See how it works</a>
+      </div>
+    </div>
+  </section>
+  <Canteens />
 
   <section class="section wide" id="range">
     <h2>Choose by price</h2>
@@ -72,71 +91,74 @@ const business = {
   {offers.length > 0 && (
     <section class="section wide offers" id="offers">
       <h2>Offers at the showroom</h2>
-      <ul class="facts">
+      <ul>
         {offers.map((o) => (
           <li>
             <h3>{o.title}</h3>
             {o.details && <p>{o.details}</p>}
-            {o.ends_on && <p class="soft">Until {dayName(o.ends_on)}</p>}
+            {o.ends_on && <p class="until">Until {dayName(o.ends_on)}</p>}
           </li>
         ))}
       </ul>
     </section>
   )}
 
-  {mansion && (
-    <section class="ride dark">
-      <Picture of={mansion} alt={mansion.alt} sizes="(min-width: 960px) 62vw, 100vw" />
-      <div>
-        <h2>Book a test ride</h2>
-        <p>Choose a motorcycle and a day. We call you to confirm the time. Bring your driving licence.</p>
-        <a class="button light" href="/test-ride">Book a test ride</a>
-      </div>
-    </section>
-  )}
+  <Paints all={shown} />
+
+  <Banner photo={night} alt="Rider on a black and yellow Himalayan 450 at night, with the headlamp on" title="Book a test ride" ground="#0a0a09">
+    <p>Choose a motorcycle and a day. We call you to confirm the time. Bring your driving licence.</p>
+    <div class="actions"><a class="button sign" href="/test-ride">Book a test ride</a></div>
+  </Banner>
 
   <section class="section mist"><div class="wide"><Emi all={shown} /></div></section>
 
-  <section class="section wide halves service">
+  <section class="section wide service">
+    <Picture of={workshop} alt={workshop.alt} sizes="(min-width: 900px) 440px, 100vw" class="workshop" />
     <div>
       <h2>Service for your Royal Enfield</h2>
       <p class="lead">Choose a day online or by phone. We call you back to confirm the time.</p>
       <div class="actions"><a class="button" href="/service#book">Book a service</a><a class="button line" href={`tel:${dealer.service.tel}`}>Call {dealer.service.shown}</a></div>
       <Services />
     </div>
-    <Picture of={workshop} alt={workshop.alt} sizes="(min-width: 900px) 600px, 100vw" class="workshop" />
   </section>
 
-  <section class="section mist" id="visit"><div class="wide"><Visit /></div></section>
+  <section class="section mist last" id="visit"><Visit /></section>
 </Page>
 
 <script>
-  const group = document.querySelector<HTMLElement>("[data-bands]")!;
-  const tiles = document.querySelector<HTMLElement>("[data-tiles]")!;
-  const buttons = [...group.querySelectorAll("button")];
-  group.hidden = false;
-  for (const b of buttons)
-    b.addEventListener("click", () => {
-      tiles.classList.add("whole");
-      for (const x of buttons) x.setAttribute("aria-pressed", String(x === b));
-      for (const t of tiles.querySelectorAll<HTMLElement>("[data-band]")) t.hidden = Boolean(b.dataset.pick) && t.dataset.band !== b.dataset.pick;
-    });
+  import "../scripts/home";
+  import "../scripts/grow";
 </script>
 
 <style>
   .welcome {
-    font-size: 1.125rem;
-    font-weight: 650;
-    font-stretch: 104%;
-    letter-spacing: -0.01em;
+    font-size: 1.1875rem;
+    font-weight: 680;
+    font-stretch: 106%;
+    letter-spacing: -0.015em;
     line-height: 1.25;
   }
   .say {
     margin-top: 12px;
   }
-  .bands {
-    margin-top: 28px;
+  .kinds-section {
+    padding-bottom: 0;
   }
+  .kinds-section .wide {
+    margin-bottom: clamp(24px, 3vw, 44px);
+  }
+  .canteen .wide {
+    display: grid;
+    gap: 22px;
+    padding-block: clamp(48px, 5.4vw, 84px);
+  }
+  .canteen p {
+    max-width: 32em;
+    margin-bottom: 24px;
+    font-size: 1.1875rem;
+    font-weight: 500;
+  }
+  .bands,
   .range {
     margin-top: 28px;
   }
@@ -150,7 +172,7 @@ const business = {
     }
     .all {
       display: flex;
-      margin-top: 16px;
+      margin-top: 18px;
     }
     .all a {
       flex: 1;
@@ -160,29 +182,24 @@ const business = {
     padding-top: 0;
   }
   .offers ul {
+    display: grid;
+    gap: 14px;
     margin-top: 28px;
+  }
+  .offers li {
+    padding: clamp(20px, 2.4vw, 32px);
+    border: 2px solid var(--ink);
   }
   .offers li p {
     margin-top: 6px;
     max-width: 40em;
   }
-  .ride {
+  .offers .until {
+    font-weight: 650;
+  }
+  .service {
     display: grid;
-  }
-  .ride :global(img) {
-    width: 100%;
-    height: 100%;
-    aspect-ratio: 1.5;
-    object-fit: cover;
-  }
-  .ride div {
-    align-self: center;
-    padding: 40px var(--side) 48px;
-  }
-  .ride p {
-    max-width: 26em;
-    margin: 16px 0 28px;
-    font-size: 1.1875rem;
+    gap: 36px clamp(40px, 6vw, 96px);
   }
   .service :global(.services) {
     margin-top: 40px;
@@ -190,30 +207,62 @@ const business = {
   .service :global(img) {
     width: 100%;
     height: 100%;
-    max-height: 760px;
+    max-height: 640px;
     object-fit: cover;
+  }
+  .last {
+    padding-bottom: 0;
+  }
+  /* The service page has the details; a phone shows the names here. */
+  @media (max-width: 559px) {
+    .service :global(.services) {
+      grid-template-columns: 1fr 1fr;
+      gap: 0 16px;
+    }
+    .service :global(dd) {
+      display: none;
+    }
+  }
+  @media (max-width: 899px) {
+    .service {
+      padding-top: 0;
+    }
+    .service :global(picture) {
+      margin-inline: calc(var(--side) * -1);
+    }
+    .service :global(img) {
+      height: 74vw;
+      object-position: 50% 45%;
+    }
+  }
+  @media (min-width: 700px) {
+    .offers ul {
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    }
+  }
+  @media (min-width: 900px) {
+    .canteen .wide {
+      grid-template-columns: 7fr 5fr;
+      align-items: end;
+      gap: 40px clamp(40px, 6vw, 96px);
+    }
+    .canteen p {
+      margin-top: 4px;
+    }
+    .service {
+      grid-template-columns: minmax(300px, 440px) 1fr;
+    }
   }
   @media (min-width: 960px) {
     .welcome {
-      font-size: clamp(1.25rem, min(2.15vw, 4.1vh), 1.9375rem);
-      font-weight: 700;
-      font-stretch: 110%;
-      letter-spacing: -0.02em;
-      line-height: 1.14;
+      font-size: clamp(1.5rem, 2.3vw, 2.0625rem);
+      font-weight: 750;
+      font-stretch: 112%;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
     }
     .large-only.actions {
       margin-top: 20px;
-    }
-    .ride {
-      grid-template-columns: 62fr 38fr;
-    }
-    .ride :global(img) {
-      aspect-ratio: auto;
-      min-height: 460px;
-      max-height: 600px;
-    }
-    .ride div {
-      padding: 48px clamp(40px, 5vw, 88px);
     }
   }
 </style>

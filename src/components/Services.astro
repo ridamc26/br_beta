@@ -8,20 +8,32 @@ const services = [
   ["Insurance", "New policies and renewals."],
 ];
 ---
-<dl class="facts services">
+<dl class="services">
   {services.map(([name, about]) => <div><dt>{name}</dt><dd>{about}</dd></div>)}
 </dl>
 
 <style>
-  .services dt {
-    flex: 0 0 10.5em;
-    color: var(--ink);
-    font-size: 1.1875rem;
-    font-weight: 680;
-    font-stretch: 106%;
+  .services {
+    display: grid;
+    gap: 0 32px;
   }
-  .services dd {
-    flex: 1 1 15em;
+  .services div {
+    padding: 14px 0 20px;
+    border-top: 2px solid var(--ink);
+  }
+  dt {
+    font-size: 1.25rem;
+    font-weight: 750;
+    font-stretch: 110%;
+    letter-spacing: -0.025em;
+  }
+  dd {
+    margin-top: 2px;
     color: var(--soft);
+  }
+  @media (min-width: 560px) {
+    .services {
+      grid-template-columns: 1fr 1fr;
+    }
   }
 </style>

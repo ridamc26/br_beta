@@ -3,15 +3,12 @@ import { dealer } from "../lib/dealer";
 ---
 <footer class="dark">
   <div class="wide">
-    <div class="about">
-      <b>Birbhum Riders</b>
-      <p>Authorised Royal Enfield dealer in Suri since {dealer.since}.</p>
-      <p>{dealer.address.map((line) => <>{line}<br /></>)}</p>
-    </div>
+    <p class="about">Authorised Royal Enfield dealer in Suri since {dealer.since}. CSD and CPC savings available.<br /><br />{dealer.address.map((line) => <>{line}<br /></>)}</p>
     <nav aria-label="Pages">
       <a href="/motorcycles">Motorcycles</a>
       <a href="/compare">Compare</a>
       <a href="/finance">Finance</a>
+      <a href="/csd-cpc">CSD and CPC</a>
       <a href="/service">Service</a>
       <a href="/contact">Contact</a>
     </nav>
@@ -28,33 +25,28 @@ import { dealer } from "../lib/dealer";
       <a href={`mailto:${dealer.email}`}>{dealer.email}</a>
     </p>
   </div>
+  <p class="wide word">Birbhum Riders</p>
 </footer>
 
 <style>
   footer {
-    background: var(--deep);
+    overflow: hidden;
+    container-type: inline-size;
   }
-  .wide {
+  div.wide {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 32px 40px;
-    padding-block: 52px 44px;
+    padding-block: 48px 40px;
     font-size: 1.0625rem;
   }
   .about,
   .phones {
     grid-column: 1 / -1;
   }
-  .about b {
-    font-size: 1.625rem;
-    font-weight: 750;
-    font-stretch: 112%;
-    letter-spacing: -0.02em;
-  }
-  .about p {
-    max-width: 21em;
-    margin-top: 12px;
-    color: #cfdedf;
+  .about {
+    max-width: 24em;
+    color: #cfd6d9;
   }
   nav {
     display: grid;
@@ -67,10 +59,21 @@ import { dealer } from "../lib/dealer";
   .phones {
     line-height: 1.9;
   }
+  /* The name fills the width of the page and sits on its last line. */
+  .word {
+    margin-bottom: -0.16em;
+    font-size: 11.1cqi;
+    font-weight: 800;
+    font-stretch: 116%;
+    letter-spacing: -0.055em;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+  }
   @media (min-width: 960px) {
-    .wide {
+    div.wide {
       grid-template-columns: 1.6fr 0.7fr 0.9fr 1.2fr;
-      padding-block: 64px;
+      padding-block: 60px 48px;
     }
     .about,
     .phones {

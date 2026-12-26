@@ -9,7 +9,7 @@ import { shownMobile } from "../../../server/fields";
 import { handle } from "../../../server/guard";
 import { canEmailCustomers } from "../../../server/mail";
 import { blank } from "../../../server/page";
-import { dayLine, kinds, motorcycleLine, statuses } from "../../../server/requests";
+import { dayLine, kindName, kinds, motorcycleLine, statuses } from "../../../server/requests";
 
 const id = Astro.params.id!;
 if (!/^\d{1,15}$/.test(id)) return Astro.redirect("/staff");
@@ -28,11 +28,11 @@ const { r, others } = found;
 const visit = r.kind === "test-ride" || r.kind === "service";
 const booked = forFields(r.booked_for);
 const first = r.name.split(" ")[0];
-const what = [kinds[r.kind].name.toLowerCase(), motorcycleLine(r)].filter(Boolean).join(", ");
+const what = [kindName(r.kind), motorcycleLine(r)].filter(Boolean).join(", ");
 
 const messages: [string, string][] = [
   ["Say hello", `Hello ${first}, this is Birbhum Riders in Suri. Thank you for your request (${what}). When can we call you?`],
-  ...(visit && r.booked_for ? [["Send the confirmed time", `Hello ${first}, your ${kinds[r.kind].name.toLowerCase()} at Birbhum Riders is confirmed for ${moment(r.booked_for)}. ${r.kind === "test-ride" ? "Please bring your driving licence." : "Please bring the registration certificate and service book."} Address: ${dealer.address.join(", ")}. Directions: ${map.directions}`] as [string, string]] : []),
+  ...(visit && r.booked_for ? [["Send the confirmed time", `Hello ${first}, your ${kindName(r.kind)} at Birbhum Riders is confirmed for ${moment(r.booked_for)}. ${r.kind === "test-ride" ? "Please bring your driving licence." : "Please bring the registration certificate and service book."} Address: ${dealer.address.join(", ")}. Directions: ${map.directions}`] as [string, string]] : []),
 ];
 ---
 <Staff title={`${kinds[r.kind].name}, ${r.name}`}>

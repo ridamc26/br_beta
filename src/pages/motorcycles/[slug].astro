@@ -1,5 +1,6 @@
 ---
 import { renderSVG } from "uqr";
+import Measure from "../../components/Measure.astro";
 import Person from "../../components/Person.astro";
 import Picture from "../../components/Picture.astro";
 import Problem from "../../components/Problem.astro";
@@ -10,7 +11,7 @@ import Tile from "../../components/Tile.astro";
 import Page from "../../layouts/Page.astro";
 import { siteUrl } from "../../lib/dealer";
 import { example, usual } from "../../lib/emi";
-import { configuratorLink, from, photosOf, rupees, shareOf, similar, specList, viewerLink } from "../../lib/motorcycles";
+import { configuratorLink, from, photosOf, pointsOf, rupees, shareOf, similar, specList, viewerLink } from "../../lib/motorcycles";
 import { catalogue } from "../../server/catalogue";
 import { keep, receive } from "../../server/page";
 
@@ -25,6 +26,15 @@ keep(Astro, fresh);
 const colour = m.colours.find((c) => c.id === Astro.url.searchParams.get("colour")) ?? m.colours[0];
 const photos = photosOf(m);
 const others = similar(m, shown) as typeof shown;
+const drawn = pointsOf(m);
+// The drawing shows the seat height and the ground clearance; the list has the rest.
+const specs = specList(m.specs).filter(([label]) => !drawn || (label !== "Seat height" && label !== "Ground clearance"));
+const asked = String(form.values.get("kind") ?? "price");
+const ways: [string, string, string][] = [
+  ["price", "On-road price", "With road tax, registration and insurance"],
+  ["csd", "CSD price", "For the armed forces, serving or retired"],
+  ["cpc", "CPC price", "For the police and paramilitary forces, serving or retired"],
+];
 const emi = m.price ? example(m.price) : null;
 const viewer = viewerLink(m, colour);
 const configurator = configuratorLink(m);
@@ -45,7 +55,6 @@ const product = {
   title={`Royal Enfield ${m.name}: price, colours and test ride in Suri | Birbhum Riders`}
   description={`${m.text} ${from(m.price)}${m.price ? " ex-showroom" : ""}. See all ${m.colours.length} colours and book a test ride in Suri, Birbhum.`}
   over
-  colour={colour.wall}
   share={shareOf(m.slug)}
   about={m.name}
 >
@@ -56,48 +65,61 @@ const product = {
       <p>{m.text}</p>
       {m.showroom === "here" && <p class="stock"><strong>In the showroom now.</strong></p>}
       {m.showroom === "order" && <p class="stock"><strong>We order this one for you.</strong></p>}
-      <div class="actions tight">
-        <a class="button light large-only" href={`/test-ride?motorcycle=${m.slug}`}>Book a test ride</a>
-        <form method="post" action="/account/saved" data-save={m.slug}>
-          <input type="hidden" name="motorcycle" value={m.slug} />
-          <input type="hidden" name="colour" value={colour.id} data-now-colour />
-          <button class="button line">Save</button>
-        </form>
-      </div>
+      <form class="save" method="post" action="/account/saved" data-save={m.slug}>
+        <input type="hidden" name="motorcycle" value={m.slug} />
+        <input type="hidden" name="colour" value={colour.id} data-now-colour />
+        <button class="button line">Save</button>
+      </form>
     </Fragment>
-    <a slot="right" class="strong-link" href="#price">Get the on-road price</a>
+    <Fragment slot="go">
+      <a class="button sign large-only" href={`/test-ride?motorcycle=${m.slug}`}>Book a test ride</a>
+      <a class="strong-link" href="#price">Get the on-road price</a>
+    </Fragment>
   </Stage>
 
   <Strip all={shown} current={m.slug} />
 
-  <section class="section wide">
-    <h2>Specifications</h2>
-    <dl class="specs">
-      {specList(m.specs).map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
-    </dl>
-    {m.note && <p class="lead">{m.note}</p>}
-    {emi && (
-      <p class="lead">
-        EMI from {rupees(emi.monthly)} a month, with {rupees(emi.down)} paid at the start and the rest over {usual.months} months at {usual.rate}% a year.{" "}
-        <a class="strong-link" href={`/finance?motorcycle=${m.slug}`}>Work out your own EMI</a>
-      </p>
-    )}
+  <section class="section mist">
+    <div class="wide about">
+      <h2>Size and engine</h2>
+      <Measure m={m} />
+      <dl class="specs">
+        {specs.map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+      </dl>
+      {(m.note || emi) && (
+        <div class="more">
+          {m.note && <p class="lead">{m.note}</p>}
+          {emi && (
+            <p class="lead">
+              EMI from {rupees(emi.monthly)} a month, with {rupees(emi.down)} paid at the start and the rest over {usual.months} months at {usual.rate}% a year.{" "}
+              <a class="strong-link" href={`/finance?motorcycle=${m.slug}`}>Work out your own EMI</a>
+            </p>
+          )}
+        </div>
+      )}
+    </div>
   </section>
 
   {photos.length > 0 && (
-    <section class="photos wide" aria-label="Photos">
-      {photos.map((p, i) => <Picture of={p} alt={p.alt} sizes={i ? "(min-width: 900px) 460px, 50vw" : "(min-width: 900px) 900px, 100vw"} />)}
+    <section class="photos" aria-label="Photos">
+      {photos.map((p, i) => <Picture of={p} alt={p.alt} sizes={i ? "50vw" : "100vw"} />)}
     </section>
   )}
 
   <section class="section wide halves" id="price">
     <div>
-      <h2>Get the on-road price</h2>
-      <p class="lead">The on-road price adds road tax, registration and insurance to the ex-&NoBreak;showroom price. Leave your number and we will call you with the full figure.</p>
+      <h2>Get your price</h2>
+      <p class="lead">Leave your number and we call you with the full figure for the {m.name}.</p>
+      <p class="lead">Do you serve in the forces or the police, or have you retired from them? Then ask for the CSD or CPC price. <a class="strong-link" href="/csd-cpc">See how it works</a></p>
     </div>
     <form class="form" method="post" action="#price" data-send="Sending…">
       <Problem form={form} />
-      <input type="hidden" name="kind" value="price" />
+      <fieldset>
+        <legend>Which price would you like?</legend>
+        <div class="ways">
+          {ways.map(([value, name, about]) => <label><input type="radio" name="kind" value={value} checked={asked === value} /><span><b>{name}</b>{about}</span></label>)}
+        </div>
+      </fieldset>
       <input type="hidden" name="motorcycle" value={m.slug} />
       <input type="hidden" name="colour" value={colour.id} data-now-colour />
       <Person form={form} />
@@ -114,8 +136,8 @@ const product = {
           <h2>See it in 3D</h2>
           {viewer && <p>Open Royal Enfield's 3D viewer on your phone and point the camera at the ground. A full-size {m.name} appears in front of you.</p>}
           <div class="actions">
-            {viewer && <a class="button light phone-only" href={viewer} rel="noopener">Open the 3D view</a>}
-            {configurator && <a class:list={["button", viewer ? "line" : "light"]} href={configurator} target="_blank" rel="noopener">Customise it on Royal Enfield's site</a>}
+            {viewer && <a class="button sign phone-only" href={viewer} rel="noopener">Open the 3D view</a>}
+            {configurator && <a class:list={["button", viewer ? "line" : "sign"]} href={configurator} target="_blank" rel="noopener">Customise it on Royal Enfield's site</a>}
           </div>
         </div>
         {code && (
@@ -137,6 +159,7 @@ const product = {
 
 <script>
   import { mine } from "../../scripts/forms";
+  import "../../scripts/grow";
 
   // The forms take along the colour that is on show.
   document.addEventListener("colour", (e) => {
@@ -173,37 +196,43 @@ const product = {
   .stock {
     margin-top: 8px;
   }
-  .tight {
+  .save {
     margin-top: 18px;
+  }
+  .about {
+    display: grid;
+    gap: 28px clamp(40px, 5vw, 80px);
+  }
+  .about .more .lead:first-child {
+    margin-top: 0;
   }
   .specs {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0 clamp(16px, 2.4vw, 32px);
-    margin-top: 32px;
+    gap: 0 clamp(16px, 2vw, 28px);
   }
   .specs div {
-    padding: 14px 0 18px;
-    border-top: 1px solid var(--ink);
+    padding: 12px 0 18px;
+    border-top: 2px solid var(--ink);
   }
   .specs dt {
     font-size: 1rem;
     color: var(--soft);
   }
   .specs dd {
-    font-size: clamp(1.1875rem, 2vw, 1.625rem);
-    font-weight: 650;
-    font-stretch: 106%;
-    letter-spacing: -0.015em;
-    line-height: 1.2;
+    font-size: clamp(1.25rem, 2.1vw, 1.875rem);
+    font-weight: 750;
+    font-stretch: 110%;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
     text-wrap: balance;
   }
   .photos {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
   }
-  .photos :global(picture:first-child) {
+  .photos :global(picture:first-child),
+  .photos :global(picture:last-child:nth-child(2)) {
     grid-column: 1 / -1;
   }
   .photos :global(img) {
@@ -211,18 +240,54 @@ const product = {
     height: 100%;
     aspect-ratio: 1.5;
     object-fit: cover;
-    background: var(--mist);
+    background: var(--ink);
+  }
+  .ways {
+    display: grid;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .ways label {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 12px 16px;
+    border: 1px solid #7c868b;
+    border-radius: 4px;
+    font-weight: 400;
+    line-height: 1.3;
+    cursor: pointer;
+  }
+  .ways label:has(:checked) {
+    border-color: var(--ink);
+    background: var(--sign);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+  .ways input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--ink);
+  }
+  .ways span {
+    color: inherit;
+  }
+  .ways b {
+    display: block;
+    font-size: 1.125rem;
+    font-weight: 700;
   }
   .three-d .wide {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 40px;
-    padding-block: clamp(48px, 5.6vw, 84px);
+    padding-block: clamp(52px, 6vw, 96px);
   }
   .three-d p {
     max-width: 33em;
-    margin-top: 14px;
+    margin-top: 18px;
     font-size: 1.1875rem;
   }
   .three-d figure {
@@ -233,10 +298,9 @@ const product = {
     font-size: 1rem;
   }
   .three-d figure :global(svg) {
-    width: 190px;
-    height: 190px;
+    width: 210px;
+    height: 210px;
     margin: 0 auto 12px;
-    border-radius: 5px;
   }
   .near {
     margin-top: 28px;
@@ -256,19 +320,22 @@ const product = {
     }
   }
   @media (min-width: 900px) {
-    .specs {
-      grid-template-columns: repeat(4, 1fr);
+    .photos :global(picture:first-child img) {
+      aspect-ratio: auto;
+      height: min(50vw, 820px);
     }
-    .photos {
-      grid-template-columns: 2fr 1fr;
-      gap: 12px;
+  }
+  @media (min-width: 960px) {
+    .about {
+      grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+      align-items: end;
     }
-    .photos :global(picture:first-child) {
-      grid-column: auto;
-      grid-row: 1 / 3;
-    }
-    .photos :global(picture:only-child) {
+    .about h2,
+    .about .more {
       grid-column: 1 / -1;
+    }
+    .about .specs {
+      padding-bottom: 84px;
     }
   }
 </style>

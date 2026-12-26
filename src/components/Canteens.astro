@@ -1,0 +1,103 @@
+---
+import { canteens } from "../lib/canteens";
+import { bySlug, stillOf } from "../lib/motorcycles";
+import Picture from "./Picture.astro";
+
+// CSD and CPC side by side, each in front of a wall in the colour of its service.
+type Props = { heading?: "h2" | "h3"; first?: boolean };
+const { heading: Heading = "h3", first = false } = Astro.props;
+const classic = bySlug.get("classic-350")!;
+const colourOf = (id: string) => classic.colours.find((c) => c.id === id)!;
+---
+<div class="canteens">
+  {canteens.map((c) => {
+    const colour = colourOf(c.colour);
+    return (
+      <section class="wall" style={`--wall:${colour.wall}`} aria-labelledby={`about-${c.id}`}>
+        <Heading class="letters" id={`about-${c.id}`}>{c.name}</Heading>
+        <Picture of={stillOf(classic.slug, colour)} alt={`Classic 350 in ${colour.name}`} sizes="(min-width: 900px) 46vw, 96vw" first={first} />
+        <div>
+          <p class="full">{c.full}</p>
+          <p>{c.who}</p>
+          <a class="button sign" href={`/csd-cpc?canteen=${c.id}#ask`}>Ask for the {c.name} price</a>
+        </div>
+      </section>
+    );
+  })}
+</div>
+
+<style>
+  .canteens {
+    display: grid;
+  }
+  section {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 26px var(--side) 34px;
+    container-type: inline-size;
+  }
+  .letters {
+    margin-left: -0.05em;
+    font-size: 37.5cqi;
+    font-weight: 800;
+    font-stretch: 125%;
+    letter-spacing: -0.055em;
+    line-height: 0.8;
+  }
+  section :global(img) {
+    width: 104cqi;
+    max-width: none;
+    height: auto;
+    margin: -20cqi 0 0 -2cqi;
+  }
+  section > div {
+    margin-top: 14px;
+  }
+  .full {
+    font-size: 1.25rem;
+    font-weight: 720;
+    font-stretch: 108%;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  p + p {
+    max-width: 30em;
+    margin-top: 6px;
+  }
+  .button {
+    margin-top: 20px;
+  }
+  @media (min-width: 900px) {
+    .canteens {
+      grid-template-columns: 1fr 1fr;
+    }
+    section {
+      padding: 44px var(--side) 48px;
+    }
+    section > div {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .button {
+      margin-top: auto;
+    }
+    p + p {
+      margin-bottom: 24px;
+    }
+    .full {
+      font-size: 1.5rem;
+    }
+  }
+  @media (min-width: 1440px) {
+    section:first-child {
+      padding-left: max(var(--side), (100vw - 1344px) / 2);
+    }
+    section:last-child {
+      padding-right: max(var(--side), (100vw - 1344px) / 2);
+    }
+  }
+</style>

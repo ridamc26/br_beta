@@ -3,6 +3,7 @@ import "../styles/site.css";
 import Bar from "../components/Bar.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
+import Notice from "../components/Notice.astro";
 import font from "../fonts/archivo.woff2?url";
 import { siteUrl } from "../lib/dealer";
 import { ahead, early } from "../lib/early.js";
@@ -12,8 +13,6 @@ interface Props {
   description?: string;
   /** Lay the header over the coloured wall at the top of the page. */
   over?: boolean;
-  /** Colour of the phone browser's own bar. */
-  colour?: string;
   /** Picture shown when the page is shared. */
   share?: string | null;
   /** Buttons at the bottom of a phone screen. */
@@ -21,8 +20,10 @@ interface Props {
   about?: string;
   /** Pages with somebody's own details stay out of search engines and visit counts. */
   own?: boolean;
+  /** The line about CSD and CPC above the header. */
+  notice?: boolean;
 }
-const { title, description, over = false, colour = "#ffffff", share, bar = "sales", about, own = false } = Astro.props;
+const { title, description, over = false, share, bar = "sales", about, own = false, notice = !own } = Astro.props;
 const address = siteUrl + Astro.url.pathname.replace(/(.)\/$/, "$1");
 const count = Boolean(process.env.VERCEL) && !own;
 ---
@@ -33,7 +34,7 @@ const count = Boolean(process.env.VERCEL) && !own;
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
-    <meta name="theme-color" content={colour} />
+    <meta name="theme-color" content={notice ? "#ffc61a" : "#ffffff"} />
     <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png" />
@@ -61,6 +62,7 @@ const count = Boolean(process.env.VERCEL) && !own;
   </head>
   <body>
     <a class="skip" href="#content">Skip to the page</a>
+    {notice && <Notice />}
     <Header over={over} />
     <main id="content"><slot /></main>
     <Footer />

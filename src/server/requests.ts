@@ -1,3 +1,4 @@
+import { canteens } from "../lib/canteens";
 import { dealer, map } from "../lib/dealer";
 import { bySlug } from "../lib/motorcycles";
 import { colourOf, nameOf } from "./catalogue";
@@ -12,11 +13,17 @@ export const kinds = {
   "test-ride": { name: "Test ride", asked: "a test ride" },
   service: { name: "Service", asked: "a service" },
   price: { name: "On-road price", asked: "an on-road price" },
+  csd: { name: "CSD price", asked: "the CSD price" },
+  cpc: { name: "CPC price", asked: "the CPC price" },
   finance: { name: "Loan", asked: "help with a loan" },
   exchange: { name: "Exchange", asked: "an exchange value" },
   message: { name: "Message", asked: "a reply" },
 } as const;
 export type Kind = keyof typeof kinds;
+/** The name inside a sentence: "test ride", but still "CSD price". */
+export const kindName = (kind: Kind) => kinds[kind].name.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
+/** Requests for a price: on the road, or through one of the canteens. */
+const isPrice = (kind: Kind) => kind === "price" || kind === "csd" || kind === "cpc";
 
 export const statuses = {
   new: { staff: "New", customer: "We will call you" },
@@ -103,13 +110,13 @@ export async function takeRequest(form: FormData, who: { customerId: string | nu
     r.part_of_day ??= "any";
   } else r.day = r.part_of_day = null;
 
-  if ((kind === "test-ride" || kind === "price") && !model) problems.motorcycle = "Please choose a motorcycle.";
+  if ((kind === "test-ride" || isPrice(kind)) && !model) problems.motorcycle = "Please choose a motorcycle.";
   if (kind === "service") {
     if (!r.motorcycle) problems.motorcycle = "Please choose your motorcycle.";
     const chosen = work.filter((w) => form.getAll("work").includes(w));
     if (chosen.length) lines.push(`Work: ${chosen.join(", ")}`);
   }
-  if (kind === "price") {
+  if (isPrice(kind)) {
     if (form.get("loan")) lines.push("Wants a loan");
     if (form.get("exchange")) lines.push("Has a motorcycle to exchange");
   }
@@ -166,15 +173,15 @@ const tellCustomer = (r: Request) =>
   mailCustomer(r.email, {
     subject: r.kind === "message" ? "We have your message" : `We have your request for ${kinds[r.kind].asked}`,
     text: [hello(r), `Thank you for writing to ${dealer.name}. We will call you on ${shownMobile(r.mobile)} ${r.day ? "to confirm the time" : "with an answer"}. The showroom is open every day from 9 AM to 7 PM.`],
-    facts: [["Reference", r.id], ...facts(r)],
+    facts: [["Reference", r.id], ...facts(r), ["Papers to keep ready", canteens.find((c) => c.id === r.kind)?.papers.join("\n") ?? null]],
     after: [`If anything changes, call us on ${line(r)} or reply to this email.`],
   });
 
 /** Sent when staff set a time for a test ride or a service. */
 export const tellConfirmed = (r: Request) =>
   mailCustomer(r.email, {
-    subject: `Your ${kinds[r.kind].name.toLowerCase()} is confirmed`,
-    text: [hello(r), `Your ${kinds[r.kind].name.toLowerCase()} at ${dealer.name} is confirmed.`],
+    subject: `Your ${kindName(r.kind)} is confirmed`,
+    text: [hello(r), `Your ${kindName(r.kind)} at ${dealer.name} is confirmed.`],
     facts: [["Time", r.booked_for ? moment(r.booked_for) : dayLine(r)], ["Motorcycle", motorcycleLine(r)], ["Registration", r.registration], ["Address", dealer.address.join(", ")], ["Reference", r.id]],
     button: { label: "Get directions", href: map.directions },
     after: [r.kind === "test-ride" ? "Please bring your driving licence and wear shoes." : "Please bring the registration certificate and your service book.", `If you cannot come, call us on ${line(r)}.`],
@@ -182,14 +189,14 @@ export const tellConfirmed = (r: Request) =>
 
 export const tellCancelled = (r: Request) =>
   mailCustomer(r.email, {
-    subject: `Your ${kinds[r.kind].name.toLowerCase()} is cancelled`,
-    text: [hello(r), `Your ${kinds[r.kind].name.toLowerCase()} at ${dealer.name} is cancelled. To choose another day, call us on ${line(r)}.`],
+    subject: `Your ${kindName(r.kind)} is cancelled`,
+    text: [hello(r), `Your ${kindName(r.kind)} at ${dealer.name} is cancelled. To choose another day, call us on ${line(r)}.`],
     facts: [["Motorcycle", motorcycleLine(r)], ["Day asked for", dayLine(r)], ["Reference", r.id]],
   });
 
 export const tellStaffCancelled = (r: Request) =>
   mailStaff({
-    subject: `Cancelled by the customer: ${[kinds[r.kind].name.toLowerCase(), nameOf(r.motorcycle), r.day && dayName(r.day)].filter(Boolean).join(", ")}`,
+    subject: `Cancelled by the customer: ${[kindName(r.kind), nameOf(r.motorcycle), r.day && dayName(r.day)].filter(Boolean).join(", ")}`,
     text: [`${r.name} has cancelled on the website.`],
     facts: [["Mobile", shownMobile(r.mobile)], ["Time", r.booked_for ? moment(r.booked_for) : null], ...facts(r)],
     button: { label: "Open this request", href: link(`/staff/requests/${r.id}`) },

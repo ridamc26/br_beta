@@ -1,0 +1,170 @@
+---
+import Canteens from "../components/Canteens.astro";
+import Field from "../components/Field.astro";
+import Person from "../components/Person.astro";
+import Problem from "../components/Problem.astro";
+import Send from "../components/Send.astro";
+import Page from "../layouts/Page.astro";
+import { canteens } from "../lib/canteens";
+import { dealer } from "../lib/dealer";
+import { rupees, shareOf } from "../lib/motorcycles";
+import { catalogue } from "../server/catalogue";
+import { keep, receive } from "../server/page";
+
+const { shown, fresh } = await catalogue();
+const form = await receive(Astro);
+if (form instanceof Response) return form;
+keep(Astro, fresh);
+
+const q = Astro.url.searchParams;
+const canteen = String(form.values.get("kind") ?? q.get("canteen") ?? "csd");
+const m = shown.find((x) => x.slug === q.get("motorcycle"));
+const options = shown.map((x): [string, string] => [x.slug, x.price ? `${x.name}, showroom price from ${rupees(x.price)}` : x.name]);
+---
+<Page
+  title="Royal Enfield at CSD and CPC prices in Suri, Birbhum | Birbhum Riders"
+  description="Armed forces and police personnel, serving or retired, can buy a Royal Enfield at the CSD or CPC canteen price at Birbhum Riders, Suri. See who can buy, how it works and which papers to bring."
+  share={shareOf("classic-350")}
+  notice={false}
+  about="CSD and CPC prices"
+>
+  <section class="sign-ground">
+    <div class="wide top">
+      <h1>CSD and CPC savings at our showroom</h1>
+      <div>
+        <p>Armed forces and police personnel, serving or retired, can buy their Royal Enfield here at the canteen price. It is lower than the showroom price because you pay less GST.</p>
+        <div class="actions"><a class="button" href="#ask">Ask for the price</a><a class="button line" href={`tel:${dealer.sales.tel}`}>Call {dealer.sales.shown}</a></div>
+      </div>
+    </div>
+  </section>
+
+  <Canteens heading="h2" first />
+
+  <section class="section wide how">
+    {canteens.map((c) => (
+      <article>
+        <h2>How to buy through {c.name}</h2>
+        <ol>
+          {c.steps.map(([what, how]) => <li><h3>{what}</h3><p>{how}</p></li>)}
+        </ol>
+        <h3>Papers you need</h3>
+        <ul class="facts">{c.papers.map((p) => <li>{p}</li>)}</ul>
+        <p class="rule">{c.rule}</p>
+      </article>
+    ))}
+  </section>
+
+  <section class="section mist" id="ask">
+    <div class="wide halves">
+      <div>
+        <h2>Ask for the canteen price</h2>
+        <p class="lead">Tell us which motorcycle you want. We call you with the price and check that the model and colour are on the canteen's list.</p>
+        <ul class="facts">
+          <li>How much you save depends on the motorcycle.</li>
+          <li>Registration, road tax and insurance are extra.</li>
+          <li>The canteen decides who may buy. Its rules and lists can change, so check with it before you pay.</li>
+        </ul>
+      </div>
+      <form class="form" method="post" action="#ask" data-send="Sending…">
+        <Problem form={form} />
+        <fieldset>
+          <legend>Which canteen?</legend>
+          <div class="choices">
+            {canteens.map((c) => <label><input class="unseen" type="radio" name="kind" value={c.id} checked={canteen === c.id || (c.id === "csd" && canteen !== "cpc")} /><span class="choice">{c.name}</span></label>)}
+          </div>
+        </fieldset>
+        <Field form={form} name="motorcycle" label="Motorcycle" options={options} value={m?.slug} choose="Choose a motorcycle" required />
+        <Person form={form} email="optional, for a written answer" />
+        <Send label="Ask for the price" />
+      </form>
+    </div>
+  </section>
+</Page>
+
+<script>
+  import "../scripts/forms";
+</script>
+
+<style>
+  .top {
+    display: grid;
+    gap: 24px;
+    padding-block: clamp(44px, 5vw, 80px);
+  }
+  .top p {
+    max-width: 32em;
+    font-size: 1.1875rem;
+    font-weight: 500;
+  }
+  .top .actions {
+    margin-top: 24px;
+  }
+  .how {
+    display: grid;
+    gap: 72px clamp(40px, 6vw, 96px);
+  }
+  .how h2 {
+    font-size: clamp(2rem, 3.4vw, 3.125rem);
+  }
+  ol {
+    margin: 30px 0 44px;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  ol li {
+    position: relative;
+    min-height: 92px;
+    padding: 18px 0 24px 84px;
+    border-top: 2px solid var(--ink);
+    counter-increment: step;
+  }
+  ol li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 15px;
+    font-size: 4.25rem;
+    font-weight: 800;
+    font-stretch: 116%;
+    letter-spacing: -0.05em;
+    line-height: 0.9;
+  }
+  ol p {
+    margin-top: 6px;
+    color: var(--soft);
+  }
+  .how .facts {
+    margin-top: 14px;
+  }
+  .rule {
+    margin-top: 20px;
+    font-weight: 650;
+  }
+  .mist .facts {
+    margin-top: 28px;
+  }
+  .choices {
+    margin-top: 10px;
+  }
+  .choices .choice {
+    justify-content: center;
+    min-width: 96px;
+    background: #fff;
+    font-size: 1.1875rem;
+    font-weight: 700;
+  }
+  .choices input:checked + .choice {
+    background: var(--ink);
+  }
+  @media (min-width: 900px) {
+    .top {
+      grid-template-columns: 7fr 5fr;
+      align-items: end;
+      gap: 40px clamp(40px, 6vw, 96px);
+    }
+    .how {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

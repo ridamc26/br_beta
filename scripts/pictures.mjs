@@ -430,6 +430,28 @@ async function prepareColour(model, colour) {
 
 /* ------------------------------------------------ one picture per model */
 
+/**
+ * Where the rider sits and where the underside is, in percent of the side view.
+ * The seat is lowest between the pillion seat and the tank. The model pages
+ * draw the seat height and the ground clearance there.
+ */
+function findSeat({ data, w }, { left, top, width, height }) {
+  const edge = (percent, fromTop) => {
+    const x = left + Math.round((width - 1) * (percent / 100));
+    for (let i = 0; i < height; i++) {
+      const y = fromTop ? i : height - 1 - i;
+      if (data[((top + y) * w + x) * 4 + 3] > 150) return Math.round((y / height) * 1000) / 10;
+    }
+    return 0;
+  };
+  const lowest = (from, to, fromTop) => {
+    let best = [from, 0];
+    for (let x = from; x <= to; x++) if (edge(x, fromTop) > best[1]) best = [x, edge(x, fromTop)];
+    return best;
+  };
+  return { seat: lowest(32, 44, true), under: lowest(48, 56, false) };
+}
+
 async function prepareSide(model) {
   const buffer = model.side && (await download(model.side));
   if (!buffer) return null;
@@ -437,7 +459,7 @@ async function prepareSide(model) {
   const box = solidBox(img, 60);
   if (box.l < 0 || box.r <= box.l) return null;
   const area = { left: box.l, top: box.t, width: box.r - box.l + 1, height: box.b - box.t + 1 };
-  const out = { files: {}, info: { w: 640, h: Math.round((640 * area.height) / area.width), sizes: [] } };
+  const out = { files: {}, info: { w: 640, h: Math.round((640 * area.height) / area.width), sizes: [], ...findSeat(img, area) } };
   for (const w of SIDES) {
     const cut = await sharp(img.data, rawInput(img)).extract(area).resize({ width: w }).raw().toBuffer({ resolveWithObject: true });
     const input = { raw: { width: cut.info.width, height: cut.info.height, channels: 4 } };
@@ -522,7 +544,7 @@ let made = 0, kept = 0, missing = 0, bytes = 0;
 async function prepareModel(model) {
   const entry = { side: null, share: null, photos: [], colours: {} };
   pictures.models[model.slug] = entry;
-  const side = await remembered(`side ${SIDES} ${model.side}`, () => prepareSide(model));
+  const side = await remembered(`side 2 ${SIDES} ${model.side}`, () => prepareSide(model));
   if (side) {
     await publish(side);
     entry.side = side.info;

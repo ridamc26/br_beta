@@ -25,11 +25,11 @@ function html({ text, facts = [], button, after = [] }: Mail) {
   return `<!doctype html><html lang="en"><body style="margin:0;background:#eef1f1;padding:24px 12px;font-family:Archivo,Arial,Helvetica,sans-serif;color:#14181b">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff">
-<tr><td style="background:#0f4245;padding:22px 28px;color:#ffffff"><div style="font-size:21px;font-weight:700">${dealer.name}</div><div style="font-size:14px;margin-top:2px">Royal Enfield, Suri</div></td></tr>
+<tr><td style="background:#ffc61a;padding:22px 28px;color:#14181b"><div style="font-size:21px;font-weight:700">${dealer.name}</div><div style="font-size:14px;margin-top:2px">Royal Enfield, Suri</div></td></tr>
 <tr><td style="padding:28px 28px 12px">
 ${text.map(p).join("\n")}
 ${rows ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 22px;border-bottom:1px solid #dadedf">${rows}</table>` : ""}
-${button ? `<p style="margin:4px 0 24px"><a href="${escape(button.href)}" style="display:inline-block;background:#0f4245;color:#ffffff;text-decoration:none;font-weight:600;font-size:16px;padding:13px 20px;border-radius:5px">${escape(button.label)}</a></p>` : ""}
+${button ? `<p style="margin:4px 0 24px"><a href="${escape(button.href)}" style="display:inline-block;background:#14181b;color:#ffffff;text-decoration:none;font-weight:600;font-size:16px;padding:13px 20px;border-radius:4px">${escape(button.label)}</a></p>` : ""}
 ${after.map(p).join("\n")}
 </td></tr>
 <tr><td style="padding:18px 28px 26px;border-top:1px solid #dadedf;color:#525b60;font-size:14px;line-height:1.55">${dealer.address.map(escape).join(", ")}<br>${dealer.hours}. Sales ${dealer.sales.shown}, service ${dealer.service.shown}.</td></tr>

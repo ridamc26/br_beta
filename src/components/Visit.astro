@@ -2,29 +2,36 @@
 import { dealer, directionsFrom, map, towns, whatsapp } from "../lib/dealer";
 
 const { heading: Heading = "h2", title = "Visit the showroom" } = Astro.props as { heading?: "h1" | "h2"; title?: string };
+const Sub = Heading === "h1" ? "h2" : "h3";
 ---
-<div class="halves">
-  <div>
-    <Heading>{title}</Heading>
-    <address>{dealer.address.map((line) => <>{line}<br /></>)}</address>
-    <p class="big"><strong>{dealer.hours}</strong></p>
-    <dl class="facts">
-      <div><dt>Sales</dt><dd><a class="strong-link" href={`tel:${dealer.sales.tel}`}>{dealer.sales.shown}</a> or <a href={whatsapp("sales", "Hello, I have a question about a motorcycle.")}>WhatsApp</a></dd></div>
-      <div><dt>Service</dt><dd><a class="strong-link" href={`tel:${dealer.service.tel}`}>{dealer.service.shown}</a> or <a href={whatsapp("service", "Hello, I have a question about a service.")}>WhatsApp</a></dd></div>
-      <div><dt>Email</dt><dd><a href={`mailto:${dealer.email}`}>{dealer.email}</a></dd></div>
-    </dl>
-  </div>
-  <div class="way">
+<div class="visit">
+  <div class="wide halves">
+    <div>
+      <Heading>{title}</Heading>
+      <address>{dealer.address.map((line) => <>{line}<br /></>)}</address>
+      <p class="big"><strong>{dealer.hours}</strong></p>
+      <dl class="facts">
+        <div><dt>Sales</dt><dd><a class="strong-link" href={`tel:${dealer.sales.tel}`}>{dealer.sales.shown}</a> or <a href={whatsapp("sales", "Hello, I have a question about a motorcycle.")}>WhatsApp</a></dd></div>
+        <div><dt>Service</dt><dd><a class="strong-link" href={`tel:${dealer.service.tel}`}>{dealer.service.shown}</a> or <a href={whatsapp("service", "Hello, I have a question about a service.")}>WhatsApp</a></dd></div>
+        <div><dt>Email</dt><dd><a href={`mailto:${dealer.email}`}>{dealer.email}</a></dd></div>
+      </dl>
+    </div>
     <div class="map" data-map={map.embed}>
       <p class="sign"><b>NH 60</b>Suri, Birbhum</p>
       <div class="actions">
-        <a class="button light" href={map.directions}>Get directions</a>
+        <a class="button" href={map.directions}>Get directions</a>
         <button class="button line" type="button" data-show-map hidden>Show the map here</button>
       </div>
     </div>
-    <p class="label">Directions from</p>
-    <ul>{towns.map((t) => <li><a class="choice" href={directionsFrom(t)}>{t}</a></li>)}</ul>
   </div>
+
+  <div class="verge">
+    <Sub class="h3 wide" id="from">Directions from your town</Sub>
+    <ul aria-labelledby="from">
+      {towns.map((t) => <li><a href={directionsFrom(t.name)}><span>{t.name}</span><b>{t.km}<small>{" "}km</small></b></a></li>)}
+    </ul>
+  </div>
+  <div class="road" aria-hidden="true"></div>
 </div>
 
 <script>
@@ -43,7 +50,7 @@ const { heading: Heading = "h2", title = "Visit the showroom" } = Astro.props as
 
 <style>
   address {
-    margin-top: 20px;
+    margin-top: 22px;
     font-size: 1.1875rem;
     font-style: normal;
   }
@@ -51,35 +58,33 @@ const { heading: Heading = "h2", title = "Visit the showroom" } = Astro.props as
     margin: 16px 0 26px;
     font-size: 1.1875rem;
   }
-  .way {
-    display: flex;
-    flex-direction: column;
-  }
   .map {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    min-height: 300px;
-    padding: 28px;
-    background: var(--brand);
-    color: #fff;
+    min-height: 320px;
+    padding: clamp(22px, 2.6vw, 36px);
+    background: var(--sign);
   }
   .sign {
-    font-size: 1.25rem;
-    font-weight: 550;
+    font-size: 1.375rem;
+    font-weight: 650;
   }
   .sign b {
     display: block;
-    margin: 0 0 6px -0.04em;
-    font-size: clamp(5rem, 11.4vw, 10.5rem);
+    margin: 0 0 8px -0.04em;
+    font-size: clamp(5.25rem, 11.6vw, 10.75rem);
     font-weight: 800;
     font-stretch: 118%;
-    letter-spacing: -0.045em;
-    line-height: 0.86;
+    letter-spacing: -0.05em;
+    line-height: 0.84;
     white-space: nowrap;
   }
   .map .actions {
     margin-top: 24px;
+  }
+  .map .button:not(.line):hover {
+    background: #fff;
   }
   .map.shown {
     padding: 0;
@@ -90,18 +95,98 @@ const { heading: Heading = "h2", title = "Visit the showroom" } = Astro.props as
     min-height: 380px;
     border: 0;
   }
-  .label {
-    margin-top: 26px;
+
+  /* Milestones like the ones beside a national highway, each a link to the way
+     here from that town. They stand on the road that the footer continues. */
+  .verge {
+    margin-top: clamp(44px, 5vw, 72px);
   }
-  ul {
+  .verge ul {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 10px;
+    gap: 12px;
+    padding: 18px var(--side) 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .verge li {
+    flex: 0 0 126px;
+  }
+  .verge a {
+    display: grid;
+    grid-template-rows: 78px 1fr;
+    height: 188px;
+    border: 2px solid var(--ink);
+    border-bottom: 0;
+    border-radius: 63px 63px 0 0;
+    background: linear-gradient(var(--sign) 78px, #fff 78px);
+    text-align: center;
+    text-decoration: none;
+  }
+  .verge a:focus-visible {
+    outline-offset: -7px;
+  }
+  .verge span {
+    align-self: end;
+    padding: 0 16px 9px;
+    font-weight: 720;
+    line-height: 1.1;
+  }
+  .verge b {
+    align-self: center;
+    font-size: 3.25rem;
+    font-weight: 800;
+    font-stretch: 108%;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+  .verge small {
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .road {
+    height: 54px;
+    background:
+      repeating-linear-gradient(90deg, #fff 0 46px, transparent 46px 92px) center / 100% 4px no-repeat,
+      var(--ink);
+  }
+  @media (hover: hover) {
+    .verge a {
+      transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .verge a:hover {
+      transform: translateY(-10px);
+    }
+    .verge li {
+      overflow: clip;
+      overflow-clip-margin: 12px;
+    }
   }
   @media (min-width: 900px) {
     .map {
-      flex: 1;
+      min-height: 460px;
+    }
+    .verge ul {
+      justify-content: space-between;
+      max-width: 1440px;
+      margin-inline: auto;
+      overflow: visible;
+    }
+    .verge li {
+      flex: 0 1 178px;
+    }
+    .verge a {
+      grid-template-rows: 96px 1fr;
+      height: 238px;
+      border-radius: 89px 89px 0 0;
+      background: linear-gradient(var(--sign) 96px, #fff 96px);
+    }
+    .verge b {
+      font-size: 4.5rem;
+    }
+    .verge small {
+      font-size: 1.375rem;
     }
   }
 </style>

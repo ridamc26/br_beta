@@ -1,0 +1,65 @@
+---
+// The line at the very top of every public page.
+---
+<aside aria-label="CSD and CPC savings">
+<a class="notice" href="/csd-cpc">
+  <span class="wide"><b>CSD and CPC savings available <span class="long">at our showroom</span></b> <span class="more">Who can save?</span></span>
+</a>
+</aside>
+
+<style>
+  .notice {
+    position: relative;
+    z-index: 4;
+    display: block;
+    background: var(--sign);
+    color: var(--ink);
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+  .wide {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 40px;
+  }
+  b {
+    font-weight: 700;
+  }
+  .more {
+    flex: none;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.24em;
+  }
+  .long {
+    display: none;
+  }
+  @media (max-width: 389px) {
+    .notice {
+      font-size: 0.875rem;
+    }
+  }
+  .notice:focus-visible {
+    outline-offset: -4px;
+  }
+  @media (hover: hover) {
+    .notice:hover .more {
+      text-decoration-thickness: 2px;
+    }
+  }
+  @media (min-width: 640px) {
+    .notice {
+      font-size: 1rem;
+    }
+    .wide {
+      justify-content: flex-start;
+      gap: 20px;
+    }
+    .long {
+      display: inline;
+    }
+  }
+</style>

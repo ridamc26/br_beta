@@ -24,6 +24,9 @@ export default defineConfig({
     "/motorcycles/compare": "/compare",
     "/account/login": "/account/sign-in",
     "/account/signup": "/account/join",
+    // short forms that people type
+    "/csd": "/csd-cpc",
+    "/cpc": "/csd-cpc",
     "/admin": "/staff",
     "/admin/login": "/staff",
   },

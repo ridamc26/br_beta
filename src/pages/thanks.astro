@@ -12,6 +12,8 @@ const words = {
   "test-ride": ["We have your booking", "We will call you to confirm the time of your test ride. Please bring your driving licence."],
   service: ["We have your booking", "We will call you to confirm the time of your service. Please bring the registration certificate and your service book."],
   price: ["We have your request", "We will call you with the full on-road price."],
+  csd: ["We have your request", "We will call you with the CSD price. Please keep your canteen smart card and PAN card ready."],
+  cpc: ["We have your request", "We will call you with the CPC price. Please keep your department identity card ready."],
   finance: ["We have your request", "We will call you about the loan. You can get your papers ready in the meantime."],
   exchange: ["We have your request", "We will call you with an idea of what your motorcycle is worth."],
   message: ["We have your message", "We will call you with an answer."],
@@ -19,7 +21,7 @@ const words = {
 const line = kind === "service" ? "service" : "sales";
 ---
 <Page title={`${words[0]} | Birbhum Riders`} own bar="none">
-  <section class="wide top">
+  <section class="sign-ground"><div class="wide top">
     <h1>{words[0]}</h1>
     <p class="lead">{words[1]}</p>
     {reference && <p class="lead">Your reference is <strong>{reference}</strong>.</p>}
@@ -30,7 +32,7 @@ const line = kind === "service" ? "service" : "sales";
       <a class="button line is-in" href="/account">See your bookings</a>
       <a class="button line is-out" href="/account/join">Create an account to see your bookings</a>
     </div>
-  </section>
+  </div></section>
 </Page>
 
 <style>

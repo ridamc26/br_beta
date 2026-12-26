@@ -73,8 +73,14 @@ interface Sized {
   h: number;
   sizes: Size[];
 }
+/** A point in the side view, in percent from the left and from the top. */
+type Point = [number, number];
+interface Side extends Sized {
+  seat?: Point;
+  under?: Point;
+}
 interface Prepared {
-  models: Record<string, { side: Sized | null; share: string | null; photos: (Sized | null)[]; colours: Record<string, { still: Size[]; turn?: Turn }> }>;
+  models: Record<string, { side: Side | null; share: string | null; photos: (Sized | null)[]; colours: Record<string, { still: Size[]; turn?: Turn }> }>;
   photos: Record<string, Sized | null>;
 }
 
@@ -102,6 +108,12 @@ export const turnOf = (slug: string, colour: Colour) => prepared.models[slug]?.c
 export const sideOf = (m: Motorcycle) => {
   const side = prepared.models[m.slug]?.side;
   return source(side?.sizes, side?.w ?? 700, side?.h ?? 450, m.side);
+};
+/** The seat and the underside in that side view, measured by scripts/pictures.mjs. */
+export const pointsOf = (m: Motorcycle) => {
+  const side = prepared.models[m.slug]?.side;
+  // An underside this close to the ground is a shadow in the photo.
+  return side?.seat && side.under && side.under[1] < 94 ? { seat: side.seat, under: side.under } : null;
 };
 export const shareOf = (slug: string) => prepared.models[slug]?.share ?? null;
 

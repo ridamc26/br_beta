@@ -1,0 +1,123 @@
+---
+import { bySlug, photosOf, rupees } from "../lib/motorcycles";
+import type { Listed } from "../server/catalogue";
+import Picture from "./Picture.astro";
+
+const { all } = Astro.props as { all: Listed[] };
+
+// Type, what it is good for, the photo that shows it, and which part of that photo matters.
+const kinds: [string, string, string, number, string][] = [
+  ["Classic", "The shape Royal Enfield is known for.", "classic-350", 1, "54% 50%"],
+  ["Adventure", "For hills, luggage and bad roads.", "himalayan-450", 1, "53% 50%"],
+  ["Cruiser", "A low seat for long highway rides.", "meteor-350", 2, "50% 60%"],
+  ["Roadster", "Quick and easy, in town and out of it.", "guerrilla-450", 0, "42% 70%"],
+  ["Café racer", "A low handlebar and a sporty seat.", "continental-gt-650", 0, "55% 50%"],
+  ["Scrambler", "For gravel, mud and broken roads.", "scram-440", 1, "50% 60%"],
+];
+const shown = kinds.flatMap(([type, line, slug, n, focus]) => {
+  const of = all.filter((m) => m.type === type);
+  const photo = photosOf(bySlug.get(slug)!)[n];
+  if (!of.length || !photo) return [];
+  const prices = of.flatMap((m) => m.price ?? []);
+  return [{ type, line, photo, focus, count: of.length === 1 ? of[0].name : `${of.length} models`, price: prices.length ? `from ${rupees(Math.min(...prices))}` : "" }];
+});
+---
+<ul class="kinds">
+  {shown.map((k) => (
+    <li>
+      <a href={`/motorcycles?type=${encodeURIComponent(k.type)}`} style={`--focus-at:${k.focus}`}>
+        <Picture of={k.photo} alt="" sizes="(min-width: 900px) 42vw, 78vw" />
+        <span class="words"><b>{k.type}</b><span>{k.line}</span><span class="count">{k.count} {k.price}</span></span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .kinds {
+    display: flex;
+    gap: 8px;
+    padding: 0 var(--side) 36px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: var(--side);
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  li {
+    flex: 0 0 min(78vw, 360px);
+    scroll-snap-align: start;
+  }
+  a {
+    position: relative;
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    background: var(--ink);
+    color: #fff;
+    text-decoration: none;
+  }
+  a:focus-visible {
+    outline-color: #fff;
+    outline-offset: -6px;
+  }
+  a :global(img) {
+    width: 100%;
+    height: clamp(330px, 92vw, 400px);
+    object-fit: cover;
+    object-position: var(--focus-at);
+  }
+  .words {
+    position: absolute;
+    inset: auto 0 0;
+    display: grid;
+    padding: 90px 20px 18px;
+    background: linear-gradient(transparent, rgb(10 12 13 / 0.62) 46%, rgb(10 12 13 / 0.86));
+    line-height: 1.35;
+  }
+  b {
+    margin-bottom: 6px;
+    font-size: 1.875rem;
+    font-weight: 800;
+    font-stretch: 120%;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  .count {
+    color: var(--sign);
+    font-weight: 650;
+  }
+  @media (min-width: 900px) {
+    .kinds {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 0;
+      padding: 0;
+      overflow: visible;
+    }
+    li {
+      grid-column: span 4;
+    }
+    li:nth-child(1) {
+      grid-column: span 5;
+    }
+    li:nth-child(2) {
+      grid-column: span 3;
+    }
+    a :global(img) {
+      height: clamp(320px, 27vw, 500px);
+      transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .words {
+      padding: 110px clamp(20px, 2.2vw, 32px) 24px;
+    }
+    b {
+      font-size: clamp(2rem, 3vw, 2.75rem);
+    }
+  }
+  @media (hover: hover) {
+    a:hover :global(img) {
+      transform: scale(1.05);
+    }
+  }
+</style>

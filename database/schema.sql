@@ -1,4 +1,4 @@
--- Tables for the website. Safe to run again at any time: it only adds what is missing.
+-- Tables for the website. Safe to run again at any time: it adds what is missing and never removes data.
 -- They live in their own schema, which Supabase does not open to the internet.
 
 create schema if not exists web;
@@ -37,7 +37,7 @@ create table if not exists web.requests (
   id bigint generated always as identity (start with 1001) primary key,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  kind text not null check (kind in ('test-ride', 'service', 'price', 'finance', 'exchange', 'message')),
+  kind text not null check (kind in ('test-ride', 'service', 'price', 'csd', 'cpc', 'finance', 'exchange', 'message')),
   status text not null default 'new' check (status in ('new', 'called', 'confirmed', 'finished', 'cancelled')),
   customer_id bigint references web.customers on delete set null,
   name text not null,
@@ -53,6 +53,9 @@ create table if not exists web.requests (
   staff_note text,
   sender text
 );
+-- Tables made before CSD and CPC prices were on the website learn the two new kinds.
+alter table web.requests drop constraint if exists requests_kind_check;
+alter table web.requests add constraint requests_kind_check check (kind in ('test-ride', 'service', 'price', 'csd', 'cpc', 'finance', 'exchange', 'message'));
 create index if not exists requests_status on web.requests (status, created_at desc);
 create index if not exists requests_customer on web.requests (customer_id);
 create index if not exists requests_sender on web.requests (sender, created_at);

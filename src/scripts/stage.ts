@@ -1,21 +1,19 @@
 // The turning motorcycle. Royal Enfield photographs every colour from 36 sides;
 // this shows the photo that fits the angle, so no heavy 3D drawing is needed.
+// Another colour is painted onto the wall from the swatch that was pressed. On
+// the home page other motorcycles can be brought onto the turntable as well.
 
-interface Turn {
-  angles: number[];
-  rest: number;
-  near: string;
-  all: string;
+import type { Bike, View } from "../lib/line-up";
+import type { Turn } from "../lib/motorcycles";
+import { paint } from "./paint";
+
+/** For other scripts that change what stands on the turntable. */
+export interface Stage {
+  readonly bike: Bike;
+  /** Shows a motorcycle in one of its colours. The paint spreads from `by`. */
+  show(bike: Bike, colour?: string, by?: Element): void;
 }
-interface View {
-  id: string;
-  name: string;
-  wall: string;
-  src: string;
-  avif?: string;
-  webp?: string;
-  turn: Turn | null;
-}
+export const stages = new Map<HTMLElement, Stage>();
 
 const around = (a: number) => ((a % 360) + 360) % 360;
 const apart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
@@ -126,23 +124,23 @@ class Views {
 }
 
 export function startStage(stage: HTMLElement) {
-  const views: View[] = JSON.parse(stage.querySelector("[data-views]")!.textContent!);
+  let bike: Bike = JSON.parse(stage.querySelector("[data-bike]")!.textContent!);
   const turn = stage.querySelector<HTMLElement>("[data-turn]")!;
   const canvas = turn.querySelector("canvas")!;
   const pen = canvas.getContext("2d")!;
   const mark = turn.querySelector<HTMLElement>("[data-mark]")!;
   const hint = turn.querySelector<HTMLElement>("[data-hint]")!;
-  const swatches = [...stage.querySelectorAll<HTMLAnchorElement>("[data-swatch]")];
-  const theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  const swatches = stage.querySelector<HTMLElement>("[data-swatches]")!;
+  const home = stage.dataset.home !== undefined;
   let picture = turn.querySelector("picture")!;
-  let view = views.find((v) => v.id === stage.dataset.colour) ?? views[0];
+  let view = bike.views.find((v) => v.id === stage.dataset.colour) ?? bike.views[0];
   let photos: Views | null = null;
   let ahead: Promise<boolean> = Promise.resolve(false);
-  let angle = 0, target = 0, heading = 1, drawn = -1, frame = 0, touched = false, held = false;
+  let angle = 0, target = 0, heading = 1, drawn = -1, frame = 0, touched = false, held = false, avif = true;
 
   /* ------------------------------------------------------ turning */
 
-  const home = () => (view.turn ? view.turn.angles[view.turn.rest] : 38);
+  const rest = () => (view.turn ? view.turn.angles[view.turn.rest] : 38);
   const side = (a: number) => ["Right side", "Front right", "Front", "Front left", "Left side", "Back left", "Back", "Back right"][Math.round(around(a) / 45) % 8];
 
   function draw() {
@@ -183,7 +181,7 @@ export function startStage(stage: HTMLElement) {
   function use(v: View) {
     photos?.close();
     photos = v.turn ? new Views(v.turn, ask) : null;
-    angle = target = home();
+    angle = target = rest();
     drawn = -1;
     turn.classList.toggle("ready", Boolean(photos));
     turn.classList.remove("turned");
@@ -192,7 +190,7 @@ export function startStage(stage: HTMLElement) {
     if (photos) {
       turn.tabIndex = 0;
       turn.setAttribute("role", "slider");
-      turn.setAttribute("aria-label", `Turn the ${stage.dataset.name}`);
+      turn.setAttribute("aria-label", `Turn the ${bike.name}`);
       turn.setAttribute("aria-valuemin", "0");
       turn.setAttribute("aria-valuemax", "359");
       ahead = fetchAhead();
@@ -267,7 +265,7 @@ export function startStage(stage: HTMLElement) {
     e.preventDefault();
     fetchViews(true, "high");
     begin();
-    target = step === undefined ? home() + 360 * Math.round((angle - home()) / 360) : target + step;
+    target = step === undefined ? rest() + 360 * Math.round((angle - rest()) / 360) : target + step;
     ask();
   });
   function begin() {
@@ -275,27 +273,51 @@ export function startStage(stage: HTMLElement) {
     turn.classList.add("touched");
   }
 
-  /* ------------------------------------------------------ colours */
+  /* --------------------------------------- colours and motorcycles */
 
-  function pictureOf(v: View) {
+  function pictureOf(v: View, of = bike) {
     const next = picture.cloneNode(true) as HTMLPictureElement;
     const set = (type: string, srcset?: string) => next.querySelector<HTMLSourceElement>(`source[type="image/${type}"]`)?.setAttribute("srcset", srcset ?? "");
     set("avif", v.avif);
     set("webp", v.webp);
     const img = next.querySelector("img")!;
     img.src = v.src;
-    img.alt = `Royal Enfield ${stage.dataset.name} in ${v.name}`;
+    img.alt = `Royal Enfield ${of.name} in ${v.name}`;
     return next;
   }
-  async function show(id: string) {
-    const v = views.find((x) => x.id === id);
+
+  /** Name, price and colours of another motorcycle. */
+  function label(b: Bike) {
+    const name = stage.querySelector<HTMLElement>("[data-bike-name]")!;
+    name.style.setProperty("--wide", `${b.wide}%`);
+    name.style.setProperty("--tall", `${b.tall}%`);
+    name.querySelectorAll("span").forEach((part, i) => (part.textContent = b.lines[i]));
+    stage.querySelector("[data-bike-price]")!.textContent = b.price;
+    stage.querySelector<HTMLAnchorElement>("[data-canteen]")!.href = `/csd-cpc?motorcycle=${b.slug}#ask`;
+    swatches.replaceChildren(
+      ...b.views.map((v) => {
+        const a = Object.assign(document.createElement("a"), { href: `/motorcycles/${b.slug}?colour=${v.id}`, title: v.name, rel: "nofollow" });
+        a.dataset.swatch = v.id;
+        a.setAttribute("aria-label", v.name);
+        a.style.setProperty("--paint", v.paint);
+        a.append(document.createElement("i"));
+        return a;
+      }),
+    );
+  }
+
+  async function show(b: Bike, id = b.views[0].id, by?: Element) {
+    const v = b.views.find((x) => x.id === id);
     if (!v || v === view) return;
-    view = v;
-    stage.style.setProperty("--wall", v.wall);
-    if (theme) theme.content = v.wall;
+    const other = b !== bike;
+    [bike, view] = [b, v];
+    touched ||= other;
+    paint(stage, v.wall, by);
+    if (other) label(b);
     stage.querySelector("[data-colour-name]")!.textContent = v.name;
-    for (const s of swatches) s.dataset.swatch === id ? s.setAttribute("aria-current", "true") : s.removeAttribute("aria-current");
+    for (const s of swatches.children as HTMLCollectionOf<HTMLElement>) s.dataset.swatch === id ? s.setAttribute("aria-current", "true") : s.removeAttribute("aria-current");
     stage.dispatchEvent(new CustomEvent("colour", { detail: id, bubbles: true }));
+    if (other) stage.dispatchEvent(new CustomEvent("bike", { detail: b, bubbles: true }));
 
     const old = picture, next = pictureOf(v);
     next.classList.add("coming");
@@ -303,23 +325,30 @@ export function startStage(stage: HTMLElement) {
     await Promise.race([next.querySelector("img")!.decode().catch(() => {}), wait(6000)]);
     if (view !== v) return next.remove();
     picture = next;
+    if (!avif) v.turn = null;
     use(v);
     void next.offsetWidth;
     next.classList.remove("coming");
     await wait(230);
     for (const p of turn.querySelectorAll("picture")) if (p !== picture && !p.classList.contains("coming")) p.remove();
   }
-  for (const s of swatches) {
-    const id = s.dataset.swatch!;
-    s.addEventListener("click", (e) => {
-      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-      e.preventDefault();
-      show(id);
-      if (stage.dataset.once === undefined) history.replaceState(history.state, "", s.href);
-    });
-    // Fetch the picture as soon as the pointer comes near.
-    s.addEventListener("pointerenter", () => { const v = views.find((x) => x.id === id); if (v && v !== view) pictureOf(v).querySelector("img")!.decode().catch(() => {}); }, { once: true });
-  }
+  const swatchAt = (e: Event) => (e.target as Element).closest<HTMLAnchorElement>("[data-swatch]");
+  swatches.addEventListener("click", (e) => {
+    const s = swatchAt(e);
+    if (!s || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    show(bike, s.dataset.swatch!, s);
+    if (!home) history.replaceState(history.state, "", s.href);
+  });
+  // Fetch the picture as soon as the pointer comes near.
+  const near = new Set<View>();
+  swatches.addEventListener("pointerover", (e) => {
+    const v = bike.views.find((x) => x.id === swatchAt(e)?.dataset.swatch);
+    if (!v || v === view || near.has(v)) return;
+    near.add(v);
+    pictureOf(v).querySelector("img")!.decode().catch(() => {});
+  });
+  stages.set(stage, { get bike() { return bike; }, show });
 
   /* -------------------------------------------------------- start */
 
@@ -340,11 +369,11 @@ export function startStage(stage: HTMLElement) {
   // The turning photos are AVIF files. The still picture tells whether this browser reads them.
   const img = picture.querySelector("img")!;
   const go = () => {
-    if (!/\.avif$/.test(img.currentSrc) || typeof createImageBitmap !== "function") {
-      for (const v of views) v.turn = null;
-    }
+    if (picture.contains(img) === false) return;
+    avif = /\.avif$/.test(img.currentSrc) && typeof createImageBitmap === "function";
+    if (!avif) view.turn = null;
     use(view);
-    if (stage.dataset.once !== undefined) turnOnce();
+    if (home) turnOnce();
   };
   img.complete && img.currentSrc ? go() : img.addEventListener("load", go, { once: true });
 
