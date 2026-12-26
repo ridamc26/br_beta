@@ -1,0 +1,51 @@
+---
+import { dealer, whatsapp } from "../lib/dealer";
+
+// The three things people do most on a phone, always within reach of a thumb.
+const { line = "sales", about = "" } = Astro.props as { line?: "sales" | "service"; about?: string };
+const hello = line === "service" ? "Hello, I have a question about a service." : `Hello, I have a question about ${about ? `the ${about}` : "a motorcycle"}.`;
+---
+<div class="bar">
+  <a href={`tel:${dealer[line].tel}`}>Call</a>
+  <a href={whatsapp(line, hello)}>WhatsApp</a>
+  <a class="main" href={line === "service" ? "#book" : "/test-ride"}>{line === "service" ? "Book a service" : "Book a test ride"}</a>
+</div>
+
+<style>
+  .bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 4;
+    display: flex;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--line);
+    background: #fff;
+  }
+  a {
+    flex: 1 1 28%;
+    padding: 18px 4px;
+    font-size: 1rem;
+    font-weight: 650;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+  }
+  a + a {
+    border-left: 1px solid var(--line);
+  }
+  .main {
+    flex-basis: 44%;
+    background: var(--brand);
+    color: #fff;
+  }
+  @media (min-width: 960px) {
+    .bar {
+      display: none;
+    }
+  }
+  @media (max-width: 959px) {
+    :global(body) {
+      padding-bottom: calc(60px + env(safe-area-inset-bottom));
+    }
+  }
+</style>

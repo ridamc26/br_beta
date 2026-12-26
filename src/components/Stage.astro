@@ -1,0 +1,286 @@
+---
+import { rupees, stillOf, turnOf, type Colour } from "../lib/motorcycles";
+import type { Listed } from "../server/catalogue";
+import Picture from "./Picture.astro";
+
+interface Props {
+  m: Listed;
+  colour: Colour;
+  /** On the home page the model's name is not the main heading. */
+  home?: boolean;
+}
+const { m, colour, home = false } = Astro.props;
+const Name = home ? "p" : "h1";
+const page = `/motorcycles/${m.slug}`;
+
+const views = m.colours.map((c) => {
+  const { src, avif, webp } = stillOf(m.slug, c);
+  return { id: c.id, name: c.name, wall: c.wall, src, avif, webp, turn: turnOf(m.slug, c) };
+});
+---
+<section class:list={["wall", "stage", { home }]} style={`--wall:${colour.wall}`} data-stage data-colour={colour.id} data-name={m.name} data-once={home || undefined}>
+  <div class="wide floor">
+    <Name class="name" style={`--wide:${m.stretch}%;--tall:${m.phone.stretch}%`}><span>{m.phone.lines[0]}</span>{" "}<span>{m.phone.lines[1]}</span></Name>
+
+    <div class="turn" data-turn>
+      <i class="mark" data-mark></i>
+      <Picture of={stillOf(m.slug, colour)} alt={`Royal Enfield ${m.name} in ${colour.name}`} sizes="(min-width: 960px) min(1000px, 70vw, 112vh), min(124vw, 760px)" first />
+      <canvas hidden></canvas>
+      <span class="hint" data-hint hidden><svg width="18" height="12" aria-hidden="true"><path d="M6 1 1 6l5 5M1.5 6h15M12 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg><span>Drag to turn</span></span>
+    </div>
+
+    <div class="left"><slot name="left" /></div>
+
+    <div class="right">
+      <p>Colour: <strong data-colour-name>{colour.name}</strong></p>
+      <div class="swatches">
+        {m.colours.map((c) => (
+          <a href={`${page}?colour=${c.id}`} data-swatch={c.id} title={c.name} aria-label={c.name} aria-current={c.id === colour.id ? "true" : undefined} style={`--paint:${c.paint}`} rel="nofollow"><i></i></a>
+        ))}
+      </div>
+      <div class="buy">
+        <p class="price">
+          {m.price ? <><span>Ex-showroom price from</span><b>{rupees(m.price)}</b></> : <><span>Ex-showroom price</span><b>Ask us</b></>}
+        </p>
+        <slot name="right" />
+      </div>
+    </div>
+  </div>
+  <script type="application/json" data-views set:html={JSON.stringify(views).replaceAll("<", "\\u003c")} is:inline></script>
+</section>
+
+<script>
+  import { startStage } from "../scripts/stage";
+  document.querySelectorAll<HTMLElement>("[data-stage]").forEach(startStage);
+</script>
+
+<style>
+  .stage {
+    overflow: hidden;
+  }
+  .floor {
+    --bike: min(124vw, 760px);
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 84px 30px;
+  }
+  .name {
+    margin: 0 0 0 -0.04em;
+    font-size: min(22vw, 134px);
+    font-weight: 800;
+    font-stretch: var(--tall);
+    letter-spacing: -0.045em;
+    line-height: 0.86;
+    white-space: nowrap;
+  }
+  .name span {
+    display: block;
+  }
+
+  .turn {
+    position: relative;
+    justify-self: center;
+    width: var(--bike);
+    aspect-ratio: 800 / 501;
+    margin: calc(var(--bike) * -0.1) calc(var(--bike) * -0.5) 0;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    outline-offset: -6px;
+  }
+  .turn.ready {
+    cursor: grab;
+  }
+  .turn.held {
+    cursor: grabbing;
+  }
+  .turn :global(picture),
+  .turn :global(img),
+  .turn canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .turn :global(picture) {
+    transition: opacity 0.22s;
+  }
+  .turn :global(picture.coming) {
+    opacity: 0;
+  }
+  .turn.turned :global(picture) {
+    visibility: hidden;
+  }
+  /* A white mark on the rim shows which way the motorcycle points. */
+  .mark {
+    position: absolute;
+    left: 88.9%;
+    top: 90%;
+    z-index: 1;
+    width: 14px;
+    height: 14px;
+    margin: -7px;
+    border-radius: 50%;
+    background: #fff;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .ready .mark {
+    opacity: 1;
+  }
+  .hint {
+    position: absolute;
+    left: 50%;
+    bottom: 4.2%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #e4eaea;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    transform: translateX(-50%);
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .touched .hint {
+    opacity: 0;
+  }
+
+  .left,
+  .right {
+    position: relative;
+    z-index: 2;
+  }
+  .right {
+    margin-top: 16px;
+  }
+  .swatches {
+    display: flex;
+    margin: 6px 0 0 -6px;
+  }
+  .swatches a {
+    flex: 0 1 44px;
+    display: grid;
+    place-items: center;
+    height: 44px;
+    border-radius: 50%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .swatches i {
+    width: 28px;
+    height: 28px;
+    border: 1px solid rgb(255 255 255 / 0.6);
+    border-radius: 50%;
+    background: var(--paint);
+  }
+  .swatches a[aria-current] i {
+    border-color: transparent;
+    box-shadow: 0 0 0 3px var(--wall), 0 0 0 5px #fff;
+  }
+  .buy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 8px 20px;
+    margin-top: 14px;
+  }
+  .price span {
+    display: block;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .price b {
+    display: block;
+    font-size: 1.875rem;
+    font-weight: 700;
+    font-stretch: 108%;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .home .left {
+    order: -1;
+    margin-bottom: 16px;
+  }
+  .stage:not(.home) .left {
+    margin-top: 20px;
+  }
+  @media (max-width: 959px) {
+    .home .left :global(.large-only) {
+      display: none;
+    }
+  }
+
+  @media (min-width: 640px) and (max-width: 959px) {
+    .name span {
+      display: inline;
+    }
+    .name {
+      font-size: 14.2vw;
+      font-stretch: var(--wide);
+    }
+  }
+
+  @media (min-width: 960px) {
+    .floor {
+      --bike: min(1000px, 70vw, 112vh);
+      --column: min(290px, (100% - 2 * var(--side) - 0.8 * var(--bike)) / 2);
+      display: block;
+      padding-block: 98px 22px;
+    }
+    .name {
+      font-size: min(14.4vw, 194px, 26vh);
+      font-stretch: var(--wide);
+      line-height: 0.9;
+    }
+    .name span {
+      display: inline;
+    }
+    .turn {
+      margin: calc(var(--bike) * -0.115) auto 0;
+    }
+    .mark {
+      width: 18px;
+      height: 18px;
+      margin: -9px;
+    }
+    /* The words stand beside the motorcycle, above the edge of the turntable. */
+    .left,
+    .right,
+    .home .left,
+    .stage:not(.home) .left {
+      position: absolute;
+      bottom: calc(22px + 0.216 * var(--bike));
+      width: var(--column);
+      margin: 0;
+    }
+    .left {
+      left: var(--side);
+    }
+    .right {
+      right: var(--side);
+      font-size: 1.0625rem;
+    }
+    .swatches {
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .swatches a {
+      flex: none;
+      width: 44px;
+    }
+    .swatches i {
+      width: 30px;
+      height: 30px;
+    }
+    .buy {
+      display: block;
+      margin-top: 12px;
+    }
+    .price b {
+      font-size: 2rem;
+    }
+  }
+</style>

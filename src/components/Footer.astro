@@ -1,0 +1,80 @@
+---
+import { dealer } from "../lib/dealer";
+---
+<footer class="dark">
+  <div class="wide">
+    <div class="about">
+      <b>Birbhum Riders</b>
+      <p>Authorised Royal Enfield dealer in Suri since {dealer.since}.</p>
+      <p>{dealer.address.map((line) => <>{line}<br /></>)}</p>
+    </div>
+    <nav aria-label="Pages">
+      <a href="/motorcycles">Motorcycles</a>
+      <a href="/compare">Compare</a>
+      <a href="/finance">Finance</a>
+      <a href="/service">Service</a>
+      <a href="/contact">Contact</a>
+    </nav>
+    <nav aria-label="Bookings and account">
+      <a href="/test-ride">Book a test ride</a>
+      <a href="/service#book">Book a service</a>
+      <a href="/account">Your account</a>
+      <a href="/privacy">Privacy</a>
+    </nav>
+    <p class="phones">
+      {dealer.hours}<br />
+      Sales <a href={`tel:${dealer.sales.tel}`}>{dealer.sales.shown}</a><br />
+      Service <a href={`tel:${dealer.service.tel}`}>{dealer.service.shown}</a><br />
+      <a href={`mailto:${dealer.email}`}>{dealer.email}</a>
+    </p>
+  </div>
+</footer>
+
+<style>
+  footer {
+    background: var(--deep);
+  }
+  .wide {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 40px;
+    padding-block: 52px 44px;
+    font-size: 1.0625rem;
+  }
+  .about,
+  .phones {
+    grid-column: 1 / -1;
+  }
+  .about b {
+    font-size: 1.625rem;
+    font-weight: 750;
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+  }
+  .about p {
+    max-width: 21em;
+    margin-top: 12px;
+    color: #cfdedf;
+  }
+  nav {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+  }
+  nav a {
+    padding: 5px 0;
+  }
+  .phones {
+    line-height: 1.9;
+  }
+  @media (min-width: 960px) {
+    .wide {
+      grid-template-columns: 1.6fr 0.7fr 0.9fr 1.2fr;
+      padding-block: 64px;
+    }
+    .about,
+    .phones {
+      grid-column: auto;
+    }
+  }
+</style>

@@ -1,0 +1,353 @@
+// The turning motorcycle. Royal Enfield photographs every colour from 36 sides;
+// this shows the photo that fits the angle, so no heavy 3D drawing is needed.
+
+interface Turn {
+  angles: number[];
+  rest: number;
+  near: string;
+  all: string;
+}
+interface View {
+  id: string;
+  name: string;
+  wall: string;
+  src: string;
+  avif?: string;
+  webp?: string;
+  turn: Turn | null;
+}
+
+const around = (a: number) => ((a % 360) + 360) % 360;
+const apart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const line = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+/** Very slow or metered connections only fetch the views when somebody turns the motorcycle. */
+const sparing = Boolean(line?.saveData || /2g/.test(line?.effectiveType ?? ""));
+const roomy = !line?.effectiveType || line.effectiveType === "4g";
+
+/** The photos of one colour: fetched in two files, unpacked as they arrive, drawn from memory. */
+class Views {
+  private files: (Blob | undefined)[];
+  private ready = new Map<number, ImageBitmap>();
+  private busy = new Set<number>();
+  private near?: Promise<void>;
+  private all?: Promise<void>;
+  private closed = false;
+  // Decoded photos are large, so phones keep fewer of them.
+  private readonly keep = matchMedia("(max-width: 959px)").matches ? 14 : 36;
+
+  constructor(readonly turn: Turn, private changed: () => void) {
+    this.files = new Array(turn.angles.length);
+  }
+  first() {
+    return (this.near ??= this.fetch(this.turn.near, "high"));
+  }
+  rest() {
+    return (this.all ??= this.first().then(() => this.fetch(this.turn.all, "low")));
+  }
+  close() {
+    this.closed = true;
+    for (const b of this.ready.values()) b.close();
+    this.ready.clear();
+  }
+
+  private async fetch(url: string, priority: RequestPriority) {
+    const answer = await fetch(url, { priority });
+    if (!answer.ok || !answer.body) throw new Error(`${url} answered ${answer.status}`);
+    const reader = answer.body.getReader();
+    let bytes = new Uint8Array(1 << 16), size = 0, next = 0, from = 0;
+    let list: { at: number; length: number }[] | null = null;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (this.closed) return void reader.cancel();
+      if (value) {
+        if (size + value.length > bytes.length) {
+          const larger = new Uint8Array(Math.max(bytes.length * 2, size + value.length));
+          larger.set(bytes.subarray(0, size));
+          bytes = larger;
+        }
+        bytes.set(value, size);
+        size += value.length;
+      }
+      const head = new DataView(bytes.buffer);
+      if (!list && size >= 4 && size >= 4 + head.getUint32(0, true) * 8) {
+        const n = head.getUint32(0, true);
+        list = Array.from({ length: n }, (_, i) => ({ at: head.getUint32(4 + i * 8, true), length: head.getUint32(8 + i * 8, true) }));
+        from = 4 + n * 8;
+      }
+      while (list && next < list.length && size >= from + list[next].length) {
+        const { at, length } = list[next++];
+        this.files[at] = new Blob([bytes.slice(from, from + length)], { type: "image/avif" });
+        from += length;
+        this.changed();
+      }
+      if (done) return;
+    }
+  }
+
+  /** The best photo for this angle that can be drawn right now. */
+  at(angle: number): { index: number; image: ImageBitmap | undefined } {
+    let index = this.turn.rest, best = 999;
+    for (const i of this.ready.keys()) {
+      const d = apart(this.turn.angles[i], angle);
+      if (d < best) [best, index] = [d, i];
+    }
+    return { index, image: this.ready.get(index) };
+  }
+
+  /** Unpacks the photos around an angle, a little further in the direction of travel. */
+  prepare(angle: number, direction: number) {
+    const { angles } = this.turn;
+    const wanted = angles
+      .map((a, i) => ({ i, d: apart(a, angle + direction * 14) }))
+      .filter(({ i }) => this.files[i])
+      .sort((a, b) => a.d - b.d)
+      .slice(0, this.keep);
+    for (const { i } of wanted.slice(0, 7))
+      if (!this.ready.has(i) && !this.busy.has(i) && this.busy.size < 4) {
+        this.busy.add(i);
+        createImageBitmap(this.files[i]!)
+          .then((image) => (this.closed ? image.close() : void this.ready.set(i, image)))
+          .catch(() => (this.files[i] = undefined))
+          .finally(() => {
+            this.busy.delete(i);
+            if (!this.closed) this.changed();
+          });
+      }
+    if (this.ready.size > this.keep) {
+      const stay = new Set(wanted.map((w) => w.i));
+      for (const [i, image] of this.ready)
+        if (!stay.has(i)) {
+          image.close();
+          this.ready.delete(i);
+        }
+    }
+  }
+}
+
+export function startStage(stage: HTMLElement) {
+  const views: View[] = JSON.parse(stage.querySelector("[data-views]")!.textContent!);
+  const turn = stage.querySelector<HTMLElement>("[data-turn]")!;
+  const canvas = turn.querySelector("canvas")!;
+  const pen = canvas.getContext("2d")!;
+  const mark = turn.querySelector<HTMLElement>("[data-mark]")!;
+  const hint = turn.querySelector<HTMLElement>("[data-hint]")!;
+  const swatches = [...stage.querySelectorAll<HTMLAnchorElement>("[data-swatch]")];
+  const theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  let picture = turn.querySelector("picture")!;
+  let view = views.find((v) => v.id === stage.dataset.colour) ?? views[0];
+  let photos: Views | null = null;
+  let angle = 0, target = 0, heading = 1, drawn = -1, frame = 0, touched = false, held = false;
+
+  /* ------------------------------------------------------ turning */
+
+  const home = () => (view.turn ? view.turn.angles[view.turn.rest] : 38);
+  const side = (a: number) => ["Right side", "Front right", "Front", "Front left", "Left side", "Back left", "Back", "Back right"][Math.round(around(a) / 45) % 8];
+
+  function draw() {
+    frame = 0;
+    const gap = target - angle;
+    if (Math.abs(gap) < 0.15) angle = target;
+    else angle += gap * (held ? 0.5 : 0.16);
+    if (gap) heading = Math.sign(gap);
+    if (photos) {
+      photos.prepare(around(angle), heading);
+      const { index, image } = photos.at(around(angle));
+      const resting = angle === target && !held && index === photos.turn.rest;
+      if (resting) {
+        // The still picture has more detail than the turning ones.
+        turn.classList.remove("turned");
+        canvas.hidden = true;
+        drawn = -1;
+      } else if (image && index !== drawn) {
+        if (canvas.width !== image.width) [canvas.width, canvas.height] = [image.width, image.height];
+        pen.clearRect(0, 0, canvas.width, canvas.height);
+        pen.drawImage(image, 0, 0);
+        canvas.hidden = false;
+        turn.classList.add("turned");
+        drawn = index;
+      }
+    }
+    const r = (around(angle) * Math.PI) / 180;
+    mark.style.left = `${50 + 49.3 * Math.cos(r)}%`;
+    mark.style.top = `${78.2 + 19.2 * Math.sin(r)}%`;
+    mark.style.zIndex = Math.sin(r) < 0 ? "-1" : "";
+    if (angle !== target || held) ask();
+    else {
+      turn.setAttribute("aria-valuenow", String(Math.round(around(angle))));
+      turn.setAttribute("aria-valuetext", side(angle));
+    }
+  }
+  const ask = () => (frame ||= requestAnimationFrame(draw));
+
+  function use(v: View) {
+    photos?.close();
+    photos = v.turn ? new Views(v.turn, ask) : null;
+    angle = target = home();
+    drawn = -1;
+    turn.classList.toggle("ready", Boolean(photos));
+    turn.classList.remove("turned");
+    canvas.hidden = true;
+    hint.hidden = !photos;
+    if (photos) {
+      turn.tabIndex = 0;
+      turn.setAttribute("role", "slider");
+      turn.setAttribute("aria-label", `Turn the ${stage.dataset.name}`);
+      turn.setAttribute("aria-valuemin", "0");
+      turn.setAttribute("aria-valuemax", "359");
+      if (!sparing) whenQuiet(() => fetchViews(roomy));
+    } else {
+      turn.removeAttribute("tabindex");
+      turn.removeAttribute("role");
+    }
+    ask();
+  }
+  function fetchViews(everything: boolean) {
+    const mine = photos;
+    const work = everything ? mine?.rest() : mine?.first();
+    // If the photos cannot be fetched, the still picture simply stays.
+    return work?.then(
+      () => true,
+      () => {
+        if (mine === photos) turn.classList.remove("ready"), (hint.hidden = true), (photos = null);
+        return false;
+      },
+    );
+  }
+
+  let startX = 0, startAngle = 0, speed = 0, lastX = 0, lastTime = 0;
+  turn.addEventListener("pointerdown", (e) => {
+    if (!photos || (e.pointerType === "mouse" && e.button !== 0)) return;
+    fetchViews(true);
+    begin();
+    held = true;
+    startX = lastX = e.clientX;
+    lastTime = e.timeStamp;
+    startAngle = target = angle;
+    speed = 0;
+    turn.setPointerCapture(e.pointerId);
+    turn.classList.add("held");
+    ask();
+  });
+  turn.addEventListener("pointermove", (e) => {
+    if (!held) return;
+    // Dragging across two thirds of the picture turns the motorcycle once.
+    const perPixel = 360 / (Math.min(turn.offsetWidth, innerWidth) * 0.95);
+    target = startAngle - (e.clientX - startX) * perPixel;
+    const time = e.timeStamp - lastTime;
+    if (time > 0) speed = 0.6 * speed + 0.4 * ((-(e.clientX - lastX) * perPixel) / time);
+    [lastX, lastTime] = [e.clientX, e.timeStamp];
+    ask();
+  });
+  const drop = (e: PointerEvent) => {
+    if (!held) return;
+    held = false;
+    turn.classList.remove("held");
+    if (!calm.matches && e.type === "pointerup" && e.timeStamp - lastTime < 60) target += Math.max(-110, Math.min(110, speed * 190));
+    ask();
+  };
+  turn.addEventListener("pointerup", drop);
+  turn.addEventListener("pointercancel", drop);
+  turn.addEventListener("dragstart", (e) => e.preventDefault());
+  turn.addEventListener("keydown", (e) => {
+    const step = { ArrowLeft: 10, ArrowDown: 10, ArrowRight: -10, ArrowUp: -10, PageDown: 45, PageUp: -45 }[e.key];
+    if (!photos || (step === undefined && e.key !== "Home")) return;
+    e.preventDefault();
+    fetchViews(true);
+    begin();
+    target = step === undefined ? home() + 360 * Math.round((angle - home()) / 360) : target + step;
+    ask();
+  });
+  function begin() {
+    touched = true;
+    turn.classList.add("touched");
+  }
+
+  /* ------------------------------------------------------ colours */
+
+  function pictureOf(v: View) {
+    const next = picture.cloneNode(true) as HTMLPictureElement;
+    const set = (type: string, srcset?: string) => next.querySelector<HTMLSourceElement>(`source[type="image/${type}"]`)?.setAttribute("srcset", srcset ?? "");
+    set("avif", v.avif);
+    set("webp", v.webp);
+    const img = next.querySelector("img")!;
+    img.src = v.src;
+    img.alt = `Royal Enfield ${stage.dataset.name} in ${v.name}`;
+    return next;
+  }
+  async function show(id: string) {
+    const v = views.find((x) => x.id === id);
+    if (!v || v === view) return;
+    view = v;
+    stage.style.setProperty("--wall", v.wall);
+    if (theme) theme.content = v.wall;
+    stage.querySelector("[data-colour-name]")!.textContent = v.name;
+    for (const s of swatches) s.dataset.swatch === id ? s.setAttribute("aria-current", "true") : s.removeAttribute("aria-current");
+    stage.dispatchEvent(new CustomEvent("colour", { detail: id, bubbles: true }));
+
+    const old = picture, next = pictureOf(v);
+    next.classList.add("coming");
+    old.after(next);
+    await Promise.race([next.querySelector("img")!.decode().catch(() => {}), wait(6000)]);
+    if (view !== v) return next.remove();
+    picture = next;
+    use(v);
+    void next.offsetWidth;
+    next.classList.remove("coming");
+    await wait(230);
+    for (const p of turn.querySelectorAll("picture")) if (p !== picture && !p.classList.contains("coming")) p.remove();
+  }
+  for (const s of swatches) {
+    const id = s.dataset.swatch!;
+    s.addEventListener("click", (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      show(id);
+      if (stage.dataset.once === undefined) history.replaceState(history.state, "", s.href);
+    });
+    // Fetch the picture as soon as the pointer comes near.
+    s.addEventListener("pointerenter", () => { const v = views.find((x) => x.id === id); if (v && v !== view) pictureOf(v).querySelector("img")!.decode().catch(() => {}); }, { once: true });
+  }
+
+  /* -------------------------------------------------------- start */
+
+  function whenQuiet(work: () => void) {
+    const later = () => ("requestIdleCallback" in window ? requestIdleCallback(work, { timeout: 2500 }) : setTimeout(work, 600));
+    document.readyState === "complete" ? later() : addEventListener("load", later, { once: true });
+  }
+  // The turning photos are AVIF files. The still picture tells whether this browser reads them.
+  const img = picture.querySelector("img")!;
+  const go = () => {
+    if (!/\.avif$/.test(img.currentSrc) || typeof createImageBitmap !== "function") {
+      for (const v of views) v.turn = null;
+    }
+    use(view);
+    if (stage.dataset.once !== undefined) turnOnce();
+  };
+  img.complete && img.currentSrc ? go() : img.addEventListener("load", go, { once: true });
+
+  /** On the home page the motorcycle turns once, the first time it is seen. */
+  async function turnOnce() {
+    try {
+      if (calm.matches || sparing || !roomy || sessionStorage.getItem("turned")) return;
+    } catch {
+      return;
+    }
+    await new Promise<void>((done) => whenQuiet(done));
+    const mine = photos;
+    if (!(await fetchViews(true)) || touched || mine !== photos || scrollY > 260 || document.hidden) return;
+    sessionStorage.setItem("turned", "1");
+    const from = angle, start = performance.now(), length = 3600;
+    const step = (now: number) => {
+      if (touched || mine !== photos) return;
+      const t = Math.min(1, (now - start) / length);
+      angle = target = from + 360 * (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2);
+      heading = 1;
+      ask();
+      if (t < 1) requestAnimationFrame(step);
+      else angle = target = from;
+    };
+    requestAnimationFrame(step);
+  }
+}

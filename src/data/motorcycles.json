@@ -70,7 +70,28 @@
     "wall": "#4d4138",
     "photo": "royal-enfield/motorcycles/hunter/colors/factory-black/factory-black1.png"
    }
-  ]
+  ],
+  "photos": [
+   {
+    "file": "royal-enfield/motorcycles/hunter-350/new-gallery/desktop/gallery-1920x1080-4.jpeg",
+    "alt": "Rider in an orange jacket on a Hunter 350, in front of a yellow wall"
+   },
+   {
+    "file": "royal-enfield/motorcycles/hunter-350/new-gallery/desktop/gallery-1920x1080-3.jpeg",
+    "alt": "Hunter 350 parked on yellow paving"
+   },
+   {
+    "file": "royal-enfield/motorcycles/hunter-350/new-gallery/desktop/gallery-1920x1080-5.jpeg",
+    "alt": "Rider in a green jacket on a Hunter 350, beside a stone wall"
+   }
+  ],
+  "phone": {
+   "lines": [
+    "Hunter",
+    "350"
+   ],
+   "stretch": 125
+  }
  },
  {
   "slug": "bullet-350",
@@ -81,13 +102,13 @@
   "text": "The oldest name in the range. A one-piece seat, a traditional shape and the same easy 349 cc engine as the Classic.",
   "specs": {
    "engine": "349 cc single",
-   "power": null,
-   "torque": null,
-   "gearbox": null,
+   "power": "20.2 bhp",
+   "torque": "27 Nm",
+   "gearbox": "5-speed",
    "seat": 805,
-   "weight": null,
+   "weight": 195,
    "tank": 13,
-   "clearance": null
+   "clearance": 170
   },
   "stretch": 125,
   "viewer3d": "BULLET 350",
@@ -130,7 +151,28 @@
     "photo": "royal-enfield/bullet/colours/new-battalion-black/battalion-black-000.png"
    }
   ],
-  "stage": 1.02
+  "stage": 1.02,
+  "photos": [
+   {
+    "file": "royal-enfield/bullet/gallery/thumbnail/new/gallery-1920x1080-1.webp",
+    "alt": "Black Bullet 350 outside an old brick building"
+   },
+   {
+    "file": "royal-enfield/bullet/gallery/thumbnail/new/gallery-1920x1080-7.webp",
+    "alt": "Black and gold Bullet 350 in front of green ferns"
+   },
+   {
+    "file": "royal-enfield/bullet/gallery/thumbnail/new/gallery-1920x1080-6.webp",
+    "alt": "Bullet 350 on the grass in front of a red building"
+   }
+  ],
+  "phone": {
+   "lines": [
+    "Bullet",
+    "350"
+   ],
+   "stretch": 125
+  }
  },
  {
   "slug": "classic-350",
@@ -166,14 +208,16 @@
     "name": "Redditch Red",
     "paint": "#a3161b",
     "wall": "#902c29",
-    "photo": "royal-enfield/motorcycles/new-classic-350/revamp/colors/redditch-red/redditch-red1.png"
+    "photo": "royal-enfield/motorcycles/new-classic-350/revamp/colors/redditch-red/redditch-red1.png",
+    "front": 24
    },
    {
     "id": "signature-white",
     "name": "Signature White",
     "paint": "#e9e6dc",
     "wall": "#5f6a6c",
-    "photo": "royal-enfield/motorcycles/new-classic-350/revamp/colors/signature-white/signature-white1.png"
+    "photo": "royal-enfield/motorcycles/new-classic-350/revamp/colors/signature-white/signature-white1.png",
+    "front": 28
    },
    {
     "id": "stealth-black",
@@ -194,7 +238,8 @@
     "name": "Gorkha Green",
     "paint": "#3f4a35",
     "wall": "#3e4b31",
-    "photo": "royal-enfield/motorcycles/new-classic-350/revamp/colors/gorkha-edition/gorkha-edition1.png"
+    "photo": "royal-enfield/motorcycles/new-classic-350/revamp/colors/gorkha-edition/gorkha-edition1.png",
+    "front": 28
    },
    {
     "id": "commando-sand",
@@ -218,7 +263,28 @@
     "photo": "royal-enfield/motorcycles/new-classic-350/revamp/colors/madras-red/madras-red1.png"
    }
   ],
-  "stage": 1.04
+  "stage": 1.04,
+  "photos": [
+   {
+    "file": "royal-enfield/motorcycles/new-classic-350/revamp/gallery/download/desktop/gallery_3.jpg",
+    "alt": "Two Classic 350s outside an old mansion"
+   },
+   {
+    "file": "royal-enfield/motorcycles/new-classic-350/revamp/gallery/download/desktop/gallery_1.jpg",
+    "alt": "Classic 350 in a sunny courtyard"
+   },
+   {
+    "file": "royal-enfield/motorcycles/new-classic-350/revamp/gallery/download/desktop/gallery_2.jpg",
+    "alt": "Black Classic 350 in front of a pink wall"
+   }
+  ],
+  "phone": {
+   "lines": [
+    "Classic",
+    "350"
+   ],
+   "stretch": 120
+  }
  },
  {
   "slug": "meteor-350",
@@ -291,7 +357,28 @@
     "wall": "#4d4138",
     "photo": "royal-enfield/motorcycles/meteor/product-shots/supernova-halycon-black/supernova-halycon-black1.png"
    }
-  ]
+  ],
+  "photos": [
+   {
+    "file": "royal-enfield/motorcycles/meteor/gallery-new/download/desktop/gallery-1.png",
+    "alt": "Orange Meteor 350 on a green country track"
+   },
+   {
+    "file": "royal-enfield/motorcycles/meteor/gallery-new/download/desktop/gallery-2.png",
+    "alt": "Meteor 350 with its rider standing beside it"
+   },
+   {
+    "file": "royal-enfield/motorcycles/meteor/gallery-new/download/desktop/gallery-4.png",
+    "alt": "Rider on a Meteor 350 among yellow fields"
+   }
+  ],
+  "phone": {
+   "lines": [
+    "Meteor",
+    "350"
+   ],
+   "stretch": 121
+  }
  },
  {
   "slug": "scram-440",
@@ -304,7 +391,7 @@
    "engine": "443 cc single",
    "power": "25.4 bhp",
    "torque": "34 Nm",
-   "gearbox": null,
+   "gearbox": "6-speed",
    "seat": 795,
    "weight": 196,
    "tank": 15,
@@ -320,7 +407,8 @@
     "name": "Trail Green",
     "paint": "#516b46",
     "wall": "#435c37",
-    "photo": "royal-enfield/motorcycles/scram-440/colours/product-shots/new/trail-green/trail-green1.png"
+    "photo": "royal-enfield/motorcycles/scram-440/colours/product-shots/new/trail-green/trail-green1.png",
+    "front": 24
    },
    {
     "id": "flash-blue",
@@ -350,7 +438,28 @@
     "wall": "#434b53",
     "photo": "royal-enfield/motorcycles/scram-440/colours/product-shots/new/flash-grey/flash-grey1.png"
    }
-  ]
+  ],
+  "photos": [
+   {
+    "file": "royal-enfield/motorcycles/scram-440/new/gallery/download/desktop/gallery-1.jpg",
+    "alt": "Two riders on Scram 440s on a misty road"
+   },
+   {
+    "file": "royal-enfield/motorcycles/scram-440/new/gallery/download/desktop/gallery-2.jpg",
+    "alt": "Rider on a white Scram 440 in front of a red container"
+   },
+   {
+    "file": "royal-enfield/motorcycles/scram-440/new/gallery/download/desktop/gallery-5.jpg",
+    "alt": "Rider on a Scram 440 in town"
+   }
+  ],
+  "phone": {
+   "lines": [
+    "Scram",
+    "440"
+   ],
+   "stretch": 125
+  }
  },
  {
   "slug": "goan-classic-350",
@@ -363,13 +472,13 @@
    "engine": "349 cc single",
    "power": "20.2 bhp",
    "torque": "27 Nm",
-   "gearbox": null,
+   "gearbox": "5-speed",
    "seat": 750,
    "weight": 197,
    "tank": 13,
    "clearance": 170
   },
-  "stretch": 82,
+  "stretch": 83.5,
   "viewer3d": "GOAN CLASSIC 350",
   "official": "goan-classic-350",
   "side": "royal-enfield-revamp/book-a-test-ride/desktop/goan-classic-350.webp",
@@ -379,7 +488,8 @@
     "name": "Trip Teal",
     "paint": "#1f7f80",
     "wall": "#b8451b",
-    "photo": "royal-enfield/motorcycles/goan-classic-350/colours/360-view/trip-teal/trip-teal1.png"
+    "photo": "royal-enfield/motorcycles/goan-classic-350/colours/360-view/trip-teal/trip-teal1.png",
+    "front": 27
    },
    {
     "id": "rave-red",
@@ -402,7 +512,28 @@
     "wall": "#4d4138",
     "photo": "royal-enfield/motorcycles/goan-classic-350/colours/360-view/shack-black/shack-black1.png"
    }
-  ]
+  ],
+  "photos": [
+   {
+    "file": "royal-enfield/motorcycles/goan-classic-350/gallery/new/desktop/gallery-4.jpg",
+    "alt": "Teal Goan Classic 350 beside a lake"
+   },
+   {
+    "file": "royal-enfield/motorcycles/goan-classic-350/gallery/new/desktop/gallery-3.jpg",
+    "alt": "Purple Goan Classic 350 by the sea"
+   },
+   {
+    "file": "royal-enfield/motorcycles/goan-classic-350/gallery/new/desktop/gallery-5.jpg",
+    "alt": "Four Goan Classic 350s on a beach"
+   }
+  ],
+  "phone": {
+   "lines": [
+    "Goan",
+    "Classic 350"
+   ],
+   "stretch": 75
+  }
  },
  {
   "slug": "himalayan-440",
@@ -421,7 +552,7 @@
    "tank": 15,
    "clearance": 220
   },
-  "stretch": 97,
+  "stretch": 98.5,
   "viewer3d": "HIMALAYAN 440",
   "official": "himalayan-440",
   "side": "revamp-dam/new/motorcycles/himalayan-440/mustang-brown-nav.webp",
@@ -431,7 +562,8 @@
     "name": "Mustang Brown",
     "paint": "#7a5434",
     "wall": "#704a29",
-    "photo": "royal-enfield/motorcycles/himalayan-440/colour/360-images/mustang-brown/mustang-brown1.png"
+    "photo": "royal-enfield/motorcycles/himalayan-440/colour/360-images/mustang-brown/mustang-brown1.png",
+    "front": 27
    },
    {
     "id": "sela-black",
@@ -448,7 +580,28 @@
     "photo": "royal-enfield/motorcycles/himalayan-440/colour/360-images/nelong-white/nelong-white1.png"
    }
   ],
-  "stage": 1.06
+  "stage": 1.06,
+  "photos": [
+   {
+    "file": "royal-enfield/motorcycles/himalayan-440/gallery/desktop/gallery-2.jpg",
+    "alt": "Himalayan 440 in front of snowy mountains"
+   },
+   {
+    "file": "royal-enfield/motorcycles/himalayan-440/gallery/desktop/gallery-1.jpg",
+    "alt": "Three Himalayan 440s in a valley"
+   },
+   {
+    "file": "royal-enfield/motorcycles/himalayan-440/gallery/desktop/gallery-5.jpg",
+    "alt": "Himalayan 440 from the side, with mountains behind it"
+   }
+  ],
+  "phone": {
+   "lines": [
+    "Himalayan",
+    "440"
+   ],
+   "stretch": 80.5
+  }
  },
  {
   "slug": "guerrilla-450",
@@ -465,9 +618,9 @@
    "seat": 780,
    "weight": 185,
    "tank": 11,
-   "clearance": null
+   "clearance": 169
   },
-  "stretch": 113,
+  "stretch": 115,
   "viewer3d": "GUERRILLA",
   "official": "guerrilla-450",
   "side": "royal-enfield/motorcycles/guerrilla-450/new/home/motorcycle-navigation-red.png",
@@ -528,7 +681,28 @@
     "wall": "#4b5e67",
     "photo": "royal-enfield/motorcycles/guerrilla-450/new/product-shots/smoke-silver/smoke-silver1.png"
    }
-  ]
+  ],
+  "photos": [
+   {
+    "file": "royal-enfield/motorcycles/guerrilla-450/new/gallery/desktop/gallery-1920x1080-3.jpeg",
+    "alt": "Rider on a Guerrilla 450 in front of a yellow wall"
+   },
+   {
+    "file": "royal-enfield/motorcycles/guerrilla-450/new/gallery/desktop/gallery-1920x1080-2.jpeg",
+    "alt": "Red Guerrilla 450 parked in the sun"
+   },
+   {
+    "file": "royal-enfield/motorcycles/guerrilla-450/new/gallery/desktop/gallery-1920x1080-5.jpeg",
+    "alt": "Guerrilla 450 leaning into a bend"
+   }
+  ],
+  "phone": {
+   "lines": [
+    "Guerrilla",
+    "450"
+   ],
+   "stretch": 103
+  }
  },
  {
   "slug": "himalayan-450",
@@ -547,7 +721,7 @@
    "tank": 17,
    "clearance": 230
   },
-  "stretch": 97,
+  "stretch": 98.5,
   "viewer3d": "HIMALAYAN",
   "official": "new-himalayan",
   "side": "royal-enfield-revamp/book-a-test-ride/desktop/himalayan-450.webp",
@@ -595,7 +769,28 @@
     "photo": "royal-enfield/motorcycles/himalayan/colors/new-studio-shots/mana-black/mana-black-000.webp"
    }
   ],
-  "stage": 1.08
+  "stage": 1.08,
+  "photos": [
+   {
+    "file": "royal-enfield/motorcycles/himalayan-450/gallery/desktop/gallery-1-1920x1080.jpeg",
+    "alt": "Himalayan 450 with luggage on a dusty mountain track"
+   },
+   {
+    "file": "royal-enfield/motorcycles/himalayan-450/gallery/desktop/gallery-2-1920x1080.jpeg",
+    "alt": "White Himalayan 450 on a gravel road in the evening"
+   },
+   {
+    "file": "royal-enfield/motorcycles/himalayan-450/gallery/desktop/gallery-3-1920x1080.jpeg",
+    "alt": "Black and gold Himalayan 450 with its headlamp on"
+   }
+  ],
+  "phone": {
+   "lines": [
+    "Himalayan",
+    "450"
+   ],
+   "stretch": 80.5
+  }
  },
  {
   "slug": "interceptor-650",
@@ -607,14 +802,14 @@
   "specs": {
    "engine": "648 cc twin",
    "power": "47.5 PS",
-   "torque": "52 Nm",
-   "gearbox": null,
-   "seat": null,
+   "torque": "52.3 Nm",
+   "gearbox": "6-speed",
+   "seat": 804,
    "weight": 218,
-   "tank": null,
+   "tank": 13.7,
    "clearance": 174
   },
-  "stretch": 94,
+  "stretch": 95.5,
   "viewer3d": "INTERCEPTOR 650",
   "official": "interceptor",
   "side": "royal-enfield-revamp/book-a-test-ride/desktop/interceptor.webp",
@@ -655,7 +850,28 @@
     "photo": "royal-enfield/india/motorcycles/interceptor/new/colours/studio-shots/mark-2/mark2_000.png"
    }
   ],
-  "stage": 1.03
+  "stage": 1.03,
+  "photos": [
+   {
+    "file": "royal-enfield/motorcycles/interceptor/banner/new/gallery/gallery-1.jpg",
+    "alt": "Black Interceptor 650 on a sea front"
+   },
+   {
+    "file": "royal-enfield/motorcycles/interceptor/banner/new/gallery/gallery-3.jpg",
+    "alt": "Dark green Interceptor 650 beside the sea"
+   },
+   {
+    "file": "royal-enfield/motorcycles/interceptor/banner/new/gallery/gallery-6.jpg",
+    "alt": "Red Interceptor 650 on a beach"
+   }
+  ],
+  "phone": {
+   "lines": [
+    "Interceptor",
+    "650"
+   ],
+   "stretch": 77
+  }
  },
  {
   "slug": "continental-gt-650",
@@ -674,7 +890,7 @@
    "tank": 12.5,
    "clearance": 174
   },
-  "stretch": 73.5,
+  "stretch": 75,
   "viewer3d": "CONTINENTAL GT",
   "official": "continental-gt",
   "side": "royal-enfield/motorcycles/continental-gt/revamp/navigation/navigation-bar-desktop-new.png",
@@ -708,7 +924,28 @@
     "photo": "royal-enfield/india/motorcycles/continental-gt/new/colours/studio-shots/apex-grey/new/apex_grey_0000.png"
    }
   ],
-  "stage": 1.03
+  "stage": 1.03,
+  "photos": [
+   {
+    "file": "royal-enfield/motorcycles/continental-gt/revamp/gallery/download/desk/gallery-1.jpg",
+    "alt": "Red Continental GT 650 riding through a tunnel"
+   },
+   {
+    "file": "royal-enfield/motorcycles/continental-gt/revamp/gallery/download/desk/gallery-2.jpg",
+    "alt": "Chrome Continental GT 650 with its rider"
+   },
+   {
+    "file": "royal-enfield/motorcycles/continental-gt/revamp/gallery/download/desk/gallery-4.jpg",
+    "alt": "Red Continental GT 650 in a red studio"
+   }
+  ],
+  "phone": {
+   "lines": [
+    "Continental",
+    "GT 650"
+   ],
+   "stretch": 73.5
+  }
  },
  {
   "slug": "classic-650",
@@ -737,7 +974,8 @@
     "name": "Black Chrome",
     "paint": "#2a2a2c",
     "wall": "#4c5357",
-    "photo": "royal-enfield/motorcycles/classic-650/colors/new/black-chrome/black-chrome1.png"
+    "photo": "royal-enfield/motorcycles/classic-650/colors/new/black-chrome/black-chrome1.png",
+    "front": 27
    },
    {
     "id": "vallam-red",
@@ -760,7 +998,28 @@
     "wall": "#0c605f",
     "photo": "royal-enfield/motorcycles/classic-650/colors/new/teal/teal1.png"
    }
-  ]
+  ],
+  "photos": [
+   {
+    "file": "royal-enfield/motorcycles/classic-650/gallery/desktop/royal-enfield-classic-650-1920x1080-1.jpg",
+    "alt": "Teal Classic 650 and its rider at night"
+   },
+   {
+    "file": "royal-enfield/motorcycles/classic-650/gallery/desktop/royal-enfield-classic-650-1920x1080-2.jpg",
+    "alt": "Classic 650 in an old workshop"
+   },
+   {
+    "file": "royal-enfield/motorcycles/classic-650/gallery/desktop/royal-enfield-classic-650-1920x1080-4.jpg",
+    "alt": "Classic 650 beside a wooden building"
+   }
+  ],
+  "phone": {
+   "lines": [
+    "Classic",
+    "650"
+   ],
+   "stretch": 120
+  }
  },
  {
   "slug": "bear-650",
@@ -774,10 +1033,10 @@
    "power": "47.4 PS",
    "torque": "56.5 Nm",
    "gearbox": "6-speed",
-   "seat": null,
+   "seat": 830,
    "weight": 216,
    "tank": 13.7,
-   "clearance": null
+   "clearance": 184
   },
   "stretch": 125,
   "viewer3d": "BEAR 650",
@@ -789,38 +1048,59 @@
     "name": "Two Four Nine",
     "paint": "#dfe1e1",
     "wall": "#2a6d55",
-    "photo": "royal-enfield/motorcycles/bear-650/rena/product-shots/white-249/white1.png"
+    "photo": "royal-enfield/motorcycles/bear-650/colors/product-shots/new/white/white1.png",
+    "front": 24
    },
    {
     "id": "petrol-green",
     "name": "Petrol Green",
     "paint": "#1f4d49",
     "wall": "#1e4d49",
-    "photo": "royal-enfield/motorcycles/bear-650/rena/product-shots/petrol-green/petrol-green1.png"
+    "photo": "royal-enfield/motorcycles/bear-650/colors/product-shots/new/petrol-green/petrol-green1.png"
    },
    {
     "id": "wild-honey",
     "name": "Wild Honey",
     "paint": "#d39a2c",
     "wall": "#6f4d00",
-    "photo": "royal-enfield/motorcycles/bear-650/rena/product-shots/wild-honey/wild-honey1.png"
+    "photo": "royal-enfield/motorcycles/bear-650/colors/product-shots/new/wild-honey/wild-honey1.png"
    },
    {
     "id": "boardwalk-white",
     "name": "Boardwalk White",
     "paint": "#e7e4da",
     "wall": "#4b5e67",
-    "photo": "royal-enfield/motorcycles/bear-650/rena/product-shots/boardwalk-white/boardwalk-white1.png"
+    "photo": "royal-enfield/motorcycles/bear-650/colors/product-shots/new/boardwalk-white/boardwalk-white1.png"
    },
    {
     "id": "golden-shadow",
     "name": "Golden Shadow",
     "paint": "#22211e",
     "wall": "#4d4138",
-    "photo": "royal-enfield/motorcycles/bear-650/rena/product-shots/golden-shadow-black/golden-shadow-black1.png"
+    "photo": "royal-enfield/motorcycles/bear-650/colors/product-shots/new/golden-shadow-black/golden-shadow-black1.png"
    }
   ],
-  "lead": "petrol-green"
+  "photos": [
+   {
+    "file": "royal-enfield/motorcycles/bear-650/gallery/new/desktop/gallery-1920x1080-6.jpg",
+    "alt": "Rider on a Bear 650 at sunset"
+   },
+   {
+    "file": "royal-enfield/motorcycles/bear-650/gallery/new/desktop/gallery-1920x1080-3.jpg",
+    "alt": "Headlamp and tank of the Bear 650"
+   },
+   {
+    "file": "royal-enfield/motorcycles/bear-650/gallery/new/desktop/gallery-1920x1080-5.jpg",
+    "alt": "Side panel of the Bear 650 with the number 249"
+   }
+  ],
+  "phone": {
+   "lines": [
+    "Bear",
+    "650"
+   ],
+   "stretch": 125
+  }
  },
  {
   "slug": "shotgun-650",
@@ -833,13 +1113,13 @@
    "engine": "648 cc twin",
    "power": "47 PS",
    "torque": "52.3 Nm",
-   "gearbox": null,
+   "gearbox": "6-speed",
    "seat": 795,
    "weight": 240,
    "tank": 13.8,
    "clearance": 140
   },
-  "stretch": 113,
+  "stretch": 115,
   "viewer3d": "SHOTGUN",
   "official": "shotgun-650",
   "side": "royal-enfield-revamp/book-a-test-ride/desktop/shotgun-650.webp",
@@ -872,7 +1152,28 @@
     "wall": "#434b53",
     "photo": "royal-enfield/shotgun-650/colors/sheet-metal-grey/metal-grey-000.png"
    }
-  ]
+  ],
+  "photos": [
+   {
+    "file": "royal-enfield/shotgun-650/gallery/new/1440x940/gallery-1440x940-2.jpg",
+    "alt": "Rider on a Shotgun 650 passing a blue wall"
+   },
+   {
+    "file": "royal-enfield/shotgun-650/gallery/new/1440x940/gallery-1440x940-5.jpg",
+    "alt": "Shotgun 650 in a city street at sunset"
+   },
+   {
+    "file": "royal-enfield/shotgun-650/gallery/new/1440x940/gallery-1440x940-8.jpg",
+    "alt": "Two people on a Shotgun 650 at speed"
+   }
+  ],
+  "phone": {
+   "lines": [
+    "Shotgun",
+    "650"
+   ],
+   "stretch": 103.5
+  }
  },
  {
   "slug": "super-meteor-650",
@@ -885,13 +1186,13 @@
    "engine": "648 cc twin",
    "power": "47 PS",
    "torque": "52.3 Nm",
-   "gearbox": null,
+   "gearbox": "6-speed",
    "seat": 740,
    "weight": 241,
    "tank": 15.7,
    "clearance": 135
   },
-  "stretch": 80.5,
+  "stretch": 82,
   "viewer3d": "SUPER METEOR 650",
   "official": "super-meteor-650",
   "side": "royal-enfield-revamp/book-a-test-ride/desktop/super-meteor-650.webp",
@@ -939,7 +1240,28 @@
     "photo": "royal-enfield/super-meteor-650/motorcycles/colors/studio-shots/astral-black/new/astral_black_000.webp"
    }
   ],
-  "stage": 1.09
+  "stage": 1.09,
+  "photos": [
+   {
+    "file": "royal-enfield/motorcycles/super-meteor-650/gallery/new/download/desktop/gallery-1920x1080-05.png",
+    "alt": "Red Super Meteor 650 on a country road"
+   },
+   {
+    "file": "royal-enfield/motorcycles/super-meteor-650/gallery/new/download/desktop/gallery-1920x1080-02.png",
+    "alt": "Super Meteor 650s in front of a mountain"
+   },
+   {
+    "file": "royal-enfield/motorcycles/super-meteor-650/gallery/new/download/desktop/gallery-1920x1080-06.png",
+    "alt": "Super Meteor 650 with a windscreen"
+   }
+  ],
+  "phone": {
+   "lines": [
+    "Super",
+    "Meteor 650"
+   ],
+   "stretch": 76
+  }
  },
  {
   "slug": "himalayan-750",
@@ -958,7 +1280,7 @@
    "tank": 17.8,
    "clearance": 205
   },
-  "stretch": 97,
+  "stretch": 98.5,
   "viewer3d": "HIMALAYAN 750",
   "official": "himalayan-750",
   "side": "royal-enfield/motorcycles/himalayan-750/siberia-white-home.png",
@@ -968,7 +1290,8 @@
     "name": "Siberia White",
     "paint": "#e6e6e1",
     "wall": "#566870",
-    "photo": "royal-enfield/motorcycles/himalayan-750/colours/product-shots/siberia-white/siberia-white1.png"
+    "photo": "royal-enfield/motorcycles/himalayan-750/colours/product-shots/siberia-white/siberia-white1.png",
+    "front": 30
    },
    {
     "id": "aztec-green",
@@ -998,7 +1321,28 @@
     "wall": "#4d4138",
     "photo": "royal-enfield/motorcycles/himalayan-750/colours/product-shots/tectonic-black/tectonic-black1.png"
    }
-  ]
+  ],
+  "photos": [
+   {
+    "file": "royal-enfield/motorcycles/himalayan-750/gallery/desktop/gallery-1.jpeg",
+    "alt": "Rider on a Himalayan 750 on a mountain road"
+   },
+   {
+    "file": "royal-enfield/motorcycles/himalayan-750/gallery/desktop/gallery-3-1440X680.jpg",
+    "alt": "Himalayan 750 with side boxes"
+   },
+   {
+    "file": "royal-enfield/motorcycles/himalayan-750/gallery/desktop/gallery-8-1440X680.jpg",
+    "alt": "Himalayan 750 in front of a pale mountain"
+   }
+  ],
+  "phone": {
+   "lines": [
+    "Himalayan",
+    "750"
+   ],
+   "stretch": 80.5
+  }
  },
  {
   "slug": "bullet-650",
@@ -1011,7 +1355,7 @@
    "engine": "648 cc twin",
    "power": "47 PS",
    "torque": "52.3 Nm",
-   "gearbox": null,
+   "gearbox": "6-speed",
    "seat": 800,
    "weight": 243,
    "tank": 14.8,
@@ -1036,6 +1380,27 @@
     "wall": "#4d4138",
     "photo": "royal-enfield/motorcycles/bullet-650/varients/cannon-black/canon-black1.png"
    }
-  ]
+  ],
+  "photos": [
+   {
+    "file": "royal-enfield/motorcycles/bullet-650/gallery/1920x1080/gallery1.jpg",
+    "alt": "Bullet 650 outside a red and white building"
+   },
+   {
+    "file": "royal-enfield/motorcycles/bullet-650/gallery/1920x1080/gallery3.jpg",
+    "alt": "Bullet 650 beside a brick wall"
+   },
+   {
+    "file": "royal-enfield/motorcycles/bullet-650/gallery/1920x1080/gallery5.jpg",
+    "alt": "Black Bullet 650 in front of a red wall"
+   }
+  ],
+  "phone": {
+   "lines": [
+    "Bullet",
+    "650"
+   ],
+   "stretch": 125
+  }
  }
 ]

@@ -7,6 +7,6 @@ dist/
 .DS_Store
 
 # Made during the build by scripts/pictures.mjs
-/public/bikes/
+/public/_astro/
 /public/_check/
 /src/data/pictures.json

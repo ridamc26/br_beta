@@ -1,0 +1,111 @@
+---
+import { sideOf } from "../lib/motorcycles";
+import type { Listed } from "../server/catalogue";
+import Picture from "./Picture.astro";
+
+const { all, current } = Astro.props as { all: Listed[]; current: string };
+---
+<nav class="strip" aria-label="All models" data-strip>
+  <ul>
+    {all.map((m) => (
+      <li>
+        <a href={m.slug === "classic-350" && Astro.url.pathname === "/" ? "/motorcycles/classic-350" : `/motorcycles/${m.slug}`} aria-current={m.slug === current ? "page" : undefined}>
+          <Picture of={sideOf(m)} alt="" sizes="126px" />
+          {m.name}
+        </a>
+      </li>
+    ))}
+  </ul>
+  <button type="button" data-by="-1" aria-label="Earlier models" hidden><svg width="11" height="18" aria-hidden="true"><path d="M9.5 1.5 2 9l7.5 7.5" fill="none" stroke="currentColor" stroke-width="2.2"></path></svg></button>
+  <button type="button" data-by="1" aria-label="More models" hidden><svg width="11" height="18" aria-hidden="true"><path d="M1.5 1.5 9 9l-7.5 7.5" fill="none" stroke="currentColor" stroke-width="2.2"></path></svg></button>
+</nav>
+
+<script>
+  for (const strip of document.querySelectorAll<HTMLElement>("[data-strip]")) {
+    const list = strip.querySelector("ul")!;
+    const now = list.querySelector<HTMLElement>("[aria-current]");
+    if (now) list.scrollLeft = now.offsetLeft - (list.clientWidth - now.offsetWidth) / 2;
+    const [back, on] = strip.querySelectorAll("button");
+    const update = () => {
+      back.hidden = list.scrollLeft < 8;
+      on.hidden = list.scrollLeft > list.scrollWidth - list.clientWidth - 8;
+    };
+    for (const b of [back, on]) b.addEventListener("click", () => list.scrollBy({ left: Number(b.dataset.by) * list.clientWidth * 0.8, behavior: "smooth" }));
+    list.addEventListener("scrollend", update);
+    list.addEventListener("scroll", update, { passive: true });
+    new ResizeObserver(update).observe(list);
+  }
+</script>
+
+<style>
+  .strip {
+    position: relative;
+    border-bottom: 1px solid var(--line);
+  }
+  ul {
+    position: relative;
+    display: flex;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: clamp(8px, 2.6vw, 36px);
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  ul::-webkit-scrollbar {
+    display: none;
+  }
+  li {
+    flex: 0 0 auto;
+  }
+  a {
+    display: block;
+    width: clamp(112px, 10.4vw, 150px);
+    padding: 14px 10px 12px;
+    border-bottom: 3px solid transparent;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  a[aria-current] {
+    border-color: var(--ink);
+  }
+  a :global(img) {
+    width: 100%;
+    height: clamp(56px, 5.3vw, 76px);
+    margin-bottom: 8px;
+    object-fit: contain;
+    object-position: bottom;
+  }
+  button {
+    display: none;
+  }
+  @media (hover: hover) {
+    a:hover {
+      background: var(--mist);
+    }
+    button {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      margin-top: -22px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    button:first-of-type {
+      right: auto;
+      left: 12px;
+    }
+  }
+</style>

@@ -3,7 +3,9 @@
 // Royal Enfield publishes 36 photos of each motorcycle in each colour, taken all
 // the way round. This script fetches them, stands every motorcycle on the same
 // turntable at the same size, works out in which order they turn, and saves
-// small files into public/bikes. The site then never waits for another server.
+// small files into public/_astro/bikes. The site then never waits for another
+// server, and browsers keep the files for a year because the names change when
+// the pictures do. It also prepares the photos of each model on the road.
 //
 //   node scripts/pictures.mjs            everything (used by the Vercel build)
 //   PICTURES_ONLY=classic-350,hunter-350 only these models
@@ -19,11 +21,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
-const VERSION = 3; // raise this to redo every picture
+const VERSION = 6; // raise this to redo every picture
 const root = fileURLToPath(new URL("..", import.meta.url));
 const HOST = process.env.PICTURES_HOST ?? "https://www.royalenfield.com/content/dam/";
 const CACHE = path.join(root, "node_modules/.cache/pictures");
-const OUT = path.join(root, "public/bikes");
+const FOLDER = "_astro/bikes";
+const OUT = path.join(root, "public", FOLDER);
 const CHECK = process.env.PICTURES_CHECK ? path.join(root, "public/_check") : null;
 const only = process.env.PICTURES_ONLY?.split(",");
 
@@ -36,7 +39,9 @@ const REST = 38; // resting view, in degrees from the side view towards the fron
 
 const models = JSON.parse(await readFile(path.join(root, "src/data/motorcycles.json"), "utf8")).filter((m) => !only || only.includes(m.slug));
 
-sharp.concurrency(2);
+const pagePhotos = JSON.parse(await readFile(path.join(root, "src/data/photos.json"), "utf8"));
+
+sharp.concurrency(1); // two colours are prepared side by side instead
 sharp.cache(false);
 
 /* ------------------------------------------------------------- helpers */
@@ -188,11 +193,11 @@ function lay(base, top, dx, dy) {
 /** Sets with a turntable already in them only need lining up. */
 async function alignDisc(img, disc, k) {
   const scale = (DISC.a * k) / disc.a;
-  const w = Math.round(img.w * scale), h = Math.round(img.h * scale);
-  const resized = Math.abs(scale - 1) < 0.004 ? img : await decode(await sharp(img.data, rawInput(img)).resize(w, h).png({ compressionLevel: 1 }).toBuffer());
-  const s = resized === img ? 1 : scale;
+  const same = Math.abs(scale - 1) < 0.004;
+  const fitted = same ? img : await resized(img, scale);
+  const s = same ? 1 : scale;
   const empty = { data: Buffer.alloc(Math.round(W * k) * Math.round(H * k) * 4), w: Math.round(W * k), h: Math.round(H * k) };
-  return lay(empty, resized, Math.round(DISC.cx * k - disc.cx * s), Math.round((DISC.cy + DISC.b) * k - 1 - disc.bottom * s));
+  return lay(empty, fitted, Math.round(DISC.cx * k - disc.cx * s), Math.round((DISC.cy + DISC.b) * k - 1 - disc.bottom * s));
 }
 
 /** Sets on a pale studio floor: take the floor away and stand the motorcycle on our turntable. */
@@ -214,6 +219,13 @@ async function standOnDisc(img, fit, k, table) {
   const base = { ...table, data: Buffer.from(table.data) };
   return lay(base, top, Math.round(DISC.cx * k - fit.axis * scale), Math.round(GROUND * k - fit.ground * scale));
 }
+
+/** Another size of a picture. Enlarged copies are sharpened a little for screens with fine pixels. */
+const resized = async (img, k, sharpen = false) => {
+  const job = sharp(img.data, rawInput(img)).resize(Math.round(img.w * k), Math.round(img.h * k), { kernel: "lanczos3" });
+  const { data, info } = await (sharpen ? job.sharpen({ sigma: 0.9, m1: 0.4, m2: 1.4 }) : job).raw().toBuffer({ resolveWithObject: true });
+  return { data, w: info.width, h: info.height };
+};
 
 /** Small grey copy used to compare views. */
 async function sketch(img) {
@@ -237,9 +249,9 @@ const alike = (a, b) => a.edge.reduce((sum, v, i) => sum + v * b.edge[i], 0);
 const change = (a, b) => a.grey.reduce((sum, v, i) => sum + Math.abs(v - b.grey[i]), 0) / a.grey.length;
 
 /** How wide the motorcycle is above the turntable, and how much bright headlamp it shows. */
-function shape(img) {
+function shape(img, k) {
   const { data, w } = img;
-  const floor = DISC.cy - DISC.b - 6;
+  const floor = Math.round((DISC.cy - DISC.b - 6) * k), half = Math.round(46 * k);
   let l = w, r = 0, lamp = 0, tail = 0;
   const cols = new Uint16Array(w);
   for (let y = 0; y < floor; y++)
@@ -251,7 +263,7 @@ function shape(img) {
     }
   const mid = (l + r) / 2;
   for (let y = 0; y < floor; y++)
-    for (let x = Math.round(mid - 46); x < mid + 46; x++) {
+    for (let x = Math.round(mid - half); x < mid + half; x++) {
       const i = (y * w + x) * 4;
       if (data[i + 3] < 200) continue;
       const hi = Math.max(data[i], data[i + 1], data[i + 2]), lo = Math.min(data[i], data[i + 1], data[i + 2]);
@@ -267,7 +279,7 @@ function shape(img) {
  * Royal Enfield's sets turn either way and in uneven steps, so equal angles here
  * mean equal visible change.
  */
-function turningOrder(views, ref) {
+function turningOrder(views, ref, hint) {
   const n = views.length, at = (i) => ((i % n) + n) % n;
   if (n < 12 || Math.max(...views.map((v) => change(v.sketch, views[0].sketch))) < 2.5) return null; // the same photo throughout
   const width = views.map((_, i) => (views[at(i - 1)].shape.width + 2 * views[i].shape.width + views[at(i + 1)].shape.width) / 4);
@@ -286,8 +298,13 @@ function turningOrder(views, ref) {
     if (face(other) > face(narrow)) [front, back] = [other, narrow];
     sure = Math.abs(face(other) - face(narrow)) / 1000;
   }
+  if (hint !== undefined) {
+    // Checked by eye: `hint` is the number of the photo that shows the front.
+    [front, back] = apart(narrow, hint) <= apart(other, hint) ? [narrow, other] : [other, narrow];
+    sure = 9;
+  }
   let start = 0;
-  if (ref) {
+  if (ref && hint === undefined) {
     const score = views.map((v) => alike(v.sketch, ref.side));
     const best = score.indexOf(Math.max(...score));
     if (score[0] < score[best] - 0.12) start = best;
@@ -326,7 +343,7 @@ function pack(list) {
 
 const references = new Map();
 
-async function prepareColour(model, colour, sheet) {
+async function prepareColour(model, colour) {
   const files = await Promise.all(Array.from({ length: 36 }, (_, i) => download(frameFile(colour.photo, i))));
   const have = files.map((file, i) => ({ file, i })).filter((x) => x.file);
   if (!have.length) return null;
@@ -334,25 +351,27 @@ async function prepareColour(model, colour, sheet) {
   const rim = rimColour(colour.paint);
   const first = await decode(have[0].file);
   const hasDisc = findDisc(first);
-  const table = hasDisc ? null : turntable(1, rim);
-  let fit = null, floorDisc = hasDisc;
+  // Large originals keep more detail in every view.
+  const k = !hasDisc && first.w >= 1400 ? 1.25 : 1;
+  const table = hasDisc ? null : turntable(k, rim);
+  let fit = null;
   if (!hasDisc) {
     const box = solidBox(first);
     fit = { top: box.t, ground: box.b, axis: first.w / 2, scale: (0.735 * W * (model.stage ?? 1.03)) / (box.r - box.l) };
   }
-  const build = async (buffer, k = 1) => {
+  const build = async (buffer, size, ring) => {
     const img = await decode(buffer);
-    return hasDisc ? alignDisc(img, floorDisc, k) : standOnDisc(img, fit, k, k === 1 ? table : turntable(k, rim));
+    return hasDisc ? alignDisc(img, hasDisc, size) : standOnDisc(img, fit, size, ring);
   };
 
   const views = [];
   for (const { file, i } of have) {
-    const img = await build(file);
-    views.push({ i, img, sketch: await sketch(img), shape: shape(img) });
+    const img = await build(file, k, table);
+    views.push({ i, file, img, sketch: await sketch(img), shape: shape(img, k) });
   }
 
   const ref = references.get(model.slug);
-  const turn = turningOrder(views, ref);
+  const turn = turningOrder(views, ref, colour.front);
   if (turn && !ref)
     references.set(model.slug, { side: views[turn.start].sketch, front: views[turn.front].sketch, back: views[turn.back].sketch });
 
@@ -360,20 +379,19 @@ async function prepareColour(model, colour, sheet) {
   const save = (name, ext, data) => {
     const file = `${name}.${hash(data)}.${ext}`;
     out.files[file] = data;
-    return `/bikes/${file}`;
+    return `/${FOLDER}/${file}`;
   };
   const avif = (img, quality, effort) => sharp(img.data, rawInput(img)).avif({ quality, effort }).toBuffer();
-  const webp = (img, quality) => sharp(img.data, rawInput(img)).webp({ quality, alphaQuality: 90, effort: 5 }).toBuffer();
+  const webp = (img, quality) => sharp(img.data, rawInput(img)).webp({ quality, alphaQuality: 90, effort: 4 }).toBuffer();
   const base = `${model.slug}/${colour.id}`;
 
   // The still picture
   const rest = turn ? turn.order.reduce((a, b) => (Math.abs(b.angle - REST) < Math.abs(a.angle - REST) ? b : a)) : { i: 0, angle: 0 };
   const still = views[rest.i];
-  out.info.still = [{ w: W, avif: save(base, "avif", await avif(still.img, 56, 5)), webp: save(base, "webp", await webp(still.img, 80)) }];
-  if (!hasDisc && first.w >= 1400) {
-    const big = await build(have[rest.i].file, 1.7);
-    out.info.still.push({ w: big.w, avif: save(`${base}-large`, "avif", await avif(big, 52, 5)), webp: save(`${base}-large`, "webp", await webp(big, 76)) });
-  }
+  const small = k === 1 ? still.img : await resized(still.img, 1 / k);
+  out.info.still = [{ w: W, avif: save(base, "avif", await avif(small, 56, 3)), webp: save(base, "webp", await webp(small, 80)) }];
+  const big = k > 1 ? await build(still.file, 1.7, turntable(1.7, rim)) : await resized(still.img, 1.5, true);
+  out.info.still.push({ w: big.w, avif: save(`${base}-large`, "avif", await avif(big, 52, 3)), webp: save(`${base}-large`, "webp", await webp(big, 76)) });
 
   // All the way round: a dozen views first, the ones in between second
   if (turn) {
@@ -382,7 +400,7 @@ async function prepareColour(model, colour, sheet) {
     const away = (o) => Math.abs(((o.angle - rest.angle + 540) % 360) - 180);
     const early = new Set(Array.from({ length: 12 }, (_, q) => (rest.angle + q * 30) % 360).map((want) => order.reduce((a, b) => (Math.abs(((b.angle - want + 540) % 360) - 180) < Math.abs(((a.angle - want + 540) % 360) - 180) ? b : a))));
     const list = [];
-    for (const [at, o] of order.entries()) list.push({ at, o, file: await avif(views[o.i].img, 46, 3) });
+    for (const [at, o] of order.entries()) list.push({ at, o, file: await avif(views[o.i].img, 47, 1) });
     const sorted = list.sort((a, b) => away(a.o) - away(b.o));
     out.info.turn = {
       angles: order.map((o) => o.angle),
@@ -394,7 +412,8 @@ async function prepareColour(model, colour, sheet) {
   }
   out.info.note = `${hasDisc ? "disc" : "floor"} ${first.w}x${first.h}, ${have.length} photos, ${turn ? `${turn.order.length} views, front ${views[turn.front].i}, back ${views[turn.back].i}, start ${views[turn.start].i}, ${turn.dir > 0 ? "forwards" : "backwards"}, sure ${turn.sure}` : "one view only"}`;
 
-  if (sheet) {
+  // A row of small views for checking by eye. It never reaches the website.
+  {
     const wanted = turn ? Array.from({ length: 11 }, (_, q) => (q ? (q - 1) * 36 : REST)) : [0];
     const cells = [];
     for (const [n, want] of wanted.entries()) {
@@ -414,15 +433,41 @@ async function prepareSide(model) {
   const img = await decode(buffer);
   const box = solidBox(img, 60);
   if (box.l < 0 || box.r <= box.l) return null;
-  const cut = sharp(img.data, rawInput(img)).extract({ left: box.l, top: box.t, width: box.r - box.l + 1, height: box.b - box.t + 1 });
-  const { data, info } = await cut.resize({ width: 640, withoutEnlargement: true }).raw().toBuffer({ resolveWithObject: true });
-  const input = { raw: { width: info.width, height: info.height, channels: 4 } };
-  const out = { files: {}, info: { w: info.width, h: info.height, note: `${img.w}x${img.h}` } };
-  for (const [ext, file] of [["avif", await sharp(data, input).avif({ quality: 58, effort: 6 }).toBuffer()], ["webp", await sharp(data, input).webp({ quality: 82, alphaQuality: 92, effort: 6 }).toBuffer()]]) {
-    const name = `${model.slug}/side.${hash(file)}.${ext}`;
-    out.files[name] = file;
-    out.info[ext] = `/bikes/${name}`;
+  const area = { left: box.l, top: box.t, width: box.r - box.l + 1, height: box.b - box.t + 1 };
+  const out = { files: {}, info: { w: 640, h: Math.round((640 * area.height) / area.width), sizes: [] } };
+  for (const w of [320, 640]) {
+    const cut = await sharp(img.data, rawInput(img)).extract(area).resize({ width: w }).raw().toBuffer({ resolveWithObject: true });
+    const input = { raw: { width: cut.info.width, height: cut.info.height, channels: 4 } };
+    const size = { w };
+    for (const [ext, file] of [["avif", await sharp(cut.data, input).avif({ quality: 56, effort: 5 }).toBuffer()], ["webp", await sharp(cut.data, input).webp({ quality: 80, alphaQuality: 90, effort: 5 }).toBuffer()]]) {
+      const name = `${model.slug}/side-${w}.${hash(file)}.${ext}`;
+      out.files[name] = file;
+      size[ext] = `/${FOLDER}/${name}`;
+    }
+    out.info.sizes.push(size);
   }
+  return out;
+}
+
+/** A photo of the motorcycle on the road, or of the workshop. */
+async function preparePhoto(id, file) {
+  const buffer = await download(file);
+  if (!buffer) return null;
+  const { width, height } = await sharp(buffer).metadata();
+  const out = { files: {}, info: { w: width, h: height, sizes: [] } };
+  const widths = [640, 1120, 1760].filter((w) => w < width * 1.05);
+  if (!widths.length) widths.push(width);
+  for (const w of widths) {
+    const small = sharp(buffer).resize({ width: Math.min(w, width) }).flatten({ background: "#ffffff" });
+    const size = { w: Math.min(w, width) };
+    for (const [ext, data] of [["avif", await small.clone().avif({ quality: 50, effort: 3 }).toBuffer()], ["webp", await small.clone().webp({ quality: 74, effort: 4 }).toBuffer()]]) {
+      const name = `${id}-${w}.${hash(data)}.${ext}`;
+      out.files[name] = data;
+      size[ext] = `/${FOLDER}/${name}`;
+    }
+    out.info.sizes.push(size);
+  }
+  out.files["row.png"] = await sharp(buffer).resize(620, 350, { fit: "cover" }).png().toBuffer();
   return out;
 }
 
@@ -433,15 +478,17 @@ async function prepareShare(model, still) {
   const bike = await sharp(still).resize(950).png().toBuffer();
   const file = await sharp(back).composite([{ input: bike, left: 125, top: 18 }]).jpeg({ quality: 80, mozjpeg: true }).toBuffer();
   const name = `${model.slug}/share.${hash(file)}.jpg`;
-  return { files: { [name]: file }, info: { src: `/bikes/${name}` } };
+  return { files: { [name]: file }, info: { src: `/${FOLDER}/${name}` } };
 }
 
 /* ----------------------------------------------------------------- run */
 
-async function remembered(key, make) {
-  const dir = path.join(CACHE, hash(`${VERSION} ${CHECK ? "check" : ""} ${key}`, 20));
+const place = (key) => path.join(CACHE, hash(`${VERSION} ${key}`, 20));
+
+async function remembered(key, make, again = false) {
+  const dir = place(key);
   const list = path.join(dir, "info.json");
-  if (existsSync(list)) {
+  if (existsSync(list) && !again) {
     const { info, names } = JSON.parse(await readFile(list, "utf8"));
     return { info, dir, names, old: true };
   }
@@ -463,26 +510,30 @@ async function publish(result) {
 }
 
 const began = Date.now();
-const pictures = {};
+const pictures = { models: {}, photos: {} };
 const rows = [];
+const shots = [];
 const working = limiter(2);
 let made = 0, kept = 0, missing = 0, bytes = 0;
 
 async function prepareModel(model) {
-  const entry = { side: null, share: null, colours: {} };
-  pictures[model.slug] = entry;
+  const entry = { side: null, share: null, photos: [], colours: {} };
+  pictures.models[model.slug] = entry;
   const side = await remembered(`side ${model.side}`, () => prepareSide(model));
   if (side) {
     await publish(side);
-    const { note, ...info } = side.info;
-    entry.side = info;
+    entry.side = side.info;
   } else console.warn(`  ${model.slug}: no side picture`);
 
-  // The colour that shows best which end is the front goes first, the others follow it.
-  const lead = model.lead ?? model.colours[0].id;
-  const colours = [...model.colours].sort((a, b) => (b.id === lead) - (a.id === lead));
-  for (const colour of colours) {
-    const result = await remembered(`${model.slug} ${model.stage} ${lead} ${JSON.stringify(colour)}`, () => prepareColour(model, colour, !!CHECK));
+  for (const [n, photo] of model.photos.entries()) entry.photos.push(await photoOf(`${model.slug}/photo-${n + 1}`, photo.file));
+
+  // The first colour shows which end is the front; the others are compared with it.
+  const [first] = model.colours;
+  const key = (colour) => `${model.slug} ${model.stage} ${first.id} ${first.front} ${JSON.stringify(colour)}`;
+  const work = model.colours.some((c) => !existsSync(path.join(place(key(c)), "info.json")));
+  for (const colour of model.colours) {
+    // If any colour is new, the first one is done again too, for the comparison.
+    const result = await remembered(key(colour), () => prepareColour(model, colour), work && colour === first);
     if (!result) {
       missing++;
       console.warn(`  ${model.slug} ${colour.id}: no photos, the page will use Royal Enfield's address`);
@@ -494,7 +545,7 @@ async function prepareModel(model) {
     bytes += size;
     entry.colours[colour.id] = info;
     console.log(`  ${model.slug} ${colour.id}: ${note}, ${Math.round(size / 1024)} KB${result.old ? " (kept)" : ""}`);
-    if (CHECK && existsSync(path.join(result.dir, "row.png"))) rows.push({ name: `${model.slug} ${colour.id}`, file: path.join(result.dir, "row.png") });
+    rows.push({ name: `${model.slug} ${colour.id}`, file: path.join(result.dir, "row.png") });
   }
   const hero = entry.colours[model.colours[0].id]?.still.at(-1);
   if (hero) {
@@ -504,11 +555,24 @@ async function prepareModel(model) {
   }
 }
 
-await Promise.all(models.map((m) => working(() => prepareModel(m))));
+async function photoOf(id, file) {
+  const result = await remembered(`photo ${id} ${file}`, () => preparePhoto(id, file));
+  if (!result) {
+    console.warn(`  no photo at ${file}, the page will do without it`);
+    return null;
+  }
+  result.old ? kept++ : made++;
+  await publish(result);
+  shots.push({ name: id, file: path.join(result.dir, "row.png") });
+  return result.info;
+}
 
-const target = path.join(root, "src/data/pictures.json");
-const sorted = Object.fromEntries(Object.keys(pictures).sort().map((k) => [k, pictures[k]]));
-await writeFile(target, JSON.stringify(sorted));
+await Promise.all([
+  ...models.map((m) => working(() => prepareModel(m))),
+  ...Object.entries(pagePhotos).map(([id, photo]) => working(async () => (pictures.photos[id] = await photoOf(`pages/${id}`, photo.file)))),
+]);
+
+await writeFile(path.join(root, "src/data/pictures.json"), JSON.stringify(pictures));
 
 if (CHECK) {
   await mkdir(CHECK, { recursive: true });
@@ -520,6 +584,15 @@ if (CHECK) {
       .jpeg({ quality: 78 })
       .toFile(path.join(CHECK, `sheet-${s + 1}.jpg`));
   }
+  shots.sort((a, b) => a.name.localeCompare(b.name));
+  for (let s = 0; s * 9 < shots.length; s++) {
+    const part = shots.slice(s * 9, s * 9 + 9);
+    await sharp({ create: { width: 1860, height: Math.ceil(part.length / 3) * 350, channels: 3, background: "#222" } })
+      .composite(part.map((r, n) => ({ input: r.file, left: (n % 3) * 620, top: Math.floor(n / 3) * 350 })))
+      .jpeg({ quality: 74 })
+      .toFile(path.join(CHECK, `photos-${s + 1}.jpg`));
+  }
+  await writeFile(path.join(CHECK, "photos.txt"), shots.map((r, n) => `${Math.floor(n / 9) + 1}.${(n % 9) + 1} ${r.name}`).join("\n"));
   await writeFile(path.join(CHECK, "rows.txt"), rows.map((r, n) => `${Math.floor(n / 12) + 1}.${(n % 12) + 1} ${r.name}`).join("\n"));
 }
 
