@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.vercel/
+.env*
+!.env.example
+.DS_Store
+
+# Made during the build by scripts/pictures.mjs
+/public/bikes/
+/public/_check/
+/src/data/pictures.json

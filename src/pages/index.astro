@@ -1,0 +1,4 @@
+---
+const sheets = Array.from({ length: 8 }, (_, i) => i + 1);
+---
+<html lang="en"><body style="margin:0;background:#222">{sheets.map((n) => <img src={`/_check/sheet-${n}.jpg`} style="display:block;width:100%" />)}<pre id="t" style="color:#fff">{new Date().toISOString()} {process.env.VERCEL_REGION}</pre></body></html>

@@ -1,0 +1,1041 @@
+[
+ {
+  "slug": "hunter-350",
+  "name": "Hunter 350",
+  "type": "Roadster",
+  "cc": 350,
+  "price": 137000,
+  "text": "The lightest Royal Enfield, at 181 kg. Easy to handle in traffic and a good first motorcycle.",
+  "specs": {
+   "engine": "349 cc single",
+   "power": "20.2 bhp",
+   "torque": "27 Nm",
+   "gearbox": "5-speed",
+   "seat": 790,
+   "weight": 181,
+   "tank": 13,
+   "clearance": 160
+  },
+  "stretch": 125,
+  "viewer3d": "HUNTER 350",
+  "official": "hunter-350",
+  "side": "royal-enfield-revamp/book-a-test-ride/desktop/hunter-350.webp",
+  "colours": [
+   {
+    "id": "tokyo-black",
+    "name": "Tokyo Black",
+    "paint": "#202124",
+    "wall": "#8f1f22",
+    "photo": "royal-enfield/motorcycles/hunter/colors/tokyo-black/tokyo-black1.png"
+   },
+   {
+    "id": "rebel-blue",
+    "name": "Rebel Blue",
+    "paint": "#1f4fa0",
+    "wall": "#22509d",
+    "photo": "royal-enfield/motorcycles/hunter/colors/rebel-blue/rebel-blue1.png"
+   },
+   {
+    "id": "london-red",
+    "name": "London Red",
+    "paint": "#a81e22",
+    "wall": "#902c2a",
+    "photo": "royal-enfield/motorcycles/hunter/colors/london-red/london-red1.png"
+   },
+   {
+    "id": "rio-white",
+    "name": "Rio White",
+    "paint": "#e8e7e2",
+    "wall": "#4b5e67",
+    "photo": "royal-enfield/motorcycles/hunter/colors/rio-white-new/rio-white1.png"
+   },
+   {
+    "id": "dapper-grey",
+    "name": "Dapper Grey",
+    "paint": "#8d9293",
+    "wall": "#434b53",
+    "photo": "royal-enfield/motorcycles/hunter/colors/dapper-grey/dappergrey1.png"
+   },
+   {
+    "id": "graphite-grey",
+    "name": "Graphite Grey",
+    "paint": "#4c4f52",
+    "wall": "#434b53",
+    "photo": "royal-enfield/motorcycles/hunter/colors/graphite-grey/graphite-grey1.png"
+   },
+   {
+    "id": "factory-black",
+    "name": "Factory Black",
+    "paint": "#121314",
+    "wall": "#4d4138",
+    "photo": "royal-enfield/motorcycles/hunter/colors/factory-black/factory-black1.png"
+   }
+  ]
+ },
+ {
+  "slug": "bullet-350",
+  "name": "Bullet 350",
+  "type": "Classic",
+  "cc": 350,
+  "price": 166000,
+  "text": "The oldest name in the range. A one-piece seat, a traditional shape and the same easy 349 cc engine as the Classic.",
+  "specs": {
+   "engine": "349 cc single",
+   "power": null,
+   "torque": null,
+   "gearbox": null,
+   "seat": 805,
+   "weight": null,
+   "tank": 13,
+   "clearance": null
+  },
+  "stretch": 125,
+  "viewer3d": "BULLET 350",
+  "official": "bullet-350",
+  "side": "royal-enfield-revamp/book-a-test-ride/desktop/bullet-350.webp",
+  "colours": [
+   {
+    "id": "black-gold",
+    "name": "Black Gold",
+    "paint": "#1a1a1a",
+    "wall": "#5d4a2a",
+    "photo": "royal-enfield/bullet/colours/black-gold/black-gold-000.webp"
+   },
+   {
+    "id": "standard-maroon",
+    "name": "Standard Maroon",
+    "paint": "#5a1419",
+    "wall": "#5b1318",
+    "photo": "royal-enfield/bullet/colours/standard-maroon/standard-maroon-000.webp"
+   },
+   {
+    "id": "standard-black",
+    "name": "Standard Black",
+    "paint": "#101112",
+    "wall": "#4d4138",
+    "photo": "royal-enfield/bullet/colours/the-standard-black/the-standard-black-0000.webp"
+   },
+   {
+    "id": "military-black",
+    "name": "Military Black",
+    "paint": "#232526",
+    "wall": "#4d4138",
+    "photo": "royal-enfield/bullet/colours/military-black/military-black-000.webp"
+   },
+   {
+    "id": "battalion-black",
+    "name": "Battalion Black",
+    "paint": "#2a2b29",
+    "wall": "#4d4138",
+    "photo": "royal-enfield/bullet/colours/new-battalion-black/battalion-black-000.png"
+   }
+  ],
+  "stage": 1.02
+ },
+ {
+  "slug": "classic-350",
+  "name": "Classic 350",
+  "type": "Classic",
+  "cc": 350,
+  "price": 188000,
+  "text": "The best-known Royal Enfield. You sit upright and comfortable, and the 349 cc engine suits daily riding as well as weekend trips.",
+  "specs": {
+   "engine": "349 cc single",
+   "power": "20.2 bhp",
+   "torque": "27 Nm",
+   "gearbox": "5-speed",
+   "seat": 805,
+   "weight": 195,
+   "tank": 13,
+   "clearance": 170
+  },
+  "stretch": 125,
+  "viewer3d": "CLASSIC 350",
+  "official": "classic-350",
+  "side": "royal-enfield-revamp/book-a-test-ride/desktop/classic-350.webp",
+  "colours": [
+   {
+    "id": "emerald",
+    "name": "Emerald",
+    "paint": "#12483a",
+    "wall": "#0f4245",
+    "photo": "royal-enfield/motorcycles/new-classic-350/revamp/colors/emerald/emerald1.png"
+   },
+   {
+    "id": "redditch-red",
+    "name": "Redditch Red",
+    "paint": "#a3161b",
+    "wall": "#902c29",
+    "photo": "royal-enfield/motorcycles/new-classic-350/revamp/colors/redditch-red/redditch-red1.png"
+   },
+   {
+    "id": "signature-white",
+    "name": "Signature White",
+    "paint": "#e9e6dc",
+    "wall": "#5f6a6c",
+    "photo": "royal-enfield/motorcycles/new-classic-350/revamp/colors/signature-white/signature-white1.png"
+   },
+   {
+    "id": "stealth-black",
+    "name": "Stealth Black",
+    "paint": "#1b1c1e",
+    "wall": "#3f4448",
+    "photo": "royal-enfield/motorcycles/new-classic-350/revamp/colors/stealth-black/stealth-black1.png"
+   },
+   {
+    "id": "gun-grey",
+    "name": "Gun Grey",
+    "paint": "#55585a",
+    "wall": "#434b53",
+    "photo": "royal-enfield/motorcycles/new-classic-350/revamp/colors/gun-grey/gun-grey1.png"
+   },
+   {
+    "id": "gorkha-green",
+    "name": "Gorkha Green",
+    "paint": "#3f4a35",
+    "wall": "#3e4b31",
+    "photo": "royal-enfield/motorcycles/new-classic-350/revamp/colors/gorkha-edition/gorkha-edition1.png"
+   },
+   {
+    "id": "commando-sand",
+    "name": "Commando Sand",
+    "paint": "#b09b74",
+    "wall": "#7a6643",
+    "photo": "royal-enfield/motorcycles/new-classic-350/revamp/colors/cammando-sand/cammando-sand1.png"
+   },
+   {
+    "id": "medallion-bronze",
+    "name": "Medallion Bronze",
+    "paint": "#6d4a2c",
+    "wall": "#6d4a2b",
+    "photo": "royal-enfield/motorcycles/new-classic-350/revamp/colors/medallion-bronze/medallion-bronze1.png"
+   },
+   {
+    "id": "madras-red",
+    "name": "Madras Red",
+    "paint": "#7d1a1c",
+    "wall": "#7d191b",
+    "photo": "royal-enfield/motorcycles/new-classic-350/revamp/colors/madras-red/madras-red1.png"
+   }
+  ],
+  "stage": 1.04
+ },
+ {
+  "slug": "meteor-350",
+  "name": "Meteor 350",
+  "type": "Cruiser",
+  "cc": 350,
+  "price": 201000,
+  "text": "An easy cruiser with a low seat and your feet forward. Comfortable on long rides, even if you are new to motorcycles.",
+  "specs": {
+   "engine": "349 cc single",
+   "power": "20.2 bhp",
+   "torque": "27 Nm",
+   "gearbox": "5-speed",
+   "seat": 765,
+   "weight": 191,
+   "tank": 15,
+   "clearance": 170
+  },
+  "stretch": 125,
+  "viewer3d": "METEOR 350",
+  "official": "meteor",
+  "side": "royal-enfield-revamp/motorcycles/header/meteor-350-black-header.webp",
+  "colours": [
+   {
+    "id": "fireball-orange",
+    "name": "Fireball Orange",
+    "paint": "#d4591d",
+    "wall": "#8d3300",
+    "photo": "royal-enfield/motorcycles/meteor/product-shots/fireball-orange/fireball-orange1.png"
+   },
+   {
+    "id": "aurora-petrol-green",
+    "name": "Aurora Petrol Green",
+    "paint": "#1f4a45",
+    "wall": "#1e4a45",
+    "photo": "royal-enfield/motorcycles/meteor/product-shots/aurora-petrol-green/aurora-petrol-green1.png"
+   },
+   {
+    "id": "aurora-passion-red",
+    "name": "Aurora Passion Red",
+    "paint": "#8f1a20",
+    "wall": "#892526",
+    "photo": "royal-enfield/motorcycles/meteor/product-shots/aurora-passion-red/aurora-passion-red1.png"
+   },
+   {
+    "id": "stellar-marine-blue",
+    "name": "Stellar Marine Blue",
+    "paint": "#24405f",
+    "wall": "#234060",
+    "photo": "royal-enfield/motorcycles/meteor/product-shots/stellar-marine-blue/stellar-marine-blue1.png"
+   },
+   {
+    "id": "stellar-gun-grey",
+    "name": "Stellar Gun Grey",
+    "paint": "#54585b",
+    "wall": "#434b53",
+    "photo": "royal-enfield/motorcycles/meteor/product-shots/stellar-gungrey/stellar-gungrey1.png"
+   },
+   {
+    "id": "fireball-nardo-grey",
+    "name": "Fireball Nardo Grey",
+    "paint": "#8b9091",
+    "wall": "#434b53",
+    "photo": "royal-enfield/motorcycles/meteor/product-shots/fireball-nardo-grey/fireball-nardo-grey1.png"
+   },
+   {
+    "id": "supernova-halcyon-black",
+    "name": "Supernova Halcyon Black",
+    "paint": "#17181a",
+    "wall": "#4d4138",
+    "photo": "royal-enfield/motorcycles/meteor/product-shots/supernova-halycon-black/supernova-halycon-black1.png"
+   }
+  ]
+ },
+ {
+  "slug": "scram-440",
+  "name": "Scram 440",
+  "type": "Scrambler",
+  "cc": 440,
+  "price": 224000,
+  "text": "At home in town and on rough tracks. A 443 cc engine, 200 mm of ground clearance and an upright riding position.",
+  "specs": {
+   "engine": "443 cc single",
+   "power": "25.4 bhp",
+   "torque": "34 Nm",
+   "gearbox": null,
+   "seat": 795,
+   "weight": 196,
+   "tank": 15,
+   "clearance": 200
+  },
+  "stretch": 125,
+  "viewer3d": null,
+  "official": "scram-440",
+  "side": "royal-enfield-revamp/motorcycles/home/webp/scram-440-new-home.webp",
+  "colours": [
+   {
+    "id": "trail-green",
+    "name": "Trail Green",
+    "paint": "#516b46",
+    "wall": "#435c37",
+    "photo": "royal-enfield/motorcycles/scram-440/colours/product-shots/new/trail-green/trail-green1.png"
+   },
+   {
+    "id": "flash-blue",
+    "name": "Flash Blue",
+    "paint": "#2b5fb0",
+    "wall": "#20519d",
+    "photo": "royal-enfield/motorcycles/scram-440/colours/product-shots/new/flash-blue/flash-blue1.png"
+   },
+   {
+    "id": "flash-teal",
+    "name": "Flash Teal",
+    "paint": "#23807b",
+    "wall": "#04615d",
+    "photo": "royal-enfield/motorcycles/scram-440/colours/product-shots/new/falsh-teal/flash-teal1.png"
+   },
+   {
+    "id": "trail-blue",
+    "name": "Trail Blue",
+    "paint": "#38587f",
+    "wall": "#35567d",
+    "photo": "royal-enfield/motorcycles/scram-440/colours/product-shots/new/trail-blue/trail-blue1.png"
+   },
+   {
+    "id": "flash-grey",
+    "name": "Flash Grey",
+    "paint": "#7f8486",
+    "wall": "#434b53",
+    "photo": "royal-enfield/motorcycles/scram-440/colours/product-shots/new/flash-grey/flash-grey1.png"
+   }
+  ]
+ },
+ {
+  "slug": "goan-classic-350",
+  "name": "Goan Classic 350",
+  "type": "Classic",
+  "cc": 350,
+  "price": 227000,
+  "text": "A bobber version of the Classic, with a low seat, high handlebar, white-wall tyres and bright colours.",
+  "specs": {
+   "engine": "349 cc single",
+   "power": "20.2 bhp",
+   "torque": "27 Nm",
+   "gearbox": null,
+   "seat": 750,
+   "weight": 197,
+   "tank": 13,
+   "clearance": 170
+  },
+  "stretch": 82,
+  "viewer3d": "GOAN CLASSIC 350",
+  "official": "goan-classic-350",
+  "side": "royal-enfield-revamp/book-a-test-ride/desktop/goan-classic-350.webp",
+  "colours": [
+   {
+    "id": "trip-teal",
+    "name": "Trip Teal",
+    "paint": "#1f7f80",
+    "wall": "#b8451b",
+    "photo": "royal-enfield/motorcycles/goan-classic-350/colours/360-view/trip-teal/trip-teal1.png"
+   },
+   {
+    "id": "rave-red",
+    "name": "Rave Red",
+    "paint": "#b3201f",
+    "wall": "#902d27",
+    "photo": "royal-enfield/motorcycles/goan-classic-350/colours/360-view/rave-red/rave-red1.png"
+   },
+   {
+    "id": "purple-haze",
+    "name": "Purple Haze",
+    "paint": "#4b3a6e",
+    "wall": "#4b3a6f",
+    "photo": "royal-enfield/motorcycles/goan-classic-350/colours/360-view/purple-haze/purple-haze1.png"
+   },
+   {
+    "id": "shack-black",
+    "name": "Shack Black",
+    "paint": "#1c1c1e",
+    "wall": "#4d4138",
+    "photo": "royal-enfield/motorcycles/goan-classic-350/colours/360-view/shack-black/shack-black1.png"
+   }
+  ]
+ },
+ {
+  "slug": "himalayan-440",
+  "name": "Himalayan 440",
+  "type": "Adventure",
+  "cc": 440,
+  "price": 229000,
+  "text": "A simpler Himalayan with a 443 cc engine and an 800 mm seat. Made for broken roads and long days.",
+  "specs": {
+   "engine": "443 cc single",
+   "power": "25.4 bhp",
+   "torque": "34 Nm",
+   "gearbox": "6-speed",
+   "seat": 800,
+   "weight": 199,
+   "tank": 15,
+   "clearance": 220
+  },
+  "stretch": 97,
+  "viewer3d": "HIMALAYAN 440",
+  "official": "himalayan-440",
+  "side": "revamp-dam/new/motorcycles/himalayan-440/mustang-brown-nav.webp",
+  "colours": [
+   {
+    "id": "mustang-brown",
+    "name": "Mustang Brown",
+    "paint": "#7a5434",
+    "wall": "#704a29",
+    "photo": "royal-enfield/motorcycles/himalayan-440/colour/360-images/mustang-brown/mustang-brown1.png"
+   },
+   {
+    "id": "sela-black",
+    "name": "Sela Black",
+    "paint": "#1c1d1f",
+    "wall": "#4d4138",
+    "photo": "royal-enfield/motorcycles/himalayan-440/colour/360-images/sela-black/sela-black1.png"
+   },
+   {
+    "id": "nelong-white",
+    "name": "Nelong White",
+    "paint": "#e4e5e2",
+    "wall": "#4b5e67",
+    "photo": "royal-enfield/motorcycles/himalayan-440/colour/360-images/nelong-white/nelong-white1.png"
+   }
+  ],
+  "stage": 1.06
+ },
+ {
+  "slug": "guerrilla-450",
+  "name": "Guerrilla 450",
+  "type": "Roadster",
+  "cc": 450,
+  "price": 259000,
+  "text": "A modern roadster with a liquid-cooled 452 cc engine that makes 40 PS. Quick, light and good on winding roads.",
+  "specs": {
+   "engine": "452 cc single, liquid-cooled",
+   "power": "40 PS",
+   "torque": "40 Nm",
+   "gearbox": "6-speed",
+   "seat": 780,
+   "weight": 185,
+   "tank": 11,
+   "clearance": null
+  },
+  "stretch": 113,
+  "viewer3d": "GUERRILLA",
+  "official": "guerrilla-450",
+  "side": "royal-enfield/motorcycles/guerrilla-450/new/home/motorcycle-navigation-red.png",
+  "colours": [
+   {
+    "id": "apex-red",
+    "name": "Apex Red",
+    "paint": "#c01f22",
+    "wall": "#a01f22",
+    "photo": "royal-enfield/motorcycles/guerrilla-450/new/product-shots/apex-red/apex-red1.png"
+   },
+   {
+    "id": "brava-blue",
+    "name": "Brava Blue",
+    "paint": "#2358b8",
+    "wall": "#25509d",
+    "photo": "royal-enfield/motorcycles/guerrilla-450/new/product-shots/brava-blue/brava-blue1.png"
+   },
+   {
+    "id": "apex-green",
+    "name": "Apex Green",
+    "paint": "#2f6b45",
+    "wall": "#24623c",
+    "photo": "royal-enfield/motorcycles/guerrilla-450/new/product-shots/apex-green/apex-green1.png"
+   },
+   {
+    "id": "twilight-blue",
+    "name": "Twilight Blue",
+    "paint": "#26364f",
+    "wall": "#26364f",
+    "photo": "royal-enfield/motorcycles/guerrilla-450/new/product-shots/twilight_blue/twilight-blue1.png"
+   },
+   {
+    "id": "apex-grey",
+    "name": "Apex Grey",
+    "paint": "#7d8285",
+    "wall": "#434b53",
+    "photo": "royal-enfield/motorcycles/guerrilla-450/new/product-shots/apex-grey/apex-grey1.png"
+   },
+   {
+    "id": "shadow-ash",
+    "name": "Shadow Ash",
+    "paint": "#5b6158",
+    "wall": "#434b53",
+    "photo": "royal-enfield/motorcycles/guerrilla-450/new/product-shots/shadow-ash/shadow-ash1.png"
+   },
+   {
+    "id": "peix-bronze",
+    "name": "Peix Bronze",
+    "paint": "#8a6a46",
+    "wall": "#6c4d28",
+    "photo": "royal-enfield/motorcycles/guerrilla-450/new/product-shots/peix-bronze/peix-bronze1.png"
+   },
+   {
+    "id": "smoke-silver",
+    "name": "Smoke Silver",
+    "paint": "#c3c6c6",
+    "wall": "#4b5e67",
+    "photo": "royal-enfield/motorcycles/guerrilla-450/new/product-shots/smoke-silver/smoke-silver1.png"
+   }
+  ]
+ },
+ {
+  "slug": "himalayan-450",
+  "name": "Himalayan 450",
+  "type": "Adventure",
+  "cc": 450,
+  "price": 308000,
+  "text": "Made for long trips and bad roads. A liquid-cooled 452 cc engine and 230 mm of ground clearance.",
+  "specs": {
+   "engine": "452 cc single, liquid-cooled",
+   "power": "40 PS",
+   "torque": "40 Nm",
+   "gearbox": "6-speed",
+   "seat": 825,
+   "weight": 196,
+   "tank": 17,
+   "clearance": 230
+  },
+  "stretch": 97,
+  "viewer3d": "HIMALAYAN",
+  "official": "new-himalayan",
+  "side": "royal-enfield-revamp/book-a-test-ride/desktop/himalayan-450.webp",
+  "colours": [
+   {
+    "id": "hanle-black",
+    "name": "Hanle Black",
+    "paint": "#191a1b",
+    "wall": "#7b5a26",
+    "photo": "royal-enfield/motorcycles/himalayan/colors/new-studio-shots/hanle-black-tubeless/hanle-black-tubeless-000.webp"
+   },
+   {
+    "id": "kamet-white",
+    "name": "Kamet White",
+    "paint": "#e3e4e0",
+    "wall": "#4b5e67",
+    "photo": "royal-enfield/motorcycles/himalayan/colors/new-studio-shots/kamet-white/kamet-white-000.webp"
+   },
+   {
+    "id": "kaza-brown",
+    "name": "Kaza Brown",
+    "paint": "#7b6249",
+    "wall": "#674e35",
+    "photo": "royal-enfield/motorcycles/himalayan/colors/new-studio-shots/kaza-brown/kaza-brown-000.webp"
+   },
+   {
+    "id": "slate-poppy-blue",
+    "name": "Slate Poppy Blue",
+    "paint": "#3e6a92",
+    "wall": "#2a577f",
+    "photo": "royal-enfield/motorcycles/himalayan/colors/new-studio-shots/slate-poppy-blue/slate-poppy-blue-000.webp"
+   },
+   {
+    "id": "slate-himalayan-salt",
+    "name": "Slate Himalayan Salt",
+    "paint": "#c89a8d",
+    "wall": "#71483c",
+    "photo": "royal-enfield/motorcycles/himalayan/colors/new-studio-shots/slate-poppy-salt/slate-salt-000.webp"
+   },
+   {
+    "id": "mana-black",
+    "name": "Mana Black",
+    "paint": "#26282a",
+    "wall": "#4d4138",
+    "photo": "royal-enfield/motorcycles/himalayan/colors/new-studio-shots/mana-black/mana-black-000.webp"
+   }
+  ],
+  "stage": 1.08
+ },
+ {
+  "slug": "interceptor-650",
+  "name": "Interceptor 650",
+  "type": "Roadster",
+  "cc": 650,
+  "price": 337000,
+  "text": "A comfortable all-rounder with a smooth 648 cc twin engine. Relaxed on the highway and easy in town.",
+  "specs": {
+   "engine": "648 cc twin",
+   "power": "47.5 PS",
+   "torque": "52 Nm",
+   "gearbox": null,
+   "seat": null,
+   "weight": 218,
+   "tank": null,
+   "clearance": 174
+  },
+  "stretch": 94,
+  "viewer3d": "INTERCEPTOR 650",
+  "official": "interceptor",
+  "side": "royal-enfield-revamp/book-a-test-ride/desktop/interceptor.webp",
+  "colours": [
+   {
+    "id": "canyon-red",
+    "name": "Canyon Red",
+    "paint": "#8f1f1d",
+    "wall": "#8a2723",
+    "photo": "royal-enfield/india/motorcycles/interceptor/new/colours/studio-shots/canyon-red/canyon_red_000.png"
+   },
+   {
+    "id": "cali-green",
+    "name": "Cali Green",
+    "paint": "#244b36",
+    "wall": "#234b36",
+    "photo": "royal-enfield/india/motorcycles/interceptor/new/colours/studio-shots/cali-green/cali_green_000.png"
+   },
+   {
+    "id": "sunset-strip",
+    "name": "Sunset Strip",
+    "paint": "#c4722b",
+    "wall": "#7f4201",
+    "photo": "royal-enfield/india/motorcycles/interceptor/new/colours/studio-shots/sunset-strip/sunset_strip_000.png"
+   },
+   {
+    "id": "black-ray",
+    "name": "Black Ray",
+    "paint": "#1a1b1d",
+    "wall": "#4d4138",
+    "photo": "royal-enfield/india/motorcycles/interceptor/new/colours/studio-shots/black-ray/black_ray_000.png"
+   },
+   {
+    "id": "mark-two",
+    "name": "Mark Two",
+    "paint": "#c9cccc",
+    "wall": "#4b5e67",
+    "photo": "royal-enfield/india/motorcycles/interceptor/new/colours/studio-shots/mark-2/mark2_000.png"
+   }
+  ],
+  "stage": 1.03
+ },
+ {
+  "slug": "continental-gt-650",
+  "name": "Continental GT 650",
+  "type": "Café racer",
+  "cc": 650,
+  "price": 358000,
+  "text": "A café racer with low handlebars and a sporty riding position. It has the same 648 cc twin engine as the Interceptor.",
+  "specs": {
+   "engine": "648 cc twin",
+   "power": "47.5 PS",
+   "torque": "52.3 Nm",
+   "gearbox": "6-speed",
+   "seat": 804,
+   "weight": 214,
+   "tank": 12.5,
+   "clearance": 174
+  },
+  "stretch": 73.5,
+  "viewer3d": "CONTINENTAL GT",
+  "official": "continental-gt",
+  "side": "royal-enfield/motorcycles/continental-gt/revamp/navigation/navigation-bar-desktop-new.png",
+  "colours": [
+   {
+    "id": "british-racing-green",
+    "name": "British Racing Green",
+    "paint": "#1d4633",
+    "wall": "#1c4633",
+    "photo": "royal-enfield/india/motorcycles/continental-gt/new/colours/studio-shots/british-racing-green/new/british_racing_green_0000.png"
+   },
+   {
+    "id": "rocker-red",
+    "name": "Rocker Red",
+    "paint": "#a51c20",
+    "wall": "#902c29",
+    "photo": "royal-enfield/india/motorcycles/continental-gt/new/colours/studio-shots/rocker-red/new/rocker_red_0000.png"
+   },
+   {
+    "id": "mr-clean",
+    "name": "Mr Clean",
+    "paint": "#c9cdcf",
+    "wall": "#4b5e67",
+    "photo": "royal-enfield/india/motorcycles/continental-gt/new/colours/studio-shots/mr-clean/new/mr_clean_0000.png"
+   },
+   {
+    "id": "apex-grey",
+    "name": "Apex Grey",
+    "paint": "#64696c",
+    "wall": "#434b53",
+    "photo": "royal-enfield/india/motorcycles/continental-gt/new/colours/studio-shots/apex-grey/new/apex_grey_0000.png"
+   }
+  ],
+  "stage": 1.03
+ },
+ {
+  "slug": "classic-650",
+  "name": "Classic 650",
+  "type": "Classic",
+  "cc": 650,
+  "price": 367000,
+  "text": "The Classic shape with a 648 cc twin engine. More power for the highway, with the same relaxed riding position.",
+  "specs": {
+   "engine": "648 cc twin",
+   "power": "47 PS",
+   "torque": "52.3 Nm",
+   "gearbox": "6-speed",
+   "seat": 800,
+   "weight": 243,
+   "tank": 14.8,
+   "clearance": 154
+  },
+  "stretch": 125,
+  "viewer3d": "CLASSIC 650",
+  "official": "classic-650",
+  "side": "royal-enfield-revamp/book-a-test-ride/desktop/classic-650.webp",
+  "colours": [
+   {
+    "id": "black-chrome",
+    "name": "Black Chrome",
+    "paint": "#2a2a2c",
+    "wall": "#4c5357",
+    "photo": "royal-enfield/motorcycles/classic-650/colors/new/black-chrome/black-chrome1.png"
+   },
+   {
+    "id": "vallam-red",
+    "name": "Vallam Red",
+    "paint": "#8a1a1c",
+    "wall": "#862221",
+    "photo": "royal-enfield/motorcycles/classic-650/colors/new/vallam-red/vallum-red1.png"
+   },
+   {
+    "id": "bruntingthorpe-blue",
+    "name": "Bruntingthorpe Blue",
+    "paint": "#5f86a5",
+    "wall": "#315875",
+    "photo": "royal-enfield/motorcycles/classic-650/colors/new/bruntingthorpe-blue/bruntingthorpe-blue1.png"
+   },
+   {
+    "id": "teal",
+    "name": "Teal",
+    "paint": "#1f6a68",
+    "wall": "#0c605f",
+    "photo": "royal-enfield/motorcycles/classic-650/colors/new/teal/teal1.png"
+   }
+  ]
+ },
+ {
+  "slug": "bear-650",
+  "name": "Bear 650",
+  "type": "Scrambler",
+  "cc": 650,
+  "price": 378000,
+  "text": "A scrambler with wide handlebars and chunky tyres. Its 648 cc twin pulls harder than the other 650s, with 56.5 Nm.",
+  "specs": {
+   "engine": "648 cc twin",
+   "power": "47.4 PS",
+   "torque": "56.5 Nm",
+   "gearbox": "6-speed",
+   "seat": null,
+   "weight": 216,
+   "tank": 13.7,
+   "clearance": null
+  },
+  "stretch": 125,
+  "viewer3d": "BEAR 650",
+  "official": "bear-650",
+  "side": "royal-enfield-revamp/book-a-test-ride/desktop/bear-650.webp",
+  "colours": [
+   {
+    "id": "two-four-nine",
+    "name": "Two Four Nine",
+    "paint": "#dfe1e1",
+    "wall": "#2a6d55",
+    "photo": "royal-enfield/motorcycles/bear-650/rena/product-shots/white-249/white1.png"
+   },
+   {
+    "id": "petrol-green",
+    "name": "Petrol Green",
+    "paint": "#1f4d49",
+    "wall": "#1e4d49",
+    "photo": "royal-enfield/motorcycles/bear-650/rena/product-shots/petrol-green/petrol-green1.png"
+   },
+   {
+    "id": "wild-honey",
+    "name": "Wild Honey",
+    "paint": "#d39a2c",
+    "wall": "#6f4d00",
+    "photo": "royal-enfield/motorcycles/bear-650/rena/product-shots/wild-honey/wild-honey1.png"
+   },
+   {
+    "id": "boardwalk-white",
+    "name": "Boardwalk White",
+    "paint": "#e7e4da",
+    "wall": "#4b5e67",
+    "photo": "royal-enfield/motorcycles/bear-650/rena/product-shots/boardwalk-white/boardwalk-white1.png"
+   },
+   {
+    "id": "golden-shadow",
+    "name": "Golden Shadow",
+    "paint": "#22211e",
+    "wall": "#4d4138",
+    "photo": "royal-enfield/motorcycles/bear-650/rena/product-shots/golden-shadow-black/golden-shadow-black1.png"
+   }
+  ],
+  "lead": "petrol-green"
+ },
+ {
+  "slug": "shotgun-650",
+  "name": "Shotgun 650",
+  "type": "Cruiser",
+  "cc": 650,
+  "price": 401000,
+  "text": "A low, custom-style motorcycle with a 648 cc twin engine. Ride it as a single-seater or fit the pillion seat.",
+  "specs": {
+   "engine": "648 cc twin",
+   "power": "47 PS",
+   "torque": "52.3 Nm",
+   "gearbox": null,
+   "seat": 795,
+   "weight": 240,
+   "tank": 13.8,
+   "clearance": 140
+  },
+  "stretch": 113,
+  "viewer3d": "SHOTGUN",
+  "official": "shotgun-650",
+  "side": "royal-enfield-revamp/book-a-test-ride/desktop/shotgun-650.webp",
+  "colours": [
+   {
+    "id": "plasma-blue",
+    "name": "Plasma Blue",
+    "paint": "#2b4f8f",
+    "wall": "#2a4f90",
+    "photo": "royal-enfield/shotgun-650/colors/plasma-blue/plasma-blue-000.png"
+   },
+   {
+    "id": "stencil-white",
+    "name": "Stencil White",
+    "paint": "#e4e3de",
+    "wall": "#4b5e67",
+    "photo": "royal-enfield/shotgun-650/colors/stencil-white/stencil-white-000.png"
+   },
+   {
+    "id": "drill-green",
+    "name": "Drill Green",
+    "paint": "#47573b",
+    "wall": "#47573b",
+    "photo": "royal-enfield/shotgun-650/colors/drill-green/drill-green-000.png"
+   },
+   {
+    "id": "sheet-metal-grey",
+    "name": "Sheet Metal Grey",
+    "paint": "#6d7174",
+    "wall": "#434b53",
+    "photo": "royal-enfield/shotgun-650/colors/sheet-metal-grey/metal-grey-000.png"
+   }
+  ]
+ },
+ {
+  "slug": "super-meteor-650",
+  "name": "Super Meteor 650",
+  "type": "Cruiser",
+  "cc": 650,
+  "price": 405000,
+  "text": "A big, relaxed cruiser for long highway days. A very low seat, feet-forward position and a smooth 648 cc twin engine.",
+  "specs": {
+   "engine": "648 cc twin",
+   "power": "47 PS",
+   "torque": "52.3 Nm",
+   "gearbox": null,
+   "seat": 740,
+   "weight": 241,
+   "tank": 15.7,
+   "clearance": 135
+  },
+  "stretch": 80.5,
+  "viewer3d": "SUPER METEOR 650",
+  "official": "super-meteor-650",
+  "side": "royal-enfield-revamp/book-a-test-ride/desktop/super-meteor-650.webp",
+  "colours": [
+   {
+    "id": "celestial-red",
+    "name": "Celestial Red",
+    "paint": "#7f1a1f",
+    "wall": "#7f1a1f",
+    "photo": "royal-enfield/super-meteor-650/motorcycles/colors/studio-shots/celestial-red/new/celestial_red_000.webp"
+   },
+   {
+    "id": "celestial-blue",
+    "name": "Celestial Blue",
+    "paint": "#2a5a80",
+    "wall": "#21456a",
+    "photo": "royal-enfield/super-meteor-650/motorcycles/colors/studio-shots/celestial-blue/new/celestial_blue_000.webp"
+   },
+   {
+    "id": "astral-green",
+    "name": "Astral Green",
+    "paint": "#24483a",
+    "wall": "#23483a",
+    "photo": "royal-enfield/super-meteor-650/motorcycles/colors/studio-shots/astral-green/new/astral_green_000.webp"
+   },
+   {
+    "id": "interstellar-green",
+    "name": "Interstellar Green",
+    "paint": "#4a5f4b",
+    "wall": "#445b45",
+    "photo": "royal-enfield/super-meteor-650/motorcycles/colors/studio-shots/interstellar-green/new/interstellar_green_000.webp"
+   },
+   {
+    "id": "interstellar-grey",
+    "name": "Interstellar Grey",
+    "paint": "#6c7072",
+    "wall": "#434b53",
+    "photo": "royal-enfield/super-meteor-650/motorcycles/colors/studio-shots/interstellar-grey/new/interstellar_grey_000.webp"
+   },
+   {
+    "id": "astral-black",
+    "name": "Astral Black",
+    "paint": "#141517",
+    "wall": "#4d4138",
+    "photo": "royal-enfield/super-meteor-650/motorcycles/colors/studio-shots/astral-black/new/astral_black_000.webp"
+   }
+  ],
+  "stage": 1.09
+ },
+ {
+  "slug": "himalayan-750",
+  "name": "Himalayan 750",
+  "type": "Adventure",
+  "cc": 750,
+  "price": 489000,
+  "text": "The biggest Himalayan. A 743 cc twin engine and a 17.8-litre tank for long-distance touring.",
+  "specs": {
+   "engine": "743 cc twin",
+   "power": "55 PS",
+   "torque": "63 Nm",
+   "gearbox": "6-speed",
+   "seat": 815,
+   "weight": 224,
+   "tank": 17.8,
+   "clearance": 205
+  },
+  "stretch": 97,
+  "viewer3d": "HIMALAYAN 750",
+  "official": "himalayan-750",
+  "side": "royal-enfield/motorcycles/himalayan-750/siberia-white-home.png",
+  "colours": [
+   {
+    "id": "siberia-white",
+    "name": "Siberia White",
+    "paint": "#e6e6e1",
+    "wall": "#566870",
+    "photo": "royal-enfield/motorcycles/himalayan-750/colours/product-shots/siberia-white/siberia-white1.png"
+   },
+   {
+    "id": "aztec-green",
+    "name": "Aztec Green",
+    "paint": "#4f6148",
+    "wall": "#485a41",
+    "photo": "royal-enfield/motorcycles/himalayan-750/colours/product-shots/aztec-green/aztec-green1.png"
+   },
+   {
+    "id": "viking-bronze",
+    "name": "Viking Bronze",
+    "paint": "#85633f",
+    "wall": "#6d4c27",
+    "photo": "royal-enfield/motorcycles/himalayan-750/colours/product-shots/viking-bronze/viking-bronze1.png"
+   },
+   {
+    "id": "antarctic-silver",
+    "name": "Antarctic Silver",
+    "paint": "#b9bfc2",
+    "wall": "#4b5e67",
+    "photo": "royal-enfield/motorcycles/himalayan-750/colours/product-shots/antarctic-silver/antarctic-silver1.png"
+   },
+   {
+    "id": "tectonic-black",
+    "name": "Tectonic Black",
+    "paint": "#1d1f21",
+    "wall": "#4d4138",
+    "photo": "royal-enfield/motorcycles/himalayan-750/colours/product-shots/tectonic-black/tectonic-black1.png"
+   }
+  ]
+ },
+ {
+  "slug": "bullet-650",
+  "name": "Bullet 650",
+  "type": "Classic",
+  "cc": 650,
+  "price": null,
+  "text": "The Bullet with a 648 cc twin engine. Traditional looks, with plenty of power for the highway.",
+  "specs": {
+   "engine": "648 cc twin",
+   "power": "47 PS",
+   "torque": "52.3 Nm",
+   "gearbox": null,
+   "seat": 800,
+   "weight": 243,
+   "tank": 14.8,
+   "clearance": 154
+  },
+  "stretch": 125,
+  "viewer3d": "BULLET 650",
+  "official": "bullet-650",
+  "side": "royal-enfield-revamp/header/motorcycle/colours/new/bullet-650-header.webp",
+  "colours": [
+   {
+    "id": "battleship-blue",
+    "name": "Battleship Blue",
+    "paint": "#2c4457",
+    "wall": "#2c4457",
+    "photo": "royal-enfield/motorcycles/bullet-650/varients/battleship-blue/battleship-blue1.png"
+   },
+   {
+    "id": "cannon-black",
+    "name": "Cannon Black",
+    "paint": "#161718",
+    "wall": "#4d4138",
+    "photo": "royal-enfield/motorcycles/bullet-650/varients/cannon-black/canon-black1.png"
+   }
+  ]
+ }
+]

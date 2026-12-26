@@ -1,32 +1,28 @@
 {
   "name": "birbhum-riders",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "dev": "astro dev",
+    "pictures": "node scripts/pictures.mjs",
+    "build": "PICTURES_CHECK=1 node scripts/pictures.mjs && astro build",
+    "check": "astro check"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.3.1",
-    "@fontsource-variable/oswald": "^5.3.1",
-    "lucide-react": "^1.88.0",
-    "next": "16.5.1",
-    "postgres": "^4.2.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "server-only": "^0.0.1",
-    "zod": "^4.6.7"
+    "@astrojs/node": "^11.2.2",
+    "@astrojs/vercel": "^12.0.3",
+    "@vercel/functions": "^4.0.8",
+    "astro": "^7.5.3",
+    "postgres": "^4.3.0",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^10",
-    "eslint-config-next": "16.5.1",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.20.8",
+    "typescript": "^6.0.3"
   }
 }
