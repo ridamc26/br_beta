@@ -21,11 +21,9 @@ const around = (a: number) => ((a % 360) + 360) % 360;
 const apart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const line = (navigator as { connection?: { saveData?: boolean; effectiveType?: string; downlink?: number } }).connection;
+const line = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
 /** Very slow or metered connections only fetch the views when somebody turns the motorcycle. */
 const sparing = Boolean(line?.saveData || /2g/.test(line?.effectiveType ?? ""));
-/** Ordinary ones fetch a dozen views beforehand, good ones fetch them all. */
-const roomy = (!line?.effectiveType || line.effectiveType === "4g") && (line?.downlink ?? 10) >= 1.5;
 
 /** The photos of one colour: fetched in two files, unpacked as they arrive, drawn from memory. */
 class Views {
@@ -139,6 +137,7 @@ export function startStage(stage: HTMLElement) {
   let picture = turn.querySelector("picture")!;
   let view = views.find((v) => v.id === stage.dataset.colour) ?? views[0];
   let photos: Views | null = null;
+  let ahead: Promise<boolean> = Promise.resolve(false);
   let angle = 0, target = 0, heading = 1, drawn = -1, frame = 0, touched = false, held = false;
 
   /* ------------------------------------------------------ turning */
@@ -196,8 +195,7 @@ export function startStage(stage: HTMLElement) {
       turn.setAttribute("aria-label", `Turn the ${stage.dataset.name}`);
       turn.setAttribute("aria-valuemin", "0");
       turn.setAttribute("aria-valuemax", "359");
-      const mine = photos;
-      if (!sparing) quiet().then(() => mine === photos && fetchViews(roomy));
+      ahead = fetchAhead();
     } else {
       turn.removeAttribute("tabindex");
       turn.removeAttribute("role");
@@ -215,6 +213,18 @@ export function startStage(stage: HTMLElement) {
         return false;
       },
     );
+  }
+
+  /** Fetches the views before anybody asks, once nothing on the screen is waiting. Tells whether all came. */
+  async function fetchAhead() {
+    const mine = photos;
+    if (sparing) return false;
+    await quiet();
+    const began = performance.now();
+    if (mine !== photos || !(await fetchViews(false))) return false;
+    // On a slow line, or further down the page, the rest waits until somebody turns the motorcycle.
+    if (mine !== photos || performance.now() - began > 4000 || turn.getBoundingClientRect().bottom < 0) return false;
+    return Boolean(await fetchViews(true));
   }
 
   let startX = 0, startAngle = 0, speed = 0, lastX = 0, lastTime = 0;
@@ -341,13 +351,12 @@ export function startStage(stage: HTMLElement) {
   /** On the home page the motorcycle turns once, the first time it is seen. */
   async function turnOnce() {
     try {
-      if (calm.matches || sparing || !roomy || sessionStorage.getItem("turned")) return;
+      if (calm.matches || sessionStorage.getItem("turned")) return;
     } catch {
       return;
     }
-    await quiet();
     const mine = photos;
-    if (!(await fetchViews(true)) || touched || mine !== photos || scrollY > 260 || document.hidden) return;
+    if (!(await ahead) || touched || mine !== photos || scrollY > 260 || document.hidden) return;
     sessionStorage.setItem("turned", "1");
     const from = angle, start = performance.now(), length = 3600;
     const step = (now: number) => {

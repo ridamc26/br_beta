@@ -10,7 +10,7 @@ const { all, current } = Astro.props as { all: Listed[]; current: string };
     {all.map((m) => (
       <li>
         <a href={`/motorcycles/${m.slug}`} aria-current={m.slug === current ? "page" : undefined}>
-          <Picture of={sideOf(m)} alt="" sizes="126px" />
+          <Picture of={sideOf(m)} alt="" sizes="(min-width: 1060px) 126px, 94px" />
           {m.name}
         </a>
       </li>
