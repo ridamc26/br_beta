@@ -73,7 +73,7 @@ const Sub = Heading === "h1" ? "h2" : "h3";
   .sign b {
     display: block;
     margin: 0 0 8px -0.04em;
-    font-size: clamp(5.25rem, 11.6vw, 10.75rem);
+    font-size: min(22vw, 10.75rem);
     font-weight: 800;
     font-stretch: 118%;
     letter-spacing: -0.05em;
@@ -166,6 +166,9 @@ const Sub = Heading === "h1" ? "h2" : "h3";
   @media (min-width: 900px) {
     .map {
       min-height: 460px;
+    }
+    .sign b {
+      font-size: min(11.6vw, 10.75rem);
     }
     .verge ul {
       justify-content: space-between;

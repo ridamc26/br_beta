@@ -191,6 +191,7 @@ h3,
 }
 .halves {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 40px clamp(40px, 6vw, 88px);
 }
 @media (min-width: 900px) {
@@ -198,7 +199,7 @@ h3,
     font-size: 1.125rem;
   }
   .halves {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 .actions {
@@ -294,6 +295,8 @@ h3,
 
 /* A row of choices, one of which is on. */
 .choices {
+  /* Keeps the unseen radio buttons inside a row that runs sideways. */
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;

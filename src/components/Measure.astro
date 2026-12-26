@@ -109,7 +109,7 @@ const place = at && `--seat-x:${at.seat[0]}%;--seat-y:${at.seat[1]}%;--under-x:$
   }
   .gap-label {
     top: calc(100% + 14px);
-    left: calc(var(--under-x) + 14px);
+    left: min(var(--under-x) + 14px, 100% - 134px);
     white-space: nowrap;
   }
   /* A wide screen has room for the words beside the motorcycle, along the line. */

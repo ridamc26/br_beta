@@ -176,6 +176,7 @@ const colours = shown.reduce((n, m) => n + m.colours.length, 0);
   }
   .filters {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 18px 40px;
   }
   .line .label,
