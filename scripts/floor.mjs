@@ -106,18 +106,25 @@ function betweenTyres(data, w, rows, y0, tall) {
       }
     }
     if (!strip.includes(1)) continue;
-    // Follow it on both sides: under the tyres it is lighter than the rubber.
+    // Follow it on both sides: against and under the tyres it is lighter than the rubber.
     const gone = thick.map((t, c) => (strip[c] ? t : 0));
     for (const way of [1, -1])
-      for (let c = way > 0 ? 0 : size - 1, last = 0; c >= 0 && c < size; c += way) {
-        if (strip[c]) last = thick[c];
+      for (let c = way > 0 ? 0 : size - 1, last = 0, none = 0; c >= 0 && c < size; c += way) {
+        if (strip[c]) [last, none] = [thick[c], 0];
         else if (last && thick[c]) {
           let up = 0;
           if (thick[c] <= last + 4 && air[c]) up = thick[c];
-          else while (up < last + 3 && light(a + c, low[a + c] - up) > 52) up++;
+          else {
+            // The strip can have a thin dark line at its edge or inside it.
+            for (let n = 0, dark = 0; n < last + 6 && dark < 4; n++) {
+              if (light(a + c, low[a + c] - n) > 46) [up, dark] = [n + 1, 0];
+              else dark++;
+            }
+          }
           gone[c] = Math.max(gone[c], up);
-          last = up;
-        } else last = 0;
+          if (up) [last, none] = [Math.max(up, last - 1), 0];
+          else if (++none > 14) last = 0;
+        }
       }
     for (let c = 0; c < size; c++) if (gone[c]) for (let y = Math.max(0, low[a + c] - gone[c] - 1); y < Math.min(rows, low[a + c] + 3); y++) found.push(y * w + a + c);
   }
