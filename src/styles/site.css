@@ -5,13 +5,46 @@
   font-stretch: 62% 125%;
   font-display: swap;
 }
-/* Same proportions as Archivo, so that lines do not move when it arrives. */
+/* Stand-ins with the same proportions, so that lines do not move when Archivo
+   arrives. Wide headings need a wider one than the text. */
 @font-face {
   font-family: "Archivo wait";
   src: local("Arial"), local("Liberation Sans"), local("Roboto");
-  size-adjust: 102%;
-  ascent-override: 86%;
-  descent-override: 21%;
+  font-weight: 100 540;
+  font-stretch: 62% 104%;
+  size-adjust: 98%;
+  ascent-override: 89.5%;
+  descent-override: 21.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Archivo wait";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold");
+  font-weight: 541 900;
+  font-stretch: 62% 104%;
+  size-adjust: 96%;
+  ascent-override: 91.4%;
+  descent-override: 21.9%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Archivo wait";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arial"), local("Roboto");
+  font-weight: 700;
+  font-stretch: 105% 116%;
+  size-adjust: 113%;
+  ascent-override: 77.7%;
+  descent-override: 18.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Archivo wait";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arial"), local("Roboto");
+  font-weight: 700;
+  font-stretch: 117% 125%;
+  size-adjust: 128%;
+  ascent-override: 68.6%;
+  descent-override: 16.4%;
   line-gap-override: 0%;
 }
 

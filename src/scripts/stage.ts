@@ -170,8 +170,7 @@ export function startStage(stage: HTMLElement) {
       }
     }
     const r = (around(angle) * Math.PI) / 180;
-    mark.style.left = `${50 + 49.3 * Math.cos(r)}%`;
-    mark.style.top = `${78.2 + 19.2 * Math.sin(r)}%`;
+    mark.style.transform = `translate(${(49.3 * Math.cos(r)).toFixed(2)}%, ${(28.2 + 19.2 * Math.sin(r)).toFixed(2)}%)`;
     mark.style.zIndex = Math.sin(r) < 0 ? "-1" : "";
     if (angle !== target || held) ask();
     else {

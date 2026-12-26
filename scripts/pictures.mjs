@@ -22,6 +22,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const VERSION = 6; // raise this to redo every picture
+const FLOOR = 2;
 const root = fileURLToPath(new URL("..", import.meta.url));
 const HOST = process.env.PICTURES_HOST ?? "https://www.royalenfield.com/content/dam/";
 const CACHE = path.join(root, "node_modules/.cache/pictures");
@@ -128,12 +129,15 @@ function turntable(k, rim) {
   return { data: out, w, h };
 }
 
-/** Rim colour: the paint, lifted if it would disappear against the wall. */
+/** Rim colour: the paint, made lighter where it would disappear against the wall. */
 function rimColour(hex) {
-  let c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  const light = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
-  const lift = light < 40 ? 0.62 : light < 95 ? 0.28 : 0;
-  return c.map((v) => Math.round(v + (225 - v) * lift));
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo, l = (hi + lo) / 2;
+  const s = d ? (d / (1 - Math.abs(2 * l - 1))) * 0.88 : 0;
+  const h = !d ? 0 : hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  const light = clamp(l, 0.35, 0.86), c = (1 - Math.abs(2 * light - 1)) * s, x = c * (1 - Math.abs((h % 2) - 1)), m = light - c / 2;
+  const [R, G, B] = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][Math.floor(h) % 6];
+  return [R, G, B].map((v) => Math.round((v + m) * 255));
 }
 
 /** Some photo sets already show the turntable. Finds where it is, or returns null. */
@@ -210,7 +214,7 @@ async function standOnDisc(img, fit, k, table) {
     if (!low) continue;
     for (let i = (y * w) * 4 + 3, end = i + w * 4; i < end; i += 4) {
       const a = clean[i];
-      if (a && a < 252) clean[i] = a * (1 - low + low * smooth(222, 250, a));
+      if (a && a < 254) clean[i] = a * (1 - low + low * smooth(236, 253, a));
     }
   }
   const scale = fit.scale * k;
@@ -529,7 +533,8 @@ async function prepareModel(model) {
 
   // The first colour shows which end is the front; the others are compared with it.
   const [first] = model.colours;
-  const key = (colour) => `${model.slug} ${model.stage} ${first.id} ${first.front} ${JSON.stringify(colour)}`;
+  // Raise FLOOR to redo only the sets that stand on a studio floor.
+  const key = (colour) => `${model.slug} ${model.stage ? `${model.stage} ${FLOOR}` : ""} ${first.id} ${first.front} ${JSON.stringify(colour)}`;
   const work = model.colours.some((c) => !existsSync(path.join(place(key(c)), "info.json")));
   for (const colour of model.colours) {
     // If any colour is new, the first one is done again too, for the comparison.

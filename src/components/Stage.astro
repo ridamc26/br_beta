@@ -113,19 +113,27 @@ const views = m.colours.map((c) => {
   .turn.turned :global(picture) {
     visibility: hidden;
   }
-  /* A white mark on the rim shows which way the motorcycle points. */
+  /* A white mark on the rim shows which way the motorcycle points. The whole
+     layer is moved, because that costs the browser nothing. */
   .mark {
     position: absolute;
-    left: 88.9%;
-    top: 90%;
+    inset: 0;
     z-index: 1;
+    opacity: 0;
+    transform: translate(38.9%, 40%);
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .mark::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
     width: 14px;
     height: 14px;
     margin: -7px;
     border-radius: 50%;
     background: #fff;
-    opacity: 0;
-    transition: opacity 0.3s;
   }
   .ready .mark {
     opacity: 1;
@@ -245,7 +253,7 @@ const views = m.colours.map((c) => {
     .turn {
       margin: calc(var(--bike) * -0.115) auto 0;
     }
-    .mark {
+    .mark::after {
       width: 18px;
       height: 18px;
       margin: -9px;
