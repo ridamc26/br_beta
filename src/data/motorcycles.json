@@ -140,7 +140,8 @@
     "name": "Battalion Black",
     "paint": "#2a2b29",
     "wall": "#4d4138",
-    "photo": "royal-enfield/bullet/colours/new-battalion-black/battalion-black-000.png"
+    "photo": "royal-enfield/bullet/colours/new-battalion-black/battalion-black-000.png",
+    "floor": "solid"
    }
   ],
   "stage": 1.02,

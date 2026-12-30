@@ -132,6 +132,51 @@ function betweenTyres(data, w, rows, y0, tall) {
 }
 
 /**
+ * Finds a solid grey piece of floor under the motorcycle, as in the photos of the
+ * Bullet 350 in Battalion Black. It is smooth and lighter than rubber, so it is
+ * followed from its lower edge up to where the tyres begin.
+ */
+function solidFloor(data, w, rows, y0, tall) {
+  const grey = (p) => {
+    const i = (p + y0 * w) * 4, r = data[i], g = data[i + 1], b = data[i + 2];
+    if (data[i + 3] < 60 || Math.max(r, g, b) - Math.min(r, g, b) > 16) return 0;
+    const light = 0.3 * r + 0.59 * g + 0.11 * b;
+    return light >= 48 && light <= 170 ? light : 0;
+  };
+  const from = Math.round(0.3 * tall), seen = new Uint8Array(w * rows), found = [];
+  for (let x = 0; x < w; x++) {
+    let y = rows - 1;
+    while (y >= from && data[((y + y0) * w + x) * 4 + 3] < 60) y--;
+    if (y < from || seen[y * w + x] || !grey(y * w + x)) continue;
+    const piece = [y * w + x];
+    let left = x, right = x;
+    seen[piece[0]] = 1;
+    for (let n = 0; n < piece.length; n++) {
+      const p = piece[n], l = grey(p), px = p % w;
+      left = Math.min(left, px);
+      right = Math.max(right, px);
+      for (const q of [px ? p - 1 : -1, px < w - 1 ? p + 1 : -1, p - w, p + w]) {
+        if (q < from * w || q >= seen.length || seen[q]) continue;
+        const next = grey(q);
+        if (!next || Math.abs(next - l) > 9) continue;
+        seen[q] = 1;
+        piece.push(q);
+      }
+    }
+    if (right - left > 0.1 * tall && piece.length > 0.0015 * tall * tall) for (const p of piece) found.push(p);
+  }
+  // With the light edge that is left where it touches the tyres.
+  const out = new Set(found);
+  for (const p of found)
+    for (let dy = -3; dy <= 3; dy++)
+      for (let dx = -3; dx <= 3; dx++) {
+        const q = p + dy * w + dx, i = (q + y0 * w) * 4;
+        if (q >= 0 && q < seen.length && 0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2] > 40) out.add(q);
+      }
+  return out;
+}
+
+/**
  * Returns the photo without its floor, and how much of the picture was swept away
  * after the floor itself. `box` says where the motorcycle's top and tyres are.
  */
@@ -175,8 +220,9 @@ export function liftOff(img, box) {
   };
 
   sweep();
+  if (box.solid) solidFloor(data, w, rows, y0, tall).forEach(drop);
   const strip = betweenTyres(data, w, rows, y0, tall);
-  if (strip.size) {
+  if (strip.size || box.solid) {
     strip.forEach(drop);
     sweep();
   }

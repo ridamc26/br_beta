@@ -361,7 +361,7 @@ async function prepareColour(model, colour) {
     // Measured twice: marks on the floor must not count as part of the motorcycle.
     const rough = solidBox(first);
     const box = solidBox(liftOff(first, { top: rough.t, ground: rough.b }).img);
-    fit = { top: box.t, ground: box.b, axis: first.w / 2, scale: (0.735 * W * (model.stage ?? 1.03)) / (box.r - box.l) };
+    fit = { top: box.t, ground: box.b, axis: first.w / 2, scale: (0.735 * W * (model.stage ?? 1.03)) / (box.r - box.l), solid: colour.floor === "solid" };
   }
   const build = async (buffer, size, ring) => {
     const img = await decode(buffer);

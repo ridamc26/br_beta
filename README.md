@@ -26,7 +26,7 @@ Built with [Astro](https://astro.build), Postgres (Supabase), Resend for emails,
 
 Staff change prices, offers, and which models are shown at `/staff`. No code is needed.
 
-To add a model or colour, add it to `src/data/motorcycles.json`. `photo` is the first of Royal Enfield's 36 photos of that colour. If the motorcycle turns the wrong way round, add `"front"` with the number of the photo that shows the front, counting from 0.
+To add a model or colour, add it to `src/data/motorcycles.json`. `photo` is the first of Royal Enfield's 36 photos of that colour. If the motorcycle turns the wrong way round, add `"front"` with the number of the photo that shows the front, counting from 0. If a grey piece of floor stays under the motorcycle, add `"floor": "solid"`.
 
 Baskervville has no ₹ sign in this small file, so write prices in the normal text letters.
 
