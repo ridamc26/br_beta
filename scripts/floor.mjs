@@ -52,19 +52,12 @@ function reach(open, w, h, starts) {
 }
 
 /**
- * Finds the piece of floor that some photos still have between the two tyres: a
- * thin strip along the line from one tyre to the other, with air above it.
+ * The lowest solid pixel of every column, and the columns that a string would touch
+ * if it was pulled tight under the motorcycle. It is straight between the two tyres.
  */
-function betweenTyres(data, w, rows, y0, tall) {
-  const solid = (x, y) => data[((y + y0) * w + x) * 4 + 3] >= 60;
-  const light = (x, y) => {
-    const i = ((y + y0) * w + x) * 4;
-    return 0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2];
-  };
-  const low = new Int32Array(w).fill(-1);
-  for (let x = 0; x < w; x++) for (let y = rows - 1; y >= 0; y--) if (solid(x, y)) { low[x] = y; break; }
-  // A string pulled tight under the motorcycle touches both tyres and is straight between them.
-  const string = [];
+function underside(solid, w, rows, from = 0) {
+  const low = new Int32Array(w).fill(-1), string = [];
+  for (let x = 0; x < w; x++) for (let y = rows - 1; y >= from; y--) if (solid(x, y)) { low[x] = y; break; }
   for (let x = 0; x < w; x++) {
     if (low[x] < 0) continue;
     while (string.length > 1) {
@@ -74,6 +67,20 @@ function betweenTyres(data, w, rows, y0, tall) {
     }
     string.push(x);
   }
+  return { low, string };
+}
+
+/**
+ * Finds the piece of floor that some photos still have between the two tyres: a
+ * thin strip along the line from one tyre to the other, with air above it.
+ */
+function betweenTyres(data, w, rows, y0, tall) {
+  const solid = (x, y) => data[((y + y0) * w + x) * 4 + 3] >= 60;
+  const light = (x, y) => {
+    const i = ((y + y0) * w + x) * 4;
+    return 0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2];
+  };
+  const { low, string } = underside(solid, w, rows);
   // The level part of the string is the ground.
   const ground = new Float32Array(w).fill(-1);
   for (let n = 1; n < string.length; n++) {
@@ -132,48 +139,79 @@ function betweenTyres(data, w, rows, y0, tall) {
 }
 
 /**
- * Finds a solid grey piece of floor under the motorcycle, as in the photos of the
- * Bullet 350 in Battalion Black. It is smooth and lighter than rubber, so it is
- * followed from its lower edge up to where the tyres begin.
+ * Finds a solid piece of floor under the motorcycle, as in the photos of the Super
+ * Meteor 650. Seen from the side it is a strip with air above it; from the front it
+ * is a grey plate on both sides of the tyre, lighter than the rubber.
  */
 function solidFloor(data, w, rows, y0, tall) {
-  const grey = (p) => {
-    const i = (p + y0 * w) * 4, r = data[i], g = data[i + 1], b = data[i + 2];
-    if (data[i + 3] < 60 || Math.max(r, g, b) - Math.min(r, g, b) > 16) return 0;
-    const light = 0.3 * r + 0.59 * g + 0.11 * b;
-    return light >= 48 && light <= 170 ? light : 0;
+  const index = (x, y) => ((y + y0) * w + x) * 4;
+  const solid = (x, y) => data[index(x, y) + 3] >= 60;
+  const lightAt = (i) => 0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2];
+  /** How light a grey pixel is; anything with a colour of its own counts as 0. */
+  const grey = (x, y) => {
+    const i = index(x, y), [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+    return Math.max(r, g, b) - Math.min(r, g, b) > 26 ? 0 : lightAt(i);
   };
-  const from = Math.round(0.3 * tall), seen = new Uint8Array(w * rows), found = [];
-  for (let x = 0; x < w; x++) {
-    let y = rows - 1;
-    while (y >= from && data[((y + y0) * w + x) * 4 + 3] < 60) y--;
-    if (y < from || seen[y * w + x] || !grey(y * w + x)) continue;
-    const piece = [y * w + x];
-    let left = x, right = x;
-    seen[piece[0]] = 1;
-    for (let n = 0; n < piece.length; n++) {
-      const p = piece[n], l = grey(p), px = p % w;
-      left = Math.min(left, px);
-      right = Math.max(right, px);
-      for (const q of [px ? p - 1 : -1, px < w - 1 ? p + 1 : -1, p - w, p + w]) {
-        if (q < from * w || q >= seen.length || seen[q]) continue;
-        const next = grey(q);
-        if (!next || Math.abs(next - l) > 9) continue;
-        seen[q] = 1;
-        piece.push(q);
-      }
-    }
-    if (right - left > 0.1 * tall && piece.length > 0.0015 * tall * tall) for (const p of piece) found.push(p);
+  const from = Math.round(0.14 * tall), most = Math.round(0.11 * tall), slim = 0.052 * tall, gap = 0.02 * tall;
+  const { low, string } = underside(solid, w, rows, from);
+
+  // Columns whose lowest point is close to the ground.
+  const near = new Uint8Array(w);
+  for (let n = 1; n < string.length; n++) {
+    const a = string[n - 1], b = string[n], slope = (low[b] - low[a]) / (b - a);
+    if (Math.abs(slope) > 0.5) continue;
+    for (let x = a; x <= b; x++) if (low[x] >= 0 && low[a] + slope * (x - a) - low[x] <= 0.05 * tall) near[x] = 1;
   }
-  // With the light edge that is left where it touches the tyres.
-  const out = new Set(found);
-  for (const p of found)
-    for (let dy = -3; dy <= 3; dy++)
-      for (let dx = -3; dx <= 3; dx++) {
-        const q = p + dy * w + dx, i = (q + y0 * w) * 4;
-        if (q >= 0 && q < seen.length && 0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2] > 40) out.add(q);
+  /** Where the floor ends in this column if there is air above it, or -1. A tyre with its rim is thicker. */
+  const strip = (x) => {
+    let top = low[x], air = 0;
+    while (top > from && low[x] - top < slim && solid(x, top - 1)) top--;
+    if (low[x] - top >= slim) return -1;
+    while (top - 1 - air > from && air < gap && !solid(x, top - 1 - air)) air++;
+    return air >= gap - 1 ? top : -1;
+  };
+  /** Where it ends if a tyre stands on it: the floor is followed upwards until it turns dark. */
+  const plate = (x, least, mean, few, end) => {
+    let top = -1, dark = 0, sum = 0, n = 0;
+    for (let y = low[x]; y >= end && solid(x, y); y--) {
+      const l = grey(x, y);
+      if (l >= least && l <= 175) [top, dark, sum, n] = [y, 0, sum + l, n + 1];
+      else if (++dark > 4) break;
+    }
+    return n >= few && sum / n >= mean ? top : -1;
+  };
+
+  const cut = new Int32Array(w).fill(-1);
+  for (let x = 0; x < w; x++) {
+    if (!near[x]) continue;
+    const top = strip(x);
+    cut[x] = top >= 0 ? top : plate(x, 62, 68, 6, low[x] - most);
+  }
+  // On to both sides: round its ends, and into the shadow beside the tyre.
+  for (const way of [1, -1])
+    for (let x = way > 0 ? 1 : w - 2, run = 0; x > 0 && x < w - 1; x += way) {
+      if (cut[x] >= 0) {
+        run = 0;
+        continue;
       }
-  return out;
+      const last = cut[x - way];
+      if (last < 0 || low[x] < 0 || Math.abs(low[x] - low[x - way]) > 4) continue;
+      cut[x] = strip(x);
+      if (cut[x] < 0 && near[x] && run++ < 0.09 * tall) cut[x] = plate(x, 42, 46, 1, Math.max(last - 2, low[x] - most));
+    }
+  const found = [];
+  for (let a = 0, b; a < w; a = b + 1) {
+    b = a;
+    if (cut[a] < 0) continue;
+    while (b + 1 < w && cut[b + 1] >= 0) b++;
+    if (b - a < 0.02 * tall) continue;
+    // With the light edge that is left where it touches the tyres.
+    for (let x = Math.max(0, a - 2); x <= Math.min(w - 1, b + 2); x++) {
+      const top = cut[Math.min(b, Math.max(a, x))];
+      for (let y = Math.max(0, top - 3); y <= low[x]; y++) if (y >= top || lightAt(index(x, y)) > 40) found.push(y * w + x);
+    }
+  }
+  return found;
 }
 
 /**
@@ -219,12 +257,17 @@ export function liftOff(img, box) {
     for (let y = 0; y < rows; y++) if (low[y]) for (let p = y * w; p < (y + 1) * w; p++) if (!keep[p]) drop(p);
   };
 
-  sweep();
-  if (box.solid) solidFloor(data, w, rows, y0, tall).forEach(drop);
-  const strip = betweenTyres(data, w, rows, y0, tall);
-  if (strip.size || box.solid) {
+  const tidy = () => {
+    sweep();
+    const strip = betweenTyres(data, w, rows, y0, tall);
+    if (!strip.size) return;
     strip.forEach(drop);
     sweep();
+  };
+  tidy();
+  if (box.solid) {
+    solidFloor(data, w, rows, y0, tall).forEach(drop);
+    tidy();
   }
   return { img: { data, w, h }, swept: swept / (all || 1) };
 }

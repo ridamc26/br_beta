@@ -1104,42 +1104,48 @@
     "name": "Celestial Red",
     "paint": "#7f1a1f",
     "wall": "#7f1a1f",
-    "photo": "royal-enfield/super-meteor-650/motorcycles/colors/studio-shots/celestial-red/new/celestial_red_000.webp"
+    "photo": "royal-enfield/super-meteor-650/motorcycles/colors/studio-shots/celestial-red/new/celestial_red_000.webp",
+    "floor": "solid"
    },
    {
     "id": "celestial-blue",
     "name": "Celestial Blue",
     "paint": "#2a5a80",
     "wall": "#21456a",
-    "photo": "royal-enfield/super-meteor-650/motorcycles/colors/studio-shots/celestial-blue/new/celestial_blue_000.webp"
+    "photo": "royal-enfield/super-meteor-650/motorcycles/colors/studio-shots/celestial-blue/new/celestial_blue_000.webp",
+    "floor": "solid"
    },
    {
     "id": "astral-green",
     "name": "Astral Green",
     "paint": "#24483a",
     "wall": "#23483a",
-    "photo": "royal-enfield/super-meteor-650/motorcycles/colors/studio-shots/astral-green/new/astral_green_000.webp"
+    "photo": "royal-enfield/super-meteor-650/motorcycles/colors/studio-shots/astral-green/new/astral_green_000.webp",
+    "floor": "solid"
    },
    {
     "id": "interstellar-green",
     "name": "Interstellar Green",
     "paint": "#4a5f4b",
     "wall": "#445b45",
-    "photo": "royal-enfield/super-meteor-650/motorcycles/colors/studio-shots/interstellar-green/new/interstellar_green_000.webp"
+    "photo": "royal-enfield/super-meteor-650/motorcycles/colors/studio-shots/interstellar-green/new/interstellar_green_000.webp",
+    "floor": "solid"
    },
    {
     "id": "interstellar-grey",
     "name": "Interstellar Grey",
     "paint": "#6c7072",
     "wall": "#434b53",
-    "photo": "royal-enfield/super-meteor-650/motorcycles/colors/studio-shots/interstellar-grey/new/interstellar_grey_000.webp"
+    "photo": "royal-enfield/super-meteor-650/motorcycles/colors/studio-shots/interstellar-grey/new/interstellar_grey_000.webp",
+    "floor": "solid"
    },
    {
     "id": "astral-black",
     "name": "Astral Black",
     "paint": "#141517",
     "wall": "#4d4138",
-    "photo": "royal-enfield/super-meteor-650/motorcycles/colors/studio-shots/astral-black/new/astral_black_000.webp"
+    "photo": "royal-enfield/super-meteor-650/motorcycles/colors/studio-shots/astral-black/new/astral_black_000.webp",
+    "floor": "solid"
    }
   ],
   "stage": 1.095,
