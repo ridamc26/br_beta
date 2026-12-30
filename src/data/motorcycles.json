@@ -16,7 +16,6 @@
    "tank": 13,
    "clearance": 160
   },
-  "stretch": 125,
   "viewer3d": "HUNTER 350",
   "official": "hunter-350",
   "side": "royal-enfield-revamp/book-a-test-ride/desktop/hunter-350.webp",
@@ -85,13 +84,6 @@
     "alt": "Rider in a green jacket on a Hunter 350, beside a stone wall"
    }
   ],
-  "phone": {
-   "lines": [
-    "Hunter",
-    "350"
-   ],
-   "stretch": 125
-  },
   "configurator": "hunter-350"
  },
  {
@@ -111,7 +103,6 @@
    "tank": 13,
    "clearance": 170
   },
-  "stretch": 125,
   "viewer3d": "BULLET 350",
   "official": "bullet-350",
   "side": "royal-enfield-revamp/book-a-test-ride/desktop/bullet-350.webp",
@@ -167,13 +158,6 @@
     "alt": "Maroon Bullet 350 on the grass in front of a red building"
    }
   ],
-  "phone": {
-   "lines": [
-    "Bullet",
-    "350"
-   ],
-   "stretch": 125
-  },
   "configurator": "bullet350"
  },
  {
@@ -193,7 +177,6 @@
    "tank": 13,
    "clearance": 170
   },
-  "stretch": 125,
   "viewer3d": "CLASSIC 350",
   "official": "classic-350",
   "side": "royal-enfield-revamp/book-a-test-ride/desktop/classic-350.webp",
@@ -280,13 +263,6 @@
     "alt": "Black Classic 350 in front of a pink wall"
    }
   ],
-  "phone": {
-   "lines": [
-    "Classic",
-    "350"
-   ],
-   "stretch": 120
-  },
   "configurator": "classic-350"
  },
  {
@@ -306,7 +282,6 @@
    "tank": 15,
    "clearance": 170
   },
-  "stretch": 125,
   "viewer3d": "METEOR 350",
   "official": "meteor",
   "side": "royal-enfield-revamp/motorcycles/header/meteor-350-black-header.webp",
@@ -375,13 +350,6 @@
     "alt": "Rider on a Meteor 350 passing yellow fields"
    }
   ],
-  "phone": {
-   "lines": [
-    "Meteor",
-    "350"
-   ],
-   "stretch": 121
-  },
   "configurator": "meteor-350"
  },
  {
@@ -401,7 +369,6 @@
    "tank": 15,
    "clearance": 200
   },
-  "stretch": 125,
   "viewer3d": null,
   "official": "scram-440",
   "side": "royal-enfield-revamp/motorcycles/home/webp/scram-440-new-home.webp",
@@ -457,13 +424,6 @@
     "alt": "Rider on a Scram 440 in town"
    }
   ],
-  "phone": {
-   "lines": [
-    "Scram",
-    "440"
-   ],
-   "stretch": 125
-  },
   "configurator": "scram-440"
  },
  {
@@ -483,7 +443,6 @@
    "tank": 13,
    "clearance": 170
   },
-  "stretch": 83.5,
   "viewer3d": "GOAN CLASSIC 350",
   "official": "goan-classic-350",
   "side": "royal-enfield-revamp/book-a-test-ride/desktop/goan-classic-350.webp",
@@ -532,13 +491,6 @@
     "alt": "Four Goan Classic 350s on a beach"
    }
   ],
-  "phone": {
-   "lines": [
-    "Goan",
-    "Classic 350"
-   ],
-   "stretch": 75
-  },
   "configurator": "goan-350"
  },
  {
@@ -558,7 +510,6 @@
    "tank": 15,
    "clearance": 220
   },
-  "stretch": 98.5,
   "viewer3d": "HIMALAYAN 440",
   "official": "himalayan-440",
   "side": "revamp-dam/new/motorcycles/himalayan-440/mustang-brown-nav.webp",
@@ -601,13 +552,6 @@
     "alt": "Himalayan 440 from the side, with mountains behind it"
    }
   ],
-  "phone": {
-   "lines": [
-    "Himalayan",
-    "440"
-   ],
-   "stretch": 80.5
-  },
   "configurator": "himalayan-440"
  },
  {
@@ -627,7 +571,6 @@
    "tank": 11,
    "clearance": 169
   },
-  "stretch": 115,
   "viewer3d": "GUERRILLA",
   "official": "guerrilla-450",
   "side": "royal-enfield/motorcycles/guerrilla-450/new/home/motorcycle-navigation-red.png",
@@ -703,13 +646,6 @@
     "alt": "Guerrilla 450 leaning into a bend"
    }
   ],
-  "phone": {
-   "lines": [
-    "Guerrilla",
-    "450"
-   ],
-   "stretch": 103
-  },
   "configurator": "guerrilla-450"
  },
  {
@@ -729,7 +665,6 @@
    "tank": 17,
    "clearance": 230
   },
-  "stretch": 98.5,
   "viewer3d": "HIMALAYAN",
   "official": "new-himalayan",
   "side": "royal-enfield-revamp/book-a-test-ride/desktop/himalayan-450.webp",
@@ -792,13 +727,6 @@
     "alt": "Black and gold Himalayan 450 with its headlamp on"
    }
   ],
-  "phone": {
-   "lines": [
-    "Himalayan",
-    "450"
-   ],
-   "stretch": 80.5
-  },
   "configurator": "Himalayan"
  },
  {
@@ -818,7 +746,6 @@
    "tank": 13.7,
    "clearance": 174
   },
-  "stretch": 95.5,
   "viewer3d": "INTERCEPTOR 650",
   "official": "interceptor",
   "side": "royal-enfield-revamp/book-a-test-ride/desktop/interceptor.webp",
@@ -874,13 +801,6 @@
     "alt": "Red Interceptor 650 on a beach"
    }
   ],
-  "phone": {
-   "lines": [
-    "Interceptor",
-    "650"
-   ],
-   "stretch": 77
-  },
   "configurator": "interceptor-650"
  },
  {
@@ -900,7 +820,6 @@
    "tank": 12.5,
    "clearance": 174
   },
-  "stretch": 75,
   "viewer3d": "CONTINENTAL GT",
   "official": "continental-gt",
   "side": "royal-enfield/motorcycles/continental-gt/revamp/navigation/navigation-bar-desktop-new.png",
@@ -949,13 +868,6 @@
     "alt": "Red Continental GT 650 with its rider in a red studio"
    }
   ],
-  "phone": {
-   "lines": [
-    "Continental",
-    "GT 650"
-   ],
-   "stretch": 73.5
-  },
   "configurator": "continental-gt-650"
  },
  {
@@ -975,7 +887,6 @@
    "tank": 14.8,
    "clearance": 154
   },
-  "stretch": 125,
   "viewer3d": "CLASSIC 650",
   "official": "classic-650",
   "side": "royal-enfield-revamp/book-a-test-ride/desktop/classic-650.webp",
@@ -1024,13 +935,6 @@
     "alt": "Blue and cream Classic 650 in a boatyard"
    }
   ],
-  "phone": {
-   "lines": [
-    "Classic",
-    "650"
-   ],
-   "stretch": 120
-  },
   "configurator": "classic-650"
  },
  {
@@ -1050,7 +954,6 @@
    "tank": 13.7,
    "clearance": 184
   },
-  "stretch": 125,
   "viewer3d": "BEAR 650",
   "official": "bear-650",
   "side": "royal-enfield-revamp/book-a-test-ride/desktop/bear-650.webp",
@@ -1106,13 +1009,6 @@
     "alt": "Side panel of the Bear 650 with the number 249"
    }
   ],
-  "phone": {
-   "lines": [
-    "Bear",
-    "650"
-   ],
-   "stretch": 125
-  },
   "configurator": "bear-650"
  },
  {
@@ -1132,7 +1028,6 @@
    "tank": 13.8,
    "clearance": 140
   },
-  "stretch": 115,
   "viewer3d": "SHOTGUN",
   "official": "shotgun-650",
   "side": "royal-enfield-revamp/book-a-test-ride/desktop/shotgun-650.webp",
@@ -1180,13 +1075,6 @@
     "alt": "Shotgun 650 at speed in front of a red wall"
    }
   ],
-  "phone": {
-   "lines": [
-    "Shotgun",
-    "650"
-   ],
-   "stretch": 103.5
-  },
   "configurator": "shotgun-650"
  },
  {
@@ -1206,7 +1094,6 @@
    "tank": 15.7,
    "clearance": 135
   },
-  "stretch": 82,
   "viewer3d": "SUPER METEOR 650",
   "official": "super-meteor-650",
   "side": "royal-enfield-revamp/book-a-test-ride/desktop/super-meteor-650.webp",
@@ -1269,13 +1156,6 @@
     "alt": "Black Super Meteor 650 with side bags on a country road"
    }
   ],
-  "phone": {
-   "lines": [
-    "Super",
-    "Meteor 650"
-   ],
-   "stretch": 76
-  },
   "configurator": "supermeteor-650"
  },
  {
@@ -1295,7 +1175,6 @@
    "tank": 17.8,
    "clearance": 205
   },
-  "stretch": 98.5,
   "viewer3d": "HIMALAYAN 750",
   "official": "himalayan-750",
   "side": "royal-enfield/motorcycles/himalayan-750/siberia-white-home.png",
@@ -1351,13 +1230,6 @@
     "alt": "Himalayan 750 in front of a pale mountain"
    }
   ],
-  "phone": {
-   "lines": [
-    "Himalayan",
-    "750"
-   ],
-   "stretch": 80.5
-  },
   "configurator": "himalayan-750"
  },
  {
@@ -1377,7 +1249,6 @@
    "tank": 14.8,
    "clearance": 154
   },
-  "stretch": 125,
   "viewer3d": "BULLET 650",
   "official": "bullet-650",
   "side": "royal-enfield-revamp/header/motorcycle/colours/new/bullet-650-header.webp",
@@ -1411,13 +1282,6 @@
     "alt": "Black Bullet 650 in red light"
    }
   ],
-  "phone": {
-   "lines": [
-    "Bullet",
-    "650"
-   ],
-   "stretch": 125
-  },
   "configurator": null
  }
 ]

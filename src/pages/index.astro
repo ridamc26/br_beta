@@ -5,7 +5,7 @@ import CompareTile from "../components/CompareTile.astro";
 import Emi from "../components/Emi.astro";
 import Kinds from "../components/Kinds.astro";
 import Paints from "../components/Paints.astro";
-import Picture from "../components/Picture.astro";
+import Parts from "../components/Parts.astro";
 import Services from "../components/Services.astro";
 import Stage from "../components/Stage.astro";
 import Strip from "../components/Strip.astro";
@@ -13,7 +13,7 @@ import Tile from "../components/Tile.astro";
 import Visit from "../components/Visit.astro";
 import Page from "../layouts/Page.astro";
 import { dealer, siteUrl } from "../lib/dealer";
-import { bands, bySlug, pagePhoto, photosOf, shareOf } from "../lib/motorcycles";
+import { bands, bySlug, photosOf, shareOf } from "../lib/motorcycles";
 import { catalogue } from "../server/catalogue";
 import { dayName } from "../server/dates";
 import { keep } from "../server/page";
@@ -22,7 +22,6 @@ const { shown, offers, fresh } = await catalogue();
 keep(Astro, fresh);
 
 const star = shown.find((m) => m.slug === "classic-350") ?? shown[0];
-const workshop = pagePhoto("service");
 const night = photosOf(bySlug.get("himalayan-450")!)[2];
 const inUse = bands.filter((b) => shown.some((m) => b.has(m.price)));
 
@@ -51,9 +50,10 @@ const business = {
     <Fragment slot="left">
       <h1 class="welcome">Royal Enfield showroom in Suri, Birbhum</h1>
       <p class="large-only say">See every model and colour here. Then come and ride the one you like.</p>
-      <div class="large-only actions"><a class="button sign" href="/test-ride">Book a test ride</a><a class="button line" href={`tel:${dealer.sales.tel}`}>Call us</a></div>
     </Fragment>
-    <a slot="go" class="button line" href={`/motorcycles/${star.slug}`} data-more>See the {star.name}</a>
+    <Fragment slot="go">
+      <a class="button" href={`/motorcycles/${star.slug}`} data-more>See the {star.name}</a>
+    </Fragment>
   </Stage>
 
   <Strip all={shown} current={star.slug} />
@@ -63,16 +63,18 @@ const business = {
     <Kinds all={shown} />
   </section>
 
-  <section class="sign-ground canteen" id="csd-cpc">
-    <div class="wide">
-      <h2>CSD and CPC savings, here in Suri</h2>
-      <div>
-        <p>If you serve in the armed forces or the police, or have retired from them, you can buy your Royal Enfield from us at the canteen price. It is lower than the showroom price because you pay less GST.</p>
-        <a class="button" href="/csd-cpc">See how it works</a>
+  <section class="canteen" id="csd-cpc">
+    <div class="mist">
+      <div class="wide halves">
+        <h2>CSD and CPC savings, here in Suri</h2>
+        <div>
+          <p>If you serve in the armed forces or the police, or have retired from them, you can buy your Royal Enfield from us at the canteen price. It is lower than the showroom price because you pay less GST.</p>
+          <a class="button" href="/csd-cpc">See how it works</a>
+        </div>
       </div>
     </div>
+    <Canteens />
   </section>
-  <Canteens />
 
   <section class="section wide" id="range">
     <h2>Choose by price</h2>
@@ -96,7 +98,7 @@ const business = {
           <li>
             <h3>{o.title}</h3>
             {o.details && <p>{o.details}</p>}
-            {o.ends_on && <p class="until">Until {dayName(o.ends_on)}</p>}
+            {o.ends_on && <p class="soft">Until {dayName(o.ends_on)}</p>}
           </li>
         ))}
       </ul>
@@ -105,24 +107,20 @@ const business = {
 
   <Paints all={shown} />
 
+  <section class="section wide"><Emi all={shown} /></section>
+
+  <Parts title="Service for your Royal Enfield">
+    <p>Choose a day online or by phone. We call you back to confirm the time.</p>
+    <div class="actions"><a class="button" href="/service#book">Book a service</a><a class="button line" href={`tel:${dealer.service.tel}`}>Call {dealer.service.shown}</a></div>
+  </Parts>
+  <section class="section wide service" aria-label="What we do"><Services /></section>
+
   <Banner photo={night} alt="Rider on a black and yellow Himalayan 450 at night, with the headlamp on" title="Book a test ride" ground="#0a0a09">
     <p>Choose a motorcycle and a day. We call you to confirm the time. Bring your driving licence.</p>
-    <div class="actions"><a class="button sign" href="/test-ride">Book a test ride</a></div>
+    <div class="actions"><a class="button" href="/test-ride">Book a test ride</a></div>
   </Banner>
 
-  <section class="section mist"><div class="wide"><Emi all={shown} /></div></section>
-
-  <section class="section wide service">
-    <Picture of={workshop} alt={workshop.alt} sizes="(min-width: 900px) 440px, 100vw" class="workshop" />
-    <div>
-      <h2>Service for your Royal Enfield</h2>
-      <p class="lead">Choose a day online or by phone. We call you back to confirm the time.</p>
-      <div class="actions"><a class="button" href="/service#book">Book a service</a><a class="button line" href={`tel:${dealer.service.tel}`}>Call {dealer.service.shown}</a></div>
-      <Services />
-    </div>
-  </section>
-
-  <section class="section mist last" id="visit"><Visit /></section>
+  <section class="section mist" id="visit"><Visit /></section>
 </Page>
 
 <script>
@@ -132,35 +130,41 @@ const business = {
 
 <style>
   .welcome {
-    font-size: 1.1875rem;
-    font-weight: 680;
-    font-stretch: 106%;
-    letter-spacing: -0.015em;
+    max-width: 14em;
+    margin-inline: auto;
+    font-size: 1.3125rem;
+    letter-spacing: -0.006em;
     line-height: 1.25;
   }
   .say {
     margin-top: 12px;
+    color: #485257;
+    text-wrap: pretty;
   }
-  .kinds-section {
-    padding-bottom: 0;
+  /* Left out where the two would reach the motorcycle's name. */
+  @container beside (max-height: 200px) {
+    .say {
+      display: none;
+    }
   }
   .kinds-section .wide {
-    margin-bottom: clamp(24px, 3vw, 44px);
+    margin-bottom: clamp(32px, 4vw, 64px);
   }
   .canteen .wide {
-    display: grid;
-    gap: 22px;
-    padding-block: clamp(48px, 5.4vw, 84px);
+    gap: 20px clamp(48px, 8vw, 128px);
+    padding-block: clamp(60px, 7vw, 112px);
   }
-  .canteen p {
+  .canteen .wide p {
     max-width: 32em;
-    margin-bottom: 24px;
+    margin-bottom: 30px;
     font-size: 1.1875rem;
-    font-weight: 500;
+    text-wrap: pretty;
   }
-  .bands,
+  .bands {
+    margin-top: 32px;
+  }
   .range {
-    margin-top: 28px;
+    margin-top: clamp(28px, 3vw, 44px);
   }
   .all {
     display: none;
@@ -172,7 +176,6 @@ const business = {
     }
     .all {
       display: flex;
-      margin-top: 18px;
     }
     .all a {
       flex: 1;
@@ -183,86 +186,56 @@ const business = {
   }
   .offers ul {
     display: grid;
-    gap: 14px;
-    margin-top: 28px;
+    gap: 24px;
+    margin-top: 36px;
   }
   .offers li {
-    padding: clamp(20px, 2.4vw, 32px);
-    border: 2px solid var(--ink);
+    padding: 22px 0 6px;
+    border-top: 1px solid var(--gold);
   }
   .offers li p {
-    margin-top: 6px;
+    margin-top: 8px;
     max-width: 40em;
   }
-  .offers .until {
-    font-weight: 650;
-  }
   .service {
-    display: grid;
-    gap: 36px clamp(40px, 6vw, 96px);
-  }
-  .service :global(.services) {
-    margin-top: 40px;
-  }
-  .service :global(img) {
-    width: 100%;
-    height: 100%;
-    max-height: 640px;
-    object-fit: cover;
-  }
-  .last {
-    padding-bottom: 0;
+    padding-block: clamp(48px, 5.6vw, 88px);
   }
   /* The service page has the details; a phone shows the names here. */
   @media (max-width: 559px) {
     .service :global(.services) {
       grid-template-columns: 1fr 1fr;
-      gap: 0 16px;
+      gap: 0 20px;
+    }
+    .service :global(.services div) {
+      padding: 14px 0;
+    }
+    .service :global(dt) {
+      font-size: 1.1875rem;
     }
     .service :global(dd) {
       display: none;
     }
   }
-  @media (max-width: 899px) {
-    .service {
-      padding-top: 0;
-    }
-    .service :global(picture) {
-      margin-inline: calc(var(--side) * -1);
-    }
-    .service :global(img) {
-      height: 74vw;
-      object-position: 50% 45%;
-    }
-  }
   @media (min-width: 700px) {
     .offers ul {
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px 40px;
     }
   }
   @media (min-width: 900px) {
     .canteen .wide {
-      grid-template-columns: 7fr 5fr;
       align-items: end;
-      gap: 40px clamp(40px, 6vw, 96px);
     }
-    .canteen p {
-      margin-top: 4px;
-    }
-    .service {
-      grid-template-columns: minmax(300px, 440px) 1fr;
+    .canteen .wide p {
+      margin-top: 6px;
     }
   }
   @media (min-width: 960px) {
     .welcome {
-      font-size: clamp(1.5rem, 2.3vw, 2.0625rem);
-      font-weight: 750;
-      font-stretch: 112%;
-      letter-spacing: -0.03em;
-      line-height: 1.08;
-    }
-    .large-only.actions {
-      margin-top: 20px;
+      margin: 0;
+      font-size: clamp(1.5rem, 2.1vw, 1.9375rem);
+      letter-spacing: -0.012em;
+      line-height: 1.16;
     }
   }
 </style>

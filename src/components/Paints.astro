@@ -27,13 +27,15 @@ const shown = paints.find((p) => p.m.slug === "hunter-350" && p.c.id === "rebel-
       <h2>Find your colour</h2>
       <p class="lead">Royal Enfield paints its motorcycles in {paints.length} colours. Choose one to see it.</p>
     </div>
-    <div class="shown">
-      <Picture of={stillOf(shown.m.slug, shown.c)} alt={`${shown.m.name} in ${shown.c.name}`} sizes="(min-width: 960px) 54vw, 110vw" />
+    <div class="scene">
+      <Picture of={stillOf(shown.m.slug, shown.c)} alt={`${shown.m.name} in ${shown.c.name}`} sizes="(min-width: 960px) min(860px, 56vw), 116vw" />
     </div>
-    <p class="label" aria-live="polite"><b data-paint-name>{shown.c.name}</b><span data-paint-of>{shown.m.name}</span></p>
-    <a class="button sign" href={`/motorcycles/${shown.m.slug}?colour=${shown.c.id}`} data-paint-link>See the {shown.m.name}</a>
+    <div class="label dark">
+      <p aria-live="polite"><b data-paint-name>{shown.c.name}</b><span class="soft" data-paint-of>{shown.m.name}</span></p>
+      <a class="button line" href={`/motorcycles/${shown.m.slug}?colour=${shown.c.id}`} data-paint-link>See the {shown.m.name}</a>
+    </div>
   </div>
-  <div class="row" role="group" aria-label="All colours" data-paint-row>
+  <div class="row dark" role="group" aria-label="All colours" data-paint-row>
     {paints.map(({ m, c }) => (
       <a href={`/motorcycles/${m.slug}?colour=${c.id}`} style={`--paint:${c.paint}`} title={`${c.name}, ${m.name}`} aria-label={`${c.name}, ${m.name}`} aria-current={c === shown.c ? "true" : undefined} tabindex={c === shown.c ? undefined : -1} rel="nofollow" data-paint={`${m.slug} ${c.id}`}></a>
     ))}
@@ -42,7 +44,6 @@ const shown = paints.find((p) => p.m.slug === "hunter-350" && p.c.id === "rebel-
 
 <script>
   import { lineUp } from "../scripts/line-up";
-  import { paint } from "../scripts/paint";
 
   const section = document.querySelector<HTMLElement>("[data-paints]")!;
   const row = section.querySelector<HTMLElement>("[data-paint-row]")!;
@@ -50,7 +51,7 @@ const shown = paints.find((p) => p.m.slug === "hunter-350" && p.c.id === "rebel-
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   let now = chips.find((c) => c.hasAttribute("aria-current"))!, turn = 0;
 
-  async function show(chip: HTMLAnchorElement, quick = false) {
+  async function show(chip: HTMLAnchorElement) {
     if (chip === now) return;
     now.removeAttribute("aria-current");
     now.tabIndex = -1;
@@ -68,7 +69,7 @@ const shown = paints.find((p) => p.m.slug === "hunter-350" && p.c.id === "rebel-
     const bikes = await lineUp().catch(() => []);
     const view = bikes.find((b) => b.slug === slug)?.views.find((v) => v.id === id);
     if (!view || mine !== turn) return;
-    paint(section, view.wall, quick ? undefined : chip);
+    section.style.setProperty("--wall", view.wall);
     const old = section.querySelector("picture")!, next = old.cloneNode(true) as HTMLPictureElement;
     for (const type of ["avif", "webp"] as const) next.querySelector(`source[type="image/${type}"]`)?.setAttribute("srcset", view[type] ?? "");
     const img = next.querySelector("img")!;
@@ -78,7 +79,7 @@ const shown = paints.find((p) => p.m.slug === "hunter-350" && p.c.id === "rebel-
     await Promise.race([img.decode().catch(() => {}), new Promise((done) => setTimeout(done, 5000))]);
     if (mine !== turn) return;
     old.replaceWith(next);
-    if (!calm.matches) next.animate({ opacity: [0.2, 1] }, 200);
+    if (!calm.matches) next.animate({ opacity: [0.1, 1] }, 350);
   }
 
   row.addEventListener("click", (e) => {
@@ -93,7 +94,7 @@ const shown = paints.find((p) => p.m.slug === "hunter-350" && p.c.id === "rebel-
     if (!step) return;
     e.preventDefault();
     const chip = chips[(chips.indexOf(now) + step + chips.length) % chips.length];
-    show(chip, e.repeat);
+    show(chip);
     chip.focus();
   });
 </script>
@@ -102,96 +103,117 @@ const shown = paints.find((p) => p.m.slug === "hunter-350" && p.c.id === "rebel-
   .paints {
     position: relative;
     overflow: hidden;
-    padding-top: clamp(52px, 6vw, 88px);
+    padding-top: clamp(64px, 7vw, 112px);
   }
-  .paints > div {
-    position: relative;
-    z-index: 1;
+  .words {
+    text-align: center;
   }
-  .paints .lead {
-    color: inherit;
+  .lead {
+    margin-inline: auto;
     text-wrap: balance;
   }
-  .shown {
-    width: min(118vw, 700px);
-    margin: 10px 0 0 calc(50% - min(118vw, 700px) / 2);
+  .scene {
+    left: 50%;
+    width: min(116vw, 760px);
+    margin-top: 6px;
+    translate: -50% 0;
+    isolation: isolate;
   }
-  .shown :global(img) {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 800 / 501;
+  .scene::before {
+    z-index: -1;
+  }
+  .label {
+    margin-inline: calc(var(--side) * -1);
+    padding: 16px var(--side) 40px;
+    text-align: center;
   }
   .label b {
     display: block;
-    font-size: clamp(2rem, 9vw, 3rem);
-    font-weight: 800;
-    font-stretch: 118%;
-    letter-spacing: -0.045em;
-    line-height: 1;
+    font: 400 clamp(2.125rem, 9.4vw, 3rem)/1.1 var(--serif);
+    letter-spacing: -0.018em;
+    text-wrap: balance;
   }
   .label span {
     display: block;
     margin-top: 6px;
-    font-size: 1.1875rem;
+    font-size: 1.125rem;
   }
-  .paints .button {
-    margin: 18px 0 30px;
+  .label .button {
+    margin-top: 22px;
   }
   .row {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
   }
   .row a {
     position: relative;
-    flex: 1 0 34px;
     height: 38px;
     background: var(--paint);
-    box-shadow: inset -1px 0 rgb(255 255 255 / 0.12);
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.1);
   }
   .row a[aria-current] {
     z-index: 1;
-    box-shadow: 0 0 0 3px #fff, 0 0 0 7px var(--ink);
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+    box-shadow: 0 0 0 4px var(--floor);
   }
   .row a:focus-visible {
     z-index: 2;
-    outline-offset: 0;
+    outline-width: 3px;
   }
+  /* On a wide screen the heading stands on the wall and the name of the paint on
+     the floor, with the gold line between them. */
   @media (min-width: 960px) {
+    .paints {
+      --bike: min(56vw, 860px);
+      --tall: calc(var(--bike) * 0.62625);
+      padding-top: clamp(48px, 5vw, 80px);
+    }
     .paints .wide {
       display: grid;
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      grid-template-rows: auto 1fr auto auto;
-      column-gap: 24px;
+      grid-template-columns: minmax(0, 1fr) var(--bike);
+      grid-template-rows: calc(var(--tall) * 0.574) auto;
     }
     .words {
       grid-area: 1 / 1;
+      align-self: end;
+      padding: 0 24px 40px 0;
+      text-align: left;
     }
-    .shown {
-      grid-area: 1 / 2 / 5 / 3;
+    .lead {
+      margin-inline: 0;
+    }
+    .scene {
+      left: 0;
+      grid-area: 1 / 2 / 3 / 3;
       width: auto;
-      margin: -34px calc(var(--side) * -0.4) 0 0;
+      margin: 0 calc(var(--side) * -0.5) 0 calc(var(--side) * 0.5);
+      translate: none;
+    }
+    .scene::before {
+      bottom: -300px;
     }
     .label {
-      grid-area: 3 / 1;
-      margin-top: 32px;
+      position: relative;
+      grid-area: 2 / 1;
+      margin: 1px 0 0;
+      padding: 44px 24px 48px 0;
+      text-align: left;
     }
     .label b {
-      font-size: clamp(2.5rem, 4.4vw, 4.125rem);
-    }
-    .paints .button {
-      grid-area: 4 / 1;
-      justify-self: start;
-      margin-bottom: 44px;
+      font-size: clamp(2.25rem, 3.6vw, 3.25rem);
     }
     /* Every paint is a stripe; the one that is shown is the widest. */
     .row {
-      flex-wrap: nowrap;
-      height: 132px;
+      position: relative;
+      display: flex;
+      height: 96px;
     }
     .row a {
       flex: 1 1 0;
       height: auto;
-      transition: flex-grow 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+      box-shadow: none;
+      transition: flex-grow 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
     }
     .row a:hover {
       flex-grow: 3;
@@ -199,8 +221,6 @@ const shown = paints.find((p) => p.m.slug === "hunter-350" && p.c.id === "rebel-
     .row a[aria-current] {
       flex-grow: 7;
       box-shadow: none;
-      outline: 3px solid #fff;
-      outline-offset: -3px;
     }
   }
 </style>

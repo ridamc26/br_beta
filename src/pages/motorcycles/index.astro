@@ -143,20 +143,19 @@ const colours = shown.reduce((n, m) => n + m.colours.length, 0);
     padding-top: clamp(26px, 3.6vw, 56px);
   }
   .head h1 {
-    font-size: 12.2vw;
-    font-weight: 800;
-    font-stretch: 122%;
-    letter-spacing: -0.055em;
+    font-size: 15.4vw;
+    letter-spacing: -0.03em;
+    line-height: 1;
   }
   .head p {
     max-width: 25em;
-    margin-top: 14px;
-    font-size: 1.1875rem;
-    font-weight: 500;
+    margin-top: 16px;
+    font-size: 1.125rem;
+    text-wrap: pretty;
   }
   @media (min-width: 600px) {
     .head h1 {
-      font-size: min(9.2vw, 8.5rem);
+      font-size: min(10.4vw, 10rem);
     }
     .head :global(img) {
       height: clamp(300px, 47vw, 660px);
@@ -172,7 +171,7 @@ const colours = shown.reduce((n, m) => n + m.colours.length, 0);
     }
   }
   .top {
-    padding-block: clamp(28px, 3vw, 44px) var(--space);
+    padding-block: clamp(32px, 3.6vw, 56px) var(--space);
   }
   .filters {
     display: grid;
@@ -186,10 +185,11 @@ const colours = shown.reduce((n, m) => n + m.colours.length, 0);
   .order .input {
     width: 230px;
     height: 46px;
+    border-color: #b9c0bf;
     margin-top: 0;
   }
   .found {
-    margin: 26px 0 12px;
+    margin: 32px 0 16px;
   }
   .tiles > [data-price] {
     display: grid;

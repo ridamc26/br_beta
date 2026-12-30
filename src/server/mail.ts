@@ -20,19 +20,19 @@ function html({ text, facts = [], button, after = [] }: Mail) {
   const p = (t: string) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.55">${escape(t).replaceAll("\n", "<br>")}</p>`;
   const rows = facts
     .filter(([, v]) => v)
-    .map(([k, v]) => `<tr><td style="padding:9px 16px 9px 0;border-top:1px solid #dadedf;color:#525b60;font-size:15px;vertical-align:top;white-space:nowrap">${escape(k)}</td><td style="padding:9px 0;border-top:1px solid #dadedf;font-size:15px;font-weight:600">${escape(v!).replaceAll("\n", "<br>")}</td></tr>`)
+    .map(([k, v]) => `<tr><td style="padding:9px 16px 9px 0;border-top:1px solid #d8dcdb;color:#566064;font-size:15px;vertical-align:top;white-space:nowrap">${escape(k)}</td><td style="padding:9px 0;border-top:1px solid #d8dcdb;font-size:15px;font-weight:600">${escape(v!).replaceAll("\n", "<br>")}</td></tr>`)
     .join("");
-  return `<!doctype html><html lang="en"><body style="margin:0;background:#eef1f1;padding:24px 12px;font-family:Archivo,Arial,Helvetica,sans-serif;color:#14181b">
+  return `<!doctype html><html lang="en"><body style="margin:0;background:#eff1f0;padding:24px 12px;font-family:Helvetica,Arial,sans-serif;color:#15191b">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff">
-<tr><td style="background:#ffc61a;padding:22px 28px;color:#14181b"><div style="font-size:21px;font-weight:700">${dealer.name}</div><div style="font-size:14px;margin-top:2px">Royal Enfield, Suri</div></td></tr>
-<tr><td style="padding:28px 28px 12px">
+<tr><td align="center" style="background:#030304;padding:26px 28px 24px;border-bottom:1px solid #ab8850;color:#f2f3f1"><div style="font-family:Baskerville,'Times New Roman',Times,serif;font-size:27px;line-height:1.2">${dealer.name}</div><div style="font-size:14px;margin-top:4px;color:#a9b0b1">Royal Enfield, Suri</div></td></tr>
+<tr><td style="padding:32px 28px 12px">
 ${text.map(p).join("\n")}
-${rows ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 22px;border-bottom:1px solid #dadedf">${rows}</table>` : ""}
-${button ? `<p style="margin:4px 0 24px"><a href="${escape(button.href)}" style="display:inline-block;background:#14181b;color:#ffffff;text-decoration:none;font-weight:600;font-size:16px;padding:13px 20px;border-radius:4px">${escape(button.label)}</a></p>` : ""}
+${rows ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 22px;border-bottom:1px solid #d8dcdb">${rows}</table>` : ""}
+${button ? `<p style="margin:4px 0 24px"><a href="${escape(button.href)}" style="display:inline-block;background:#15191b;color:#ffffff;text-decoration:none;font-weight:600;font-size:16px;padding:14px 24px">${escape(button.label)}</a></p>` : ""}
 ${after.map(p).join("\n")}
 </td></tr>
-<tr><td style="padding:18px 28px 26px;border-top:1px solid #dadedf;color:#525b60;font-size:14px;line-height:1.55">${dealer.address.map(escape).join(", ")}<br>${dealer.hours}. Sales ${dealer.sales.shown}, service ${dealer.service.shown}.</td></tr>
+<tr><td style="padding:18px 28px 26px;border-top:1px solid #d8dcdb;color:#566064;font-size:14px;line-height:1.55">${dealer.address.map(escape).join(", ")}<br>${dealer.hours}. Sales ${dealer.sales.shown}, service ${dealer.service.shown}.</td></tr>
 </table></td></tr></table></body></html>`;
 }
 

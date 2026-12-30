@@ -117,9 +117,8 @@ const best = compared.map((row) => {
   .pick .choice {
     width: 100%;
     justify-content: center;
-    min-height: 42px;
-    padding: 7px 14px;
-    font-size: 1rem;
+    min-height: 44px;
+    padding: 7px 15px;
   }
   .pick p {
     min-height: 1.5em;
@@ -134,26 +133,22 @@ const best = compared.map((row) => {
   th,
   td {
     padding: 0;
-    font-weight: 650;
+    font-weight: 400;
     vertical-align: top;
   }
   tbody th {
     font-weight: 400;
     color: var(--soft);
   }
-  .tile {
-    height: 100%;
-  }
+  /* The best figure in a row, marked in gold. */
   i {
     display: inline-block;
-    margin-left: 10px;
-    padding: 2px 8px;
-    border-radius: 3px;
-    background: var(--sign);
-    color: var(--ink);
+    margin-left: 12px;
+    padding: 1px 9px;
+    border: 1px solid var(--gold);
+    color: #6d5427;
     font-size: 0.875rem;
     font-style: normal;
-    font-weight: 650;
   }
   /* On a phone the names run sideways in three rows, and every row of the
      table puts its name above the figures. */
@@ -197,12 +192,9 @@ const best = compared.map((row) => {
       font-size: 1rem;
       line-height: 1.35;
     }
-    .tile {
-      padding: 10px 8px;
-    }
     .tile b {
-      margin-top: 8px;
-      font-size: 0.9375rem;
+      margin: 10px 0 0;
+      font-size: 1.0625rem;
     }
     i {
       display: block;
@@ -217,7 +209,7 @@ const best = compared.map((row) => {
       width: 19%;
     }
     thead th {
-      padding: 0 0 24px 12px;
+      padding: 0 0 28px 24px;
     }
     tbody tr {
       border-top: 1px solid var(--line);
@@ -233,7 +225,7 @@ const best = compared.map((row) => {
       padding: 15px 0;
     }
     tbody td {
-      padding-left: 12px;
+      padding-left: 24px;
     }
   }
 </style>

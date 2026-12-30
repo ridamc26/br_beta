@@ -38,7 +38,7 @@ const ways: [string, string, string][] = [
 const emi = m.price ? example(m.price) : null;
 const viewer = viewerLink(m, colour);
 const configurator = configuratorLink(m);
-const code = viewer ? renderSVG(viewer, { border: 2, whiteColor: "#fff", blackColor: "#14181b" }) : null;
+const code = viewer ? renderSVG(viewer, { border: 2, whiteColor: "#fff", blackColor: "#030304" }) : null;
 
 const product = {
   "@context": "https://schema.org",
@@ -65,6 +65,8 @@ const product = {
       <p>{m.text}</p>
       {m.showroom === "here" && <p class="stock"><strong>In the showroom now.</strong></p>}
       {m.showroom === "order" && <p class="stock"><strong>We order this one for you.</strong></p>}
+    </Fragment>
+    <Fragment slot="right">
       <form class="save" method="post" action="/account/saved" data-save={m.slug}>
         <input type="hidden" name="motorcycle" value={m.slug} />
         <input type="hidden" name="colour" value={colour.id} data-now-colour />
@@ -72,7 +74,7 @@ const product = {
       </form>
     </Fragment>
     <Fragment slot="go">
-      <a class="button sign large-only" href={`/test-ride?motorcycle=${m.slug}`}>Book a test ride</a>
+      <a class="button large-only" href={`/test-ride?motorcycle=${m.slug}`}>Book a test ride</a>
       <a class="strong-link" href="#price">Get the on-road price</a>
     </Fragment>
   </Stage>
@@ -136,8 +138,8 @@ const product = {
           <h2>See it in 3D</h2>
           {viewer && <p>Open Royal Enfield's 3D viewer on your phone and point the camera at the ground. A full-size {m.name} appears in front of you.</p>}
           <div class="actions">
-            {viewer && <a class="button sign phone-only" href={viewer} rel="noopener">Open the 3D view</a>}
-            {configurator && <a class:list={["button", viewer ? "line" : "sign"]} href={configurator} target="_blank" rel="noopener">Customise it on Royal Enfield's site</a>}
+            {viewer && <a class="button phone-only" href={viewer} rel="noopener">Open the 3D view</a>}
+            {configurator && <a class:list={["button", { line: viewer }]} href={configurator} target="_blank" rel="noopener">Customise it on Royal Enfield's site</a>}
           </div>
         </div>
         {code && (
@@ -196,12 +198,9 @@ const product = {
   .stock {
     margin-top: 8px;
   }
-  .save {
-    margin-top: 18px;
-  }
   .about {
     display: grid;
-    gap: 28px clamp(40px, 5vw, 80px);
+    gap: 36px clamp(48px, 6vw, 104px);
   }
   .about .more .lead:first-child {
     margin-top: 0;
@@ -209,38 +208,44 @@ const product = {
   .specs {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0 clamp(16px, 2vw, 28px);
+    gap: 0 clamp(18px, 2.4vw, 36px);
   }
   .specs div {
-    padding: 12px 0 18px;
-    border-top: 2px solid var(--ink);
+    padding: 16px 0 22px;
+    border-top: 1px solid #c3c9c8;
   }
   .specs dt {
     font-size: 1rem;
     color: var(--soft);
   }
   .specs dd {
-    font-size: clamp(1.25rem, 2.1vw, 1.875rem);
-    font-weight: 750;
-    font-stretch: 110%;
-    letter-spacing: -0.03em;
-    line-height: 1.12;
+    margin-top: 2px;
+    font-size: clamp(1.25rem, 1.9vw, 1.6875rem);
+    letter-spacing: -0.015em;
+    line-height: 1.2;
     text-wrap: balance;
   }
+  /* The first photo runs from edge to edge, the others stand side by side. */
   .photos {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: [full-start] minmax(calc(var(--side) - 12px), 1fr) [main-start] minmax(0, 650px) minmax(0, 650px) [main-end] minmax(calc(var(--side) - 12px), 1fr) [full-end];
+    gap: 12px;
   }
-  .photos :global(picture:first-child),
+  .photos :global(picture:nth-child(2)) {
+    grid-column-start: main-start;
+  }
+  .photos :global(picture:first-child) {
+    grid-column: full;
+  }
   .photos :global(picture:last-child:nth-child(2)) {
-    grid-column: 1 / -1;
+    grid-column: main;
   }
   .photos :global(img) {
     width: 100%;
     height: 100%;
     aspect-ratio: 1.5;
     object-fit: cover;
-    background: var(--ink);
+    background: var(--paper);
   }
   .ways {
     display: grid;
@@ -249,19 +254,18 @@ const product = {
   }
   .ways label {
     display: flex;
-    gap: 14px;
+    gap: 16px;
     align-items: center;
-    padding: 12px 16px;
-    border: 1px solid #7c868b;
-    border-radius: 4px;
+    padding: 14px 18px;
+    border: 1px solid #b9c0bf;
     font-weight: 400;
-    line-height: 1.3;
+    line-height: 1.4;
     cursor: pointer;
+    transition: border-color 0.18s, background-color 0.18s;
   }
   .ways label:has(:checked) {
     border-color: var(--ink);
-    background: var(--sign);
-    box-shadow: inset 0 0 0 1px var(--ink);
+    background: var(--paper);
   }
   .ways input {
     flex: none;
@@ -270,25 +274,27 @@ const product = {
     margin: 0;
     accent-color: var(--ink);
   }
-  .ways span {
-    color: inherit;
-  }
   .ways b {
     display: block;
-    font-size: 1.125rem;
-    font-weight: 700;
+    color: var(--ink);
+    font-size: 1.0625rem;
+    font-weight: 500;
+  }
+  .three-d {
+    border-top: 1px solid var(--gold);
   }
   .three-d .wide {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 40px;
-    padding-block: clamp(52px, 6vw, 96px);
+    padding-block: clamp(64px, 7vw, 112px);
   }
   .three-d p {
     max-width: 33em;
-    margin-top: 18px;
+    margin-top: 20px;
     font-size: 1.1875rem;
+    text-wrap: pretty;
   }
   .three-d figure {
     display: none;
@@ -300,10 +306,10 @@ const product = {
   .three-d figure :global(svg) {
     width: 210px;
     height: 210px;
-    margin: 0 auto 12px;
+    margin: 0 auto 14px;
   }
   .near {
-    margin-top: 28px;
+    margin-top: 40px;
   }
   @media (max-width: 639px) {
     .near > :global(:last-child) {
@@ -320,9 +326,13 @@ const product = {
     }
   }
   @media (min-width: 900px) {
+    .photos {
+      gap: 24px;
+      grid-template-columns: [full-start] minmax(calc(var(--side) - 24px), 1fr) [main-start] minmax(0, 644px) minmax(0, 644px) [main-end] minmax(calc(var(--side) - 24px), 1fr) [full-end];
+    }
     .photos :global(picture:first-child img) {
       aspect-ratio: auto;
-      height: min(50vw, 820px);
+      height: min(52vw, 860px);
     }
   }
   @media (min-width: 960px) {

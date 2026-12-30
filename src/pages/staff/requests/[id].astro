@@ -118,7 +118,7 @@ const messages: [string, string][] = [
   }
   .box {
     padding: clamp(18px, 2.4vw, 32px);
-    background: var(--mist);
+    background: var(--paper);
   }
   .box .choice {
     background: #fff;
@@ -136,12 +136,15 @@ const messages: [string, string][] = [
     width: fit-content;
     cursor: pointer;
     text-decoration: underline;
-    text-underline-offset: 0.24em;
+    text-decoration-color: var(--gold);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
   }
   details p {
     margin: 12px 0;
   }
   .danger {
+    border-color: #a3201a;
     background: #a3201a;
   }
 </style>

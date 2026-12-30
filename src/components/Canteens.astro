@@ -3,7 +3,7 @@ import { canteens } from "../lib/canteens";
 import { bySlug, stillOf } from "../lib/motorcycles";
 import Picture from "./Picture.astro";
 
-// CSD and CPC side by side, each in front of a wall in the colour of its service.
+// CSD and CPC side by side, each with the motorcycle in the colour of its service.
 type Props = { heading?: "h2" | "h3"; first?: boolean };
 const { heading: Heading = "h3", first = false } = Astro.props;
 const classic = bySlug.get("classic-350")!;
@@ -15,11 +15,11 @@ const colourOf = (id: string) => classic.colours.find((c) => c.id === id)!;
     return (
       <section class="wall" style={`--wall:${colour.wall}`} aria-labelledby={`about-${c.id}`}>
         <Heading class="letters" id={`about-${c.id}`}>{c.name}</Heading>
-        <Picture of={stillOf(classic.slug, colour)} alt={`Classic 350 in ${colour.name}`} sizes="(min-width: 900px) 46vw, 96vw" first={first} />
-        <div>
-          <p class="full">{c.full}</p>
-          <p>{c.who}</p>
-          <a class="button sign" href={`/csd-cpc?canteen=${c.id}#ask`}>Ask for the {c.name} price</a>
+        <div class="scene"><Picture of={stillOf(classic.slug, colour)} alt={`Classic 350 in ${colour.name}`} sizes="(min-width: 640px) 56vw, 112vw" first={first} /></div>
+        <div class="dark">
+          <p class="h3">{c.full}</p>
+          <p class="soft">{c.who}</p>
+          <a class="button line" href={`/csd-cpc?canteen=${c.id}#ask`}>Ask for the {c.name} price</a>
         </div>
       </section>
     );
@@ -33,71 +33,73 @@ const colourOf = (id: string) => classic.colours.find((c) => c.id === id)!;
   section {
     display: flex;
     flex-direction: column;
+    align-items: center;
     overflow: hidden;
-    padding: 26px var(--side) 34px;
+    padding-top: 40px;
     container-type: inline-size;
+    text-align: center;
   }
   .letters {
-    margin-left: -0.05em;
-    font-size: 37.5cqi;
-    font-weight: 800;
-    font-stretch: 125%;
-    letter-spacing: -0.055em;
-    line-height: 0.8;
+    font-size: 31cqi;
+    letter-spacing: -0.01em;
+    line-height: 0.76;
   }
-  section :global(img) {
-    width: 104cqi;
-    max-width: none;
-    height: auto;
-    margin: -20cqi 0 0 -2cqi;
+  .scene {
+    z-index: 1;
+    flex: none;
+    width: 112cqi;
+    margin-top: -7cqi;
+    isolation: isolate;
   }
-  section > div {
-    margin-top: 14px;
+  .scene::before {
+    z-index: -1;
   }
-  .full {
-    font-size: 1.25rem;
-    font-weight: 720;
-    font-stretch: 108%;
-    letter-spacing: -0.02em;
-    line-height: 1.25;
+  section > .dark {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    align-self: stretch;
+    padding: 18px var(--side) 52px;
+  }
+  .h3 {
+    max-width: 17em;
+  }
+  .soft {
+    max-width: 30em;
+    margin-top: 10px;
     text-wrap: balance;
   }
-  p + p {
-    max-width: 30em;
-    margin-top: 6px;
-  }
   .button {
-    margin-top: 20px;
+    margin-top: 26px;
   }
-  @media (min-width: 900px) {
+  @media (min-width: 640px) {
     .canteens {
       grid-template-columns: 1fr 1fr;
     }
-    section {
-      padding: 44px var(--side) 48px;
-    }
-    section > div {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
-      align-items: flex-start;
+    .soft {
+      margin-bottom: 28px;
     }
     .button {
       margin-top: auto;
     }
-    p + p {
-      margin-bottom: 24px;
-    }
-    .full {
-      font-size: 1.5rem;
-    }
   }
-  @media (min-width: 1440px) {
-    section:first-child {
-      padding-left: max(var(--side), (100vw - 1344px) / 2);
+  @media (min-width: 900px) {
+    section {
+      padding-top: clamp(56px, 6vw, 88px);
     }
-    section:last-child {
-      padding-right: max(var(--side), (100vw - 1344px) / 2);
+    .letters {
+      font-size: 29cqi;
+    }
+    .scene {
+      width: min(94cqi, 760px);
+      margin-top: -6.4cqi;
+    }
+    section > .dark {
+      padding-bottom: 72px;
+    }
+    .h3 {
+      font-size: 1.75rem;
     }
   }
 </style>

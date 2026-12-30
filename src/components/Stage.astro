@@ -1,4 +1,5 @@
 ---
+import { widthOf } from "../lib/lettering";
 import { bikeOf } from "../lib/line-up";
 import { stillOf, type Colour } from "../lib/motorcycles";
 import type { Listed } from "../server/catalogue";
@@ -15,28 +16,30 @@ const Name = home ? "p" : "h1";
 const bike = bikeOf(m);
 ---
 <section class:list={["wall", "stage", { home }]} style={`--wall:${colour.wall}`} data-stage data-colour={colour.id} data-home={home || undefined}>
-  <Name class="name" style={`--wide:${m.stretch}%;--tall:${m.phone.stretch}%`} data-bike-name aria-live={home ? "polite" : undefined}><span>{m.phone.lines[0]}</span>{" "}<span>{m.phone.lines[1]}</span></Name>
+  <Name class="name" style={`--em:${widthOf(m.name)}`} data-bike-name aria-live={home ? "polite" : undefined}>{m.name}</Name>
 
   <div class="left"><slot name="left" /></div>
 
-  <div class="turn" data-turn>
+  <div class="turn scene" data-turn>
     <i class="mark" data-mark></i>
-    <Picture of={stillOf(m.slug, colour)} alt={`Royal Enfield ${m.name} in ${colour.name}`} sizes="(min-width: 960px) min(1060px, 68vw), min(124vw, 760px)" first main />
+    <Picture of={stillOf(m.slug, colour)} alt={`Royal Enfield ${m.name} in ${colour.name}`} sizes="(min-width: 960px) min(1040px, 66vw), min(122vw, 760px)" first main />
     <canvas hidden></canvas>
-    <span class="hint" data-hint hidden><svg width="18" height="12" aria-hidden="true"><path d="M6 1 1 6l5 5M1.5 6h15M12 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg><span>Drag to turn</span></span>
+    <span class="hint" data-hint hidden><svg width="18" height="12" aria-hidden="true"><path d="M6 1 1 6l5 5M1.5 6h15M12 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2"></path></svg><span>Drag to turn</span></span>
   </div>
 
-  {home && (
-    <div class="step" data-step hidden>
-      <button type="button" data-by="-1" aria-label="Previous motorcycle"><svg width="13" height="22" aria-hidden="true"><path d="M11 2 2.5 11l8.5 9" fill="none" stroke="currentColor" stroke-width="2.4"></path></svg></button>
-      <button type="button" data-by="1" aria-label="Next motorcycle"><svg width="13" height="22" aria-hidden="true"><path d="m2 2 8.5 9L2 20" fill="none" stroke="currentColor" stroke-width="2.4"></path></svg></button>
-    </div>
-  )}
+  <div class="right">
+    {home ? (
+      <div class="step" data-step hidden>
+        <button type="button" data-by="-1" aria-label="Previous motorcycle"><svg width="11" height="20" aria-hidden="true"><path d="M9.5 1.5 2 10l7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg></button>
+        <button type="button" data-by="1" aria-label="Next motorcycle"><svg width="11" height="20" aria-hidden="true"><path d="M1.5 1.5 9 10l-7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg></button>
+      </div>
+    ) : <slot name="right" />}
+  </div>
 
-  <div class="deck">
+  <div class="deck dark">
     <div class="wide">
       <div class="paints">
-        <p>Colour: <strong data-colour-name>{colour.name}</strong></p>
+        <p><span>Colour</span> <span data-colour-name>{colour.name}</span></p>
         <div class="swatches" data-swatches>
           {m.colours.map((c) => (
             <a href={`/motorcycles/${m.slug}?colour=${c.id}`} data-swatch={c.id} title={c.name} aria-label={c.name} aria-current={c.id === colour.id ? "true" : undefined} style={`--paint:${c.paint}`} rel="nofollow"><i></i></a>
@@ -59,11 +62,15 @@ const bike = bikeOf(m);
 </script>
 
 <style>
+  /* Everything is measured by the width of the photo, --bike. */
   .stage {
-    --bike: min(124vw, 760px);
+    --bike: min(122cqi, 760px);
+    --tall: calc(var(--bike) * 0.62625);
+    --over: calc(var(--bike) * 0.07); /* how far the mirrors reach into the name */
+    --letters: 23cqi;
     position: relative;
     display: grid;
-    grid-template-columns: [full-start] minmax(var(--side), 1fr) [main-start] minmax(0, 1344px) [main-end] minmax(var(--side), 1fr) [full-end];
+    grid-template-columns: [full-start] minmax(var(--side), 1fr) [main-start] minmax(0, 1312px) [main-end] minmax(var(--side), 1fr) [full-end];
     container-type: inline-size;
     overflow: hidden;
     padding-top: 82px;
@@ -74,24 +81,26 @@ const bike = bikeOf(m);
     z-index: 1;
   }
 
+  /* As large as the line allows. The box keeps its height, so nothing moves when
+     another motorcycle with a longer name comes in. */
   .name {
-    margin: 0 0 0 -0.04em;
-    font-size: min(22vw, 134px);
-    font-weight: 800;
-    font-stretch: var(--tall);
-    letter-spacing: -0.045em;
-    line-height: 0.86;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: calc(var(--letters) * 0.78);
+    font-family: var(--serif);
+    font-size: min(var(--letters), (100cqi - 2 * var(--side)) / var(--em));
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    line-height: 0.76;
     white-space: nowrap;
-  }
-  .name span {
-    display: block;
   }
 
   .turn {
+    z-index: 2;
     justify-self: center;
     width: var(--bike);
-    aspect-ratio: 800 / 501;
-    margin: calc(var(--bike) * -0.1) calc(var(--bike) * -0.5) 0;
+    margin: calc(var(--over) * -1) calc(var(--bike) * -0.5) 0;
     touch-action: pan-y;
     user-select: none;
     -webkit-user-select: none;
@@ -104,16 +113,17 @@ const bike = bikeOf(m);
     cursor: grabbing;
   }
   .turn :global(picture),
-  .turn :global(img),
+  .turn canvas {
+    pointer-events: none;
+  }
   .turn canvas {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    pointer-events: none;
   }
   .turn :global(picture) {
-    transition: opacity 0.22s;
+    transition: opacity 0.35s;
   }
   .turn :global(picture.coming) {
     opacity: 0;
@@ -121,7 +131,30 @@ const bike = bikeOf(m);
   .turn.turned :global(picture) {
     visibility: hidden;
   }
-  /* A yellow mark on the rim shows which way the motorcycle points. The whole
+  /* The gold line is painted once, in one stroke, like the line on a tank. */
+  .turn::before {
+    z-index: -1;
+    border-color: transparent;
+    background-clip: padding-box;
+  }
+  .turn::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 57.4%;
+    left: calc(50% - 50cqi);
+    width: 100cqi;
+    height: 1px;
+    background: var(--gold);
+    transform-origin: 0 50%;
+    animation: stroke 1.3s 0.15s cubic-bezier(0.5, 0, 0.15, 1) both;
+  }
+  @keyframes stroke {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  /* A small light on the rim shows which way the motorcycle points. The whole
      layer is moved, because that costs the browser nothing. */
   .mark {
     position: absolute;
@@ -137,11 +170,11 @@ const bike = bikeOf(m);
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 14px;
-    height: 14px;
-    margin: -7px;
+    width: 10px;
+    height: 10px;
+    margin: -5px;
     border-radius: 50%;
-    background: var(--sign);
+    background: #fff;
   }
   .ready .mark {
     opacity: 1;
@@ -155,13 +188,14 @@ const bike = bikeOf(m);
   .hint {
     position: absolute;
     left: 50%;
-    bottom: 4.2%;
+    bottom: 4.4%;
     display: flex;
     align-items: center;
-    gap: 8px;
-    color: #e4eaea;
+    gap: 9px;
+    color: #b5bbbb;
     font-size: 0.9375rem;
     line-height: 1.3;
+    white-space: nowrap;
     transform: translateX(-50%);
     pointer-events: none;
     transition: opacity 0.3s;
@@ -171,11 +205,8 @@ const bike = bikeOf(m);
   }
 
   .step {
-    align-self: center;
     display: flex;
     justify-content: space-between;
-    margin: 0 -10px 84px;
-    pointer-events: none;
   }
   .step button {
     display: grid;
@@ -183,35 +214,35 @@ const bike = bikeOf(m);
     width: 48px;
     height: 48px;
     padding: 0;
-    border: 1px solid rgb(255 255 255 / 0.55);
+    border: 1px solid currentColor;
     border-radius: 50%;
-    background: rgb(0 0 0 / 0.28);
-    color: #fff;
+    background: none;
+    color: inherit;
     cursor: pointer;
-    pointer-events: auto;
-    transition: background-color 0.12s, color 0.12s;
-  }
-  @media (hover: hover) {
-    .step button:hover {
-      border-color: var(--sign);
-      background: var(--sign);
-      color: var(--ink);
-    }
+    transition: background-color 0.18s, color 0.18s;
   }
 
   .stage > .deck {
     grid-column: full;
-    margin-top: 12px;
-    background: rgb(0 0 0 / 0.3);
   }
   .deck .wide {
     display: grid;
     gap: 14px 20px;
-    padding-block: 14px 20px;
+    justify-items: center;
+    padding-block: 10px 30px;
+    text-align: center;
+  }
+  .paints {
+    width: 100%;
+  }
+  .paints p span:first-child,
+  .price p span {
+    color: var(--soft);
   }
   .swatches {
     display: flex;
-    margin: 4px 0 0 -6px;
+    justify-content: center;
+    margin-top: 4px;
   }
   .swatches :global(a) {
     flex: 0 1 44px;
@@ -222,136 +253,81 @@ const bike = bikeOf(m);
     -webkit-tap-highlight-color: transparent;
   }
   .swatches :global(i) {
-    width: 28px;
-    height: 28px;
-    border: 1px solid rgb(255 255 255 / 0.6);
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
     background: var(--paint);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
   }
   .swatches :global(a[aria-current] i) {
-    border-color: rgb(0 0 0 / 0.35);
-    box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--sign);
+    outline: 1px solid var(--gold);
+    outline-offset: 5px;
   }
   .price {
-    font-size: 1rem;
     line-height: 1.4;
   }
   .price span {
     display: block;
+    font-size: 1rem;
   }
   .price b {
     display: block;
-    font-size: clamp(1.75rem, 2.5vw, 2.25rem);
-    font-weight: 780;
-    font-stretch: 114%;
-    letter-spacing: -0.035em;
-    line-height: 1.1;
+    margin: 2px 0 4px;
+    font-size: clamp(1.875rem, 2.6vw, 2.25rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
     white-space: nowrap;
-  }
-  .price a {
-    display: inline-block;
-    margin-top: 6px;
   }
   .go {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px 20px;
+    justify-content: center;
+    gap: 14px 26px;
+    width: 100%;
   }
 
   @media (max-width: 959px) {
     .home .left {
       order: -1;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+      text-align: center;
     }
-    .home .step {
+    /* The arrows stand on the floor, one on each side of the turntable. */
+    .home .right,
+    .home .turn {
       grid-row: 3;
     }
     .home .name {
       grid-row: 2;
     }
-    .home .turn {
-      grid-row: 3;
+    .home .right {
+      z-index: 3;
+      align-self: end;
+      margin: 0 -6px 2px;
+      color: #f2f3f1;
+      pointer-events: none;
     }
-    .stage:not(.home) .left {
+    .home .step button {
+      pointer-events: auto;
+    }
+    /* A model's own page tells about it below the price, still on the black floor. */
+    .stage:not(.home) .left,
+    .stage:not(.home) .right {
+      grid-column: full;
       order: 2;
-      padding-block: 22px 26px;
+      padding-inline: var(--side);
+      background: var(--floor);
+      color: #f2f3f1;
+      text-align: center;
+    }
+    .stage:not(.home) .right {
+      padding-block: 20px 38px;
     }
     .left :global(.large-only),
     .go :global(.large-only) {
       display: none;
-    }
-  }
-
-  @media (min-width: 640px) {
-    .name span {
-      display: inline;
-    }
-    .name {
-      font-size: 13.4vw;
-      font-size: calc(min(1344px, 100cqi - 2 * var(--side)) * 0.1443);
-      font-stretch: var(--wide);
-    }
-  }
-
-  /* On a wide screen the words stand in the row below the name, beside the
-     motorcycle. The row grows with them, so nothing can run into the name. */
-  @media (min-width: 960px) {
-    .stage {
-      /* As large as the window allows, but always clear of the words on the left. */
-      --bike: clamp(600px, min(68cqi, (100svh - 350px) * 1.95, 100cqi - 1.6 * var(--side) - 280px), 1060px);
-      grid-template-rows: auto auto auto;
-      padding-top: 98px;
-    }
-    .name {
-      grid-row: 1;
-      font-size: min(calc(min(1344px, 100cqi - 2 * var(--side)) * 0.1443), 26svh);
-      line-height: 0.88;
-    }
-    .turn {
-      grid-row: 2;
-      justify-self: end;
-      align-self: end;
-      margin: calc(var(--bike) * -0.13) calc(var(--side) * -0.4) 0 0;
-    }
-    .left {
-      grid-row: 2;
-      align-self: end;
-      width: clamp(250px, 100% - var(--bike) + 14px, 310px);
-      padding: 28px 0 34px;
-      font-size: 1.0625rem;
-    }
-    .step {
-      grid-row: 2;
-      align-self: start;
-      justify-content: flex-end;
-      gap: 10px;
-      margin: 18px 0 0;
-    }
-    .mark::after {
-      width: 18px;
-      height: 18px;
-      margin: -9px;
-    }
-    .stage > .deck {
-      grid-row: 3;
-      margin-top: 0;
-    }
-    .deck .wide {
-      grid-template-columns: 1fr auto auto;
-      align-items: center;
-      gap: 24px clamp(28px, 4vw, 64px);
-      padding-block: 16px 18px;
-    }
-    .swatches :global(a) {
-      flex: 0 0 44px;
-    }
-    .swatches :global(i) {
-      width: 30px;
-      height: 30px;
-    }
-    .price a {
-      margin-top: 3px;
     }
   }
   @media (max-width: 639px) {
@@ -359,23 +335,101 @@ const bike = bikeOf(m);
       flex: 1;
     }
   }
-  /* A low window, such as a small laptop: the motorcycle moves up into the name. */
-  @media (min-width: 960px) and (max-height: 760px) {
+
+  /* On a wide screen the words stand to the left of the motorcycle and the arrows
+     to its right, both just above the gold line. */
+  @media (min-width: 960px) {
     .stage {
-      --bike: clamp(600px, min(60cqi, (100svh - 240px) * 1.75), 900px);
-      padding-top: 88px;
+      --bike: clamp(600px, min(66cqi, (100svh - 272px) * 1.41), 1040px);
+      --over: calc(var(--bike) * 0.112);
+      --letters: calc(var(--bike) * 0.25);
+      padding-top: 94px;
     }
     .name {
-      font-size: min(calc(min(1344px, 100cqi - 2 * var(--side)) * 0.1443), 22svh);
+      grid-row: 1;
     }
     .turn {
-      margin: calc(var(--bike) * -0.23) calc(var(--side) * -0.8) 0 0;
+      grid-row: 2;
     }
-    .left {
-      padding: 12px 0 22px;
+    .left,
+    .right {
+      grid-row: 2;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-self: start;
+      container: beside / size;
+      width: min(300px, 50cqi - var(--side) - var(--bike) * 0.3);
+      height: calc(var(--tall) * 0.574 - var(--over));
+      padding-bottom: clamp(20px, 3.4svh, 36px);
+      pointer-events: none;
+    }
+    .left > :global(*),
+    .right > :global(*) {
+      pointer-events: auto;
+    }
+    .right {
+      justify-self: end;
+      align-items: flex-end;
+    }
+    .step {
+      gap: 12px;
+    }
+    .mark::after {
+      width: 12px;
+      height: 12px;
+      margin: -6px;
+    }
+    .stage > .deck {
+      grid-row: 3;
     }
     .deck .wide {
-      padding-block: 10px 12px;
+      grid-template-columns: 1fr auto auto;
+      align-items: end;
+      justify-items: start;
+      gap: 24px clamp(36px, 5vw, 80px);
+      padding-block: 4px 30px;
+      text-align: left;
+    }
+    .swatches {
+      justify-content: flex-start;
+      margin: 6px 0 -6px -10px;
+    }
+    .swatches :global(a) {
+      flex: 0 0 44px;
+    }
+    .swatches :global(i) {
+      width: 26px;
+      height: 26px;
+    }
+    .go {
+      width: auto;
+      justify-content: flex-start;
+    }
+  }
+  /* Low windows, such as those of most laptops: the same, a little closer together. */
+  @media (min-width: 960px) and (max-height: 740px) {
+    .stage {
+      --bike: clamp(500px, min(66cqi, (100svh - 246px) * 1.447), 1040px);
+      --over: calc(var(--bike) * 0.13);
+      padding-top: 82px;
+    }
+    .left,
+    .right {
+      width: min(360px, 50cqi - var(--side) - var(--bike) * 0.3);
+      padding-bottom: 18px;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    .deck .wide {
+      padding-block: 0 20px;
+    }
+  }
+  @media (hover: hover) {
+    .step button:hover {
+      background: var(--ink);
+      color: #fff;
     }
   }
 </style>

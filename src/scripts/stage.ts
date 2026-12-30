@@ -1,17 +1,16 @@
 // The turning motorcycle. Royal Enfield photographs every colour from 36 sides;
 // this shows the photo that fits the angle, so no heavy 3D drawing is needed.
-// Another colour is painted onto the wall from the swatch that was pressed. On
-// the home page other motorcycles can be brought onto the turntable as well.
+// The wall takes a light tint of the colour. On the home page other motorcycles
+// can be brought onto the turntable as well.
 
 import type { Bike, View } from "../lib/line-up";
 import type { Turn } from "../lib/motorcycles";
-import { paint } from "./paint";
 
 /** For other scripts that change what stands on the turntable. */
 export interface Stage {
   readonly bike: Bike;
-  /** Shows a motorcycle in one of its colours. The paint spreads from `by`. */
-  show(bike: Bike, colour?: string, by?: Element): void;
+  /** Shows a motorcycle in one of its colours. */
+  show(bike: Bike, colour?: string): void;
 }
 export const stages = new Map<HTMLElement, Stage>();
 
@@ -289,9 +288,8 @@ export function startStage(stage: HTMLElement) {
   /** Name, price and colours of another motorcycle. */
   function label(b: Bike) {
     const name = stage.querySelector<HTMLElement>("[data-bike-name]")!;
-    name.style.setProperty("--wide", `${b.wide}%`);
-    name.style.setProperty("--tall", `${b.tall}%`);
-    name.querySelectorAll("span").forEach((part, i) => (part.textContent = b.lines[i]));
+    name.style.setProperty("--em", String(b.em));
+    name.textContent = b.name;
     stage.querySelector("[data-bike-price]")!.textContent = b.price;
     stage.querySelector<HTMLAnchorElement>("[data-canteen]")!.href = `/csd-cpc?motorcycle=${b.slug}#ask`;
     swatches.replaceChildren(
@@ -306,13 +304,13 @@ export function startStage(stage: HTMLElement) {
     );
   }
 
-  async function show(b: Bike, id = b.views[0].id, by?: Element) {
+  async function show(b: Bike, id = b.views[0].id) {
     const v = b.views.find((x) => x.id === id);
     if (!v || v === view) return;
     const other = b !== bike;
     [bike, view] = [b, v];
     touched ||= other;
-    paint(stage, v.wall, by);
+    stage.style.setProperty("--wall", v.wall);
     if (other) label(b);
     stage.querySelector("[data-colour-name]")!.textContent = v.name;
     for (const s of swatches.children as HTMLCollectionOf<HTMLElement>) s.dataset.swatch === id ? s.setAttribute("aria-current", "true") : s.removeAttribute("aria-current");
@@ -329,7 +327,7 @@ export function startStage(stage: HTMLElement) {
     use(v);
     void next.offsetWidth;
     next.classList.remove("coming");
-    await wait(230);
+    await wait(360);
     for (const p of turn.querySelectorAll("picture")) if (p !== picture && !p.classList.contains("coming")) p.remove();
   }
   const swatchAt = (e: Event) => (e.target as Element).closest<HTMLAnchorElement>("[data-swatch]");
@@ -337,7 +335,7 @@ export function startStage(stage: HTMLElement) {
     const s = swatchAt(e);
     if (!s || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
-    show(bike, s.dataset.swatch!, s);
+    show(bike, s.dataset.swatch!);
     if (!home) history.replaceState(history.state, "", s.href);
   });
   // Fetch the picture as soon as the pointer comes near.

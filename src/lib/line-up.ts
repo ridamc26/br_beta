@@ -1,4 +1,5 @@
 import type { Listed } from "../server/catalogue";
+import { widthOf } from "./lettering";
 import { rupees, stillOf, turnOf, type Turn } from "./motorcycles";
 
 /** One colour of a motorcycle, as src/scripts/stage.ts needs it. */
@@ -16,10 +17,8 @@ export interface View {
 export interface Bike {
   slug: string;
   name: string;
-  /** The name in two parts, and how wide its letters are drawn. */
-  lines: [string, string];
-  wide: number;
-  tall: number;
+  /** How many times wider than its letters the name is. */
+  em: number;
   price: string;
   views: View[];
 }
@@ -27,9 +26,7 @@ export interface Bike {
 export const bikeOf = (m: Listed): Bike => ({
   slug: m.slug,
   name: m.name,
-  lines: m.phone.lines,
-  wide: m.stretch,
-  tall: m.phone.stretch,
+  em: widthOf(m.name),
   price: m.price ? rupees(m.price) : "Ask us",
   views: m.colours.map((c) => {
     const { src, avif, webp } = stillOf(m.slug, c);

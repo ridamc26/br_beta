@@ -20,6 +20,7 @@ import { copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises"
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { paper } from "../src/lib/paper.js";
 import { liftOff } from "./floor.mjs";
 
 const VERSION = 6; // raise this to redo every picture
@@ -475,16 +476,17 @@ async function prepareSide(model) {
 }
 
 /** A photo of the motorcycle on the road, or of the workshop. */
-async function preparePhoto(id, file) {
-  const buffer = await download(file);
+async function preparePhoto(id, file, crop) {
+  let buffer = await download(file);
   if (!buffer) return null;
+  // In photos.json, "crop" is left, top, width and height, to leave out words in the photo.
+  if (crop) buffer = await sharp(buffer).extract({ left: crop[0], top: crop[1], width: crop[2], height: crop[3] }).png().toBuffer();
   const { width, height } = await sharp(buffer).metadata();
   const out = { files: {}, info: { w: width, h: height, sizes: [] } };
-  const widths = [640, 1120, 1760].filter((w) => w < width * 1.05);
-  if (!widths.length) widths.push(width);
+  const widths = new Set([640, 1120, 1760].map((w) => Math.min(w, width)));
   for (const w of widths) {
-    const small = sharp(buffer).resize({ width: Math.min(w, width) }).flatten({ background: "#ffffff" });
-    const size = { w: Math.min(w, width) };
+    const small = sharp(buffer).resize({ width: w }).flatten({ background: "#ffffff" });
+    const size = { w };
     for (const [ext, data] of [["avif", await small.clone().avif({ quality: 50, effort: 3 }).toBuffer()], ["webp", await small.clone().webp({ quality: 74, effort: 4 }).toBuffer()]]) {
       const name = `${id}-${w}.${hash(data)}.${ext}`;
       out.files[name] = data;
@@ -498,10 +500,11 @@ async function preparePhoto(id, file) {
 
 /** Picture shown when a page is shared on WhatsApp or Facebook. */
 async function prepareShare(model, still) {
-  const wall = model.colours[0].wall;
-  const back = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><radialGradient id="g" cx=".5" cy=".48" r=".62"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></radialGradient></defs><rect width="1200" height="630" fill="${wall}"/><rect width="1200" height="630" fill="url(#g)"/></svg>`);
-  const bike = await sharp(still).resize(950).png().toBuffer();
-  const file = await sharp(back).composite([{ input: bike, left: 125, top: 18 }]).jpeg({ quality: 80, mozjpeg: true }).toBuffer();
+  // The same studio as on the pages: a pale wall, the black floor and the gold line.
+  const width = 980, top = 8, floor = Math.round(top + (width * H * 0.574) / W);
+  const back = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><radialGradient id="g" cx=".5" cy=".3" r=".62"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".78" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="630" fill="${paper(model.colours[0].wall)}"/><rect width="1200" height="630" fill="url(#g)"/><rect y="${floor}" width="1200" height="${630 - floor}" fill="#030304"/><rect y="${floor}" width="1200" height="2" fill="#ab8850"/></svg>`);
+  const bike = await sharp(still).resize(width).png().toBuffer();
+  const file = await sharp(back).composite([{ input: bike, left: (1200 - width) / 2, top }]).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
   const name = `${model.slug}/share.${hash(file)}.jpg`;
   return { files: { [name]: file }, info: { src: `/${FOLDER}/${name}` } };
 }
@@ -575,14 +578,14 @@ async function prepareModel(model) {
   }
   const hero = entry.colours[model.colours[0].id]?.still.at(-1);
   if (hero) {
-    const share = await remembered(`share ${hero.webp} ${model.colours[0].wall}`, async () => prepareShare(model, await readFile(path.join(root, "public", hero.webp))));
+    const share = await remembered(`share 2 ${hero.webp} ${model.colours[0].wall}`, async () => prepareShare(model, await readFile(path.join(root, "public", hero.webp))));
     await publish(share);
     entry.share = share.info.src;
   }
 }
 
-async function photoOf(id, file) {
-  const result = await remembered(`photo ${id} ${file}`, () => preparePhoto(id, file));
+async function photoOf(id, file, crop) {
+  const result = await remembered(`photo ${id} ${file}${crop ? ` ${crop}` : ""}`, () => preparePhoto(id, file, crop));
   if (!result) {
     console.warn(`  no photo at ${file}, the page will do without it`);
     return null;
@@ -595,7 +598,7 @@ async function photoOf(id, file) {
 
 await Promise.all([
   ...models.map((m) => working(() => prepareModel(m))),
-  ...Object.entries(pagePhotos).map(([id, photo]) => working(async () => (pictures.photos[id] = await photoOf(`pages/${id}`, photo.file)))),
+  ...Object.entries(pagePhotos).map(([id, photo]) => working(async () => (pictures.photos[id] = await photoOf(`pages/${id}`, photo.file, photo.crop)))),
 ]);
 
 await writeFile(path.join(root, "src/data/pictures.json"), JSON.stringify(pictures));

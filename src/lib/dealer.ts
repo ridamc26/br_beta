@@ -20,14 +20,20 @@ export const map = {
 };
 export const directionsFrom = (town: string) => `${map.directions}&origin=${encodeURIComponent(`${town}, Birbhum, West Bengal`)}`;
 /** Distance by road to the showroom, from Google Maps in December 2026. */
-export const towns = [
-  { name: "Sainthia", km: 20 },
-  { name: "Dubrajpur", km: 22 },
-  { name: "Mohammad Bazar", km: 24 },
-  { name: "Bolpur", km: 40 },
-  { name: "Rampurhat", km: 49 },
-  { name: "Nalhati", km: 63 },
-];
+export const towns = {
+  /** Along NH 60, from the south-west to the north. The showroom comes after the first `before`. */
+  highway: [
+    { name: "Dubrajpur", km: 22, before: true },
+    { name: "Mohammad Bazar", km: 24 },
+    { name: "Rampurhat", km: 49 },
+    { name: "Nalhati", km: 63 },
+  ],
+  /** On other roads that lead to Suri. */
+  others: [
+    { name: "Sainthia", km: 20 },
+    { name: "Bolpur", km: 40 },
+  ],
+};
 
 export const whatsapp = (line: "sales" | "service", text: string) =>
   `https://wa.me/${dealer[line].whatsapp}?text=${encodeURIComponent(text)}`;

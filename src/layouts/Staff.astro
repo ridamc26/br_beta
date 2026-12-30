@@ -1,6 +1,6 @@
 ---
 import "../styles/site.css";
-import font from "../fonts/archivo.woff2?url";
+import font from "../fonts/commissioner.woff2?url";
 
 const { title, open = true } = Astro.props as { title: string; open?: boolean };
 const links = [
@@ -19,12 +19,12 @@ const here = (href: string) => (href === "/staff" ? path === href || path.starts
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} | Birbhum Riders staff</title>
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#14181b" />
+    <meta name="theme-color" content="#030304" />
     <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   </head>
   <body class="staff">
-    <header>
+    <header class="dark">
       <div class="wide">
         <a class="brand" href="/staff">Birbhum Riders staff</a>
         {open && <nav aria-label="Staff">{links.map(([href, label]) => <a href={href} aria-current={here(href) ? "page" : undefined}>{label}</a>)}</nav>}
@@ -47,10 +47,6 @@ const here = (href: string) => (href === "/staff" ? path === href || path.starts
     --side: clamp(16px, 3.4vw, 48px);
     font-size: 1.0625rem;
   }
-  header {
-    background: var(--ink);
-    color: #fff;
-  }
   header .wide {
     display: flex;
     flex-wrap: wrap;
@@ -60,10 +56,8 @@ const here = (href: string) => (href === "/staff" ? path === href || path.starts
     padding-block: 10px;
   }
   .brand {
-    font-size: 1.1875rem;
-    font-weight: 720;
-    font-stretch: 110%;
-    letter-spacing: -0.015em;
+    font: 400 1.375rem/1.2 var(--serif);
+    letter-spacing: -0.012em;
     text-decoration: none;
   }
   nav {
@@ -71,7 +65,6 @@ const here = (href: string) => (href === "/staff" ? path === href || path.starts
     gap: 22px;
     overflow-x: auto;
     scrollbar-width: none;
-    font-weight: 600;
   }
   nav a {
     padding: 8px 0;
@@ -86,9 +79,6 @@ const here = (href: string) => (href === "/staff" ? path === href || path.starts
     align-items: center;
     gap: 22px;
     margin-left: auto;
-  }
-  header :focus-visible {
-    outline-color: #fff;
   }
   @media (max-width: 899px) {
     nav {
@@ -113,11 +103,10 @@ const here = (href: string) => (href === "/staff" ? path === href || path.starts
   main :global(.state) {
     display: inline-block;
     padding: 2px 9px;
-    border-radius: 3px;
-    background: #e4e8e9;
+    background: #e4e8e7;
     color: #3d474c;
     font-size: 0.9375rem;
-    font-weight: 650;
+    font-weight: 500;
   }
   main :global(.state.new) {
     background: #fae2a6;

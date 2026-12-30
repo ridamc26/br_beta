@@ -4,14 +4,15 @@ import Bar from "../components/Bar.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import Notice from "../components/Notice.astro";
-import font from "../fonts/archivo.woff2?url";
+import names from "../fonts/baskervville.woff2?url";
+import text from "../fonts/commissioner.woff2?url";
 import { siteUrl } from "../lib/dealer";
 import { ahead, early } from "../lib/early.js";
 
 interface Props {
   title: string;
   description?: string;
-  /** Lay the header over the coloured wall at the top of the page. */
+  /** Lay the header over the studio wall at the top of the page. */
   over?: boolean;
   /** Picture shown when the page is shared. */
   share?: string | null;
@@ -34,8 +35,8 @@ const count = Boolean(process.env.VERCEL) && !own;
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
-    <meta name="theme-color" content={notice ? "#ffc61a" : "#ffffff"} />
-    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content={notice ? "#030304" : "#ffffff"} />
+    {[names, text].map((font) => <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />)}
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/icon-180.png" />
@@ -60,7 +61,7 @@ const count = Boolean(process.env.VERCEL) && !own;
     )}
     <slot name="head" />
   </head>
-  <body>
+  <body class={bar === "none" ? undefined : "with-bar"}>
     <a class="skip" href="#content">Skip to the page</a>
     {notice && <Notice />}
     <Header over={over} />

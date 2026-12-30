@@ -9,12 +9,12 @@ const strip = document.querySelector<HTMLElement>("[data-strip]")!;
 const step = stage.querySelector<HTMLElement>("[data-step]")!;
 const more = stage.querySelector<HTMLAnchorElement>("[data-more]")!;
 
-async function bring(find: (all: Bike[], now: number) => Bike | undefined, by: HTMLElement, otherwise?: string) {
+async function bring(find: (all: Bike[], now: number) => Bike | undefined, otherwise?: string) {
   const here = stages.get(stage);
   try {
     const all = await lineUp();
     const next = find(all, all.findIndex((b) => b.slug === here!.bike.slug));
-    here!.show(next!, undefined, by);
+    here!.show(next!);
   } catch {
     if (otherwise) location.href = otherwise;
   }
@@ -25,9 +25,9 @@ strip.addEventListener("click", (e) => {
   if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
   e.preventDefault();
   if (stage.getBoundingClientRect().top < -80) stage.scrollIntoView({ block: "start", behavior: "smooth" });
-  bring((all) => all.find((b) => b.slug === a.dataset.model), a, a.href);
+  bring((all) => all.find((b) => b.slug === a.dataset.model), a.href);
 });
-for (const b of step.querySelectorAll("button")) b.addEventListener("click", () => bring((all, now) => all[(now + Number(b.dataset.by) + all.length) % all.length], b));
+for (const b of step.querySelectorAll("button")) b.addEventListener("click", () => bring((all, now) => all[(now + Number(b.dataset.by) + all.length) % all.length]));
 step.hidden = false;
 
 stage.addEventListener("bike", (e) => {

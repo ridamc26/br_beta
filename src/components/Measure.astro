@@ -23,10 +23,10 @@ const place = at && `--seat-x:${at.seat[0]}%;--seat-y:${at.seat[1]}%;--under-x:$
 <style>
   .measure {
     --gutter: 22px;
-    --line: 2px;
+    --thin: 1px;
     position: relative;
     margin: 0 0 74px var(--gutter);
-    border-bottom: var(--line) solid var(--ink);
+    border-bottom: var(--thin) solid var(--ink);
   }
   .measure.plain {
     margin-left: 0;
@@ -45,42 +45,41 @@ const place = at && `--seat-x:${at.seat[0]}%;--seat-y:${at.seat[1]}%;--under-x:$
     top: var(--seat-y);
     left: calc(var(--gutter) * -1);
     width: calc(var(--seat-x) + var(--gutter));
-    height: var(--line);
+    height: var(--thin);
   }
   .seat::after {
     content: "";
     position: absolute;
-    right: -6px;
-    top: -5px;
-    width: 12px;
-    height: 12px;
+    right: -4px;
+    top: -4px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
-    background: var(--sign);
-    box-shadow: 0 0 0 2px var(--ink);
+    background: var(--gold);
   }
   .rise {
     top: var(--seat-y);
     bottom: 0;
     left: calc(var(--gutter) * -1);
-    width: var(--line);
+    width: var(--thin);
   }
   .rise::after,
   .gap::before {
     content: "";
     position: absolute;
     left: 0;
-    height: var(--line);
+    height: var(--thin);
     background: inherit;
   }
   .rise::after {
-    bottom: calc(var(--line) * -1);
+    bottom: calc(var(--thin) * -1);
     width: var(--gutter);
   }
   .gap {
     top: var(--under-y);
     bottom: -30px;
     left: var(--under-x);
-    width: var(--line);
+    width: var(--thin);
   }
   .gap::before {
     top: 0;
@@ -89,19 +88,20 @@ const place = at && `--seat-x:${at.seat[0]}%;--seat-y:${at.seat[1]}%;--under-x:$
   }
   p {
     position: absolute;
-    line-height: 1.2;
+    color: var(--soft);
+    line-height: 1.35;
   }
   b {
     display: block;
+    color: var(--ink);
     font-size: clamp(1.625rem, 3vw, 2.625rem);
-    font-weight: 800;
-    font-stretch: 114%;
-    letter-spacing: -0.045em;
-    line-height: 1;
+    font-weight: 300;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
   }
   small {
     font-size: 0.5em;
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
   }
   .seat-label {
     top: 0;

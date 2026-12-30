@@ -25,7 +25,6 @@ const hello = line === "service" ? "Hello, I have a question about a service." :
     flex: 1 1 28%;
     padding: 18px 4px;
     font-size: 1rem;
-    font-weight: 650;
     line-height: 1.4;
     text-align: center;
     text-decoration: none;
@@ -35,15 +34,17 @@ const hello = line === "service" ? "Hello, I have a question about a service." :
   }
   .main {
     flex-basis: 44%;
-    background: var(--sign);
+    background: var(--ink);
+    color: #fff;
   }
   @media (min-width: 960px) {
     .bar {
       display: none;
     }
   }
+  /* The bar lies over the end of the footer, which leaves room for it. */
   @media (max-width: 959px) {
-    :global(body) {
+    :global(.with-bar footer) {
       padding-bottom: calc(60px + env(safe-area-inset-bottom));
     }
   }

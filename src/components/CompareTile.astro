@@ -18,22 +18,19 @@ const trio = motorcycles.filter((m) => ["hunter-350", "classic-350", "himalayan-
   .fill {
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    justify-content: center;
     align-items: flex-start;
-    gap: 8px;
-    padding: 18px;
-    border: 1px solid var(--ink);
-    line-height: 1.4;
-  }
-  .ask {
-    font-size: 1.25rem;
+    gap: 10px;
+    padding: 28px 24px;
+    background: var(--paper);
+    line-height: 1.5;
   }
   p {
-    max-width: 25em;
+    max-width: 24em;
     font-size: 1rem;
   }
   a {
-    margin-top: 4px;
+    margin-top: 6px;
   }
   .trio {
     display: none;
@@ -42,14 +39,15 @@ const trio = motorcycles.filter((m) => ["hunter-350", "classic-350", "himalayan-
     .fill {
       container-type: inline-size;
       position: relative;
+      padding: 32px clamp(28px, 3.4vw, 52px);
     }
     @container (min-width: 480px) {
       .trio {
         position: absolute;
-        right: 14px;
-        bottom: 20px;
+        right: clamp(20px, 3vw, 48px);
+        bottom: 34px;
         display: flex;
-        width: 56%;
+        width: min(52%, 540px);
       }
       .trio > :global(*) {
         flex: 0 0 43%;

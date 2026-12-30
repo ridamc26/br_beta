@@ -160,7 +160,7 @@ const open = (status: string) => status === "new" || status === "called" || stat
   }
   .notice {
     padding: 14px 18px;
-    background: #fbf0d6;
+    background: #f4eee1;
   }
   .stack {
     display: grid;
@@ -184,7 +184,8 @@ const open = (status: string) => status === "new" || status === "called" || stat
   }
   .booking strong,
   .owned strong {
-    font-size: 1.1875rem;
+    font-size: 1.125rem;
+    font-weight: 500;
   }
   .booking details {
     flex-basis: 100%;
@@ -192,11 +193,10 @@ const open = (status: string) => status === "new" || status === "called" || stat
   .state {
     align-self: flex-start;
     padding: 4px 11px;
-    border-radius: 3px;
-    background: #fae2a6;
+    background: #f4e6c4;
     color: #4f3700;
     font-size: 1rem;
-    font-weight: 650;
+    font-weight: 500;
   }
   .state.confirmed {
     background: #1b6b43;
@@ -204,15 +204,16 @@ const open = (status: string) => status === "new" || status === "called" || stat
   }
   .state.finished,
   .state.cancelled {
-    background: #e4e8e9;
+    background: #e4e8e7;
     color: #3d474c;
   }
   summary {
     width: fit-content;
-    font-weight: 650;
+    font-weight: 500;
     text-decoration: underline;
+    text-decoration-color: var(--gold);
     text-decoration-thickness: 1px;
-    text-underline-offset: 0.24em;
+    text-underline-offset: 0.3em;
     cursor: pointer;
   }
   .booking details form {
@@ -227,7 +228,16 @@ const open = (status: string) => status === "new" || status === "called" || stat
   .saved {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 14px 10px;
+    gap: 28px 16px;
+  }
+  /* These photos show the turntable, so the box has a wall and a floor. */
+  .saved .tile :global(picture),
+  .saved .tile:hover :global(picture) {
+    padding: 5% 4% 0;
+    background: linear-gradient(var(--wall) 60.8%, var(--floor) 60.8%);
+  }
+  .saved .tile :global(img) {
+    aspect-ratio: 800 / 501;
   }
   .saved form {
     margin-top: 6px;

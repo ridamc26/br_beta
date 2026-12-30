@@ -3,50 +3,65 @@ import { dealer } from "../lib/dealer";
 ---
 <footer class="dark">
   <div class="wide">
-    <p class="about">Authorised Royal Enfield dealer in Suri since {dealer.since}. CSD and CPC savings available.<br /><br />{dealer.address.map((line) => <>{line}<br /></>)}</p>
-    <nav aria-label="Pages">
-      <a href="/motorcycles">Motorcycles</a>
-      <a href="/compare">Compare</a>
-      <a href="/finance">Finance</a>
-      <a href="/csd-cpc">CSD and CPC</a>
-      <a href="/service">Service</a>
-      <a href="/contact">Contact</a>
-    </nav>
-    <nav aria-label="Bookings and account">
-      <a href="/test-ride">Book a test ride</a>
-      <a href="/service#book">Book a service</a>
-      <a href="/account">Your account</a>
-      <a href="/privacy">Privacy</a>
-    </nav>
-    <p class="phones">
-      {dealer.hours}<br />
-      Sales <a href={`tel:${dealer.sales.tel}`}>{dealer.sales.shown}</a><br />
-      Service <a href={`tel:${dealer.service.tel}`}>{dealer.service.shown}</a><br />
-      <a href={`mailto:${dealer.email}`}>{dealer.email}</a>
-    </p>
+    <p class="word"><b>Birbhum Riders</b><span class="soft">Royal Enfield, Suri</span></p>
+    <div class="parts">
+      <p class="soft">Authorised Royal Enfield dealer in Suri since {dealer.since}. CSD and CPC savings available.</p>
+      <nav aria-label="Pages">
+        <a href="/motorcycles">Motorcycles</a>
+        <a href="/compare">Compare</a>
+        <a href="/finance">Finance</a>
+        <a href="/csd-cpc">CSD and CPC</a>
+        <a href="/service">Service</a>
+        <a href="/contact">Contact</a>
+      </nav>
+      <nav aria-label="Bookings and account">
+        <a href="/test-ride">Book a test ride</a>
+        <a href="/service#book">Book a service</a>
+        <a href="/account">Your account</a>
+        <a href="/privacy">Privacy</a>
+      </nav>
+      <p class="soft">{dealer.address.map((line) => <>{line}<br /></>)}{dealer.hours}</p>
+      <p class="phones">
+        Sales <a href={`tel:${dealer.sales.tel}`}>{dealer.sales.shown}</a><br />
+        Service <a href={`tel:${dealer.service.tel}`}>{dealer.service.shown}</a><br />
+        <a href={`mailto:${dealer.email}`}>{dealer.email}</a>
+      </p>
+    </div>
   </div>
-  <p class="wide word">Birbhum Riders</p>
 </footer>
 
 <style>
   footer {
-    overflow: hidden;
-    container-type: inline-size;
+    border-top: 1px solid var(--gold);
   }
-  div.wide {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 32px 40px;
-    padding-block: 48px 40px;
+  .wide {
+    padding-block: clamp(56px, 7vw, 104px) clamp(48px, 5vw, 72px);
+  }
+  .word {
+    text-align: center;
+  }
+  .word b {
+    display: block;
+    font: 400 clamp(2.5rem, 7vw, 6rem)/1.05 var(--serif);
+    letter-spacing: -0.024em;
+  }
+  .word span {
+    display: block;
+    margin-top: 10px;
     font-size: 1.0625rem;
   }
-  .about,
-  .phones {
-    grid-column: 1 / -1;
+  .parts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 36px 32px;
+    margin-top: clamp(44px, 5.4vw, 80px);
+    padding-top: 36px;
+    border-top: 1px solid var(--line);
+    font-size: 1rem;
   }
-  .about {
-    max-width: 24em;
-    color: #cfd6d9;
+  .parts > p {
+    grid-column: 1 / -1;
+    text-wrap: pretty;
   }
   nav {
     display: grid;
@@ -55,29 +70,29 @@ import { dealer } from "../lib/dealer";
   }
   nav a {
     padding: 5px 0;
+    text-decoration-color: transparent;
+  }
+  @media (hover: hover) {
+    nav a:hover {
+      text-decoration-color: var(--gold);
+    }
   }
   .phones {
     line-height: 1.9;
   }
-  /* The name fills the width of the page and sits on its last line. */
-  .word {
-    margin-bottom: -0.16em;
-    font-size: 11.1cqi;
-    font-weight: 800;
-    font-stretch: 116%;
-    letter-spacing: -0.055em;
-    line-height: 1;
-    text-align: center;
-    white-space: nowrap;
-  }
   @media (min-width: 960px) {
-    div.wide {
-      grid-template-columns: 1.6fr 0.7fr 0.9fr 1.2fr;
-      padding-block: 60px 48px;
+    .parts {
+      grid-template-columns: 1.35fr 0.8fr 0.9fr 1.5fr 1.2fr;
+      gap: 32px 40px;
     }
-    .about,
-    .phones {
+    .parts > p {
       grid-column: auto;
+    }
+    nav {
+      margin-top: -5px;
+    }
+    .phones {
+      margin-top: -4px;
     }
   }
 </style>

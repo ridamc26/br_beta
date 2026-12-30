@@ -1,12 +1,13 @@
 import list from "../data/motorcycles.json";
 import pagePhotos from "../data/photos.json";
+import { paper } from "./paper.js";
 
 export interface Colour {
   id: string;
   name: string;
   /** Paint colour, for the round swatch. */
   paint: string;
-  /** Wall colour behind the motorcycle. */
+  /** The studio wall behind the motorcycle. In motorcycles.json it is a strong colour; here it is the light tint of it. */
   wall: string;
   /** Royal Enfield's first photo of this colour. */
   photo: string;
@@ -33,10 +34,6 @@ export interface Motorcycle {
   price: number | null;
   text: string;
   specs: Specs;
-  /** Width of the big lettering in percent, so that every name fills the same line. */
-  stretch: number;
-  /** The same for phones, where the name takes two lines. */
-  phone: { lines: [string, string]; stretch: number };
   /** Name in Royal Enfield's 3D viewer, if it is there. */
   viewer3d: string | null;
   /** Page in Royal Enfield's 3D configurator, if there is one. */
@@ -48,7 +45,7 @@ export interface Motorcycle {
   colours: Colour[];
 }
 
-export const motorcycles = list as unknown as Motorcycle[];
+export const motorcycles = (list as unknown as Motorcycle[]).map((m) => ({ ...m, colours: m.colours.map((c) => ({ ...c, wall: paper(c.wall) })) }));
 export const bySlug = new Map(motorcycles.map((m) => [m.slug, m]));
 
 /* ---------------------------------------------------------- pictures */
@@ -126,7 +123,7 @@ export const photosOf = (m: Motorcycle) =>
   });
 export const pagePhoto = (id: keyof typeof pagePhotos) => {
   const ready = prepared.photos[id];
-  return { ...source(ready?.sizes, ready?.w ?? 420, ready?.h ?? 520, pagePhotos[id].file), alt: pagePhotos[id].alt };
+  return { ...source(ready?.sizes, ready?.w ?? 1920, ready?.h ?? 900, pagePhotos[id].file), alt: pagePhotos[id].alt };
 };
 
 /* -------------------------------------------------------------- words */

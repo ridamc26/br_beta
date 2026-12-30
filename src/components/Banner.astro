@@ -16,7 +16,7 @@ interface Props {
 }
 const { photo, alt, title, heading: Heading = "h2", ground, focus = "60% 50%", first = false } = Astro.props;
 ---
-<section class="banner" style={`--ground:${ground};--focus-at:${focus}`}>
+<section class="banner dark" style={`--ground:${ground};--focus-at:${focus}`}>
   {photo && <Picture of={photo} alt={alt} sizes="(min-width: 900px) 78vw, 124vw" first={first} />}
   <div class="wide">
     <Heading>{title}</Heading>
@@ -29,7 +29,6 @@ const { photo, alt, title, heading: Heading = "h2", ground, focus = "60% 50%", f
     position: relative;
     overflow: hidden;
     background: var(--ground);
-    color: #fff;
   }
   .banner :global(img) {
     width: 124vw;
@@ -48,33 +47,25 @@ const { photo, alt, title, heading: Heading = "h2", ground, focus = "60% 50%", f
   }
   h1,
   h2 {
-    max-width: 5.6em;
-    font-size: clamp(3rem, 7.4vw, 7rem);
-    font-weight: 800;
-    font-stretch: 122%;
-    letter-spacing: -0.05em;
-    line-height: 0.9;
+    max-width: 5.4em;
+    font-size: clamp(2.75rem, 6.4vw, 5.875rem);
+    letter-spacing: -0.024em;
+    line-height: 1.02;
   }
   .banner :global(p) {
     max-width: 23em;
-    margin-top: 20px;
+    margin-top: 22px;
     font-size: 1.1875rem;
+    text-wrap: pretty;
   }
   .banner :global(.actions) {
-    margin-top: 26px;
-  }
-  .banner :focus-visible,
-  .banner :global(:focus-visible) {
-    outline-color: #fff;
-  }
-  .banner :global(.button.line:hover) {
-    background: rgb(255 255 255 / 0.14);
+    margin-top: 32px;
   }
   @media (min-width: 900px) {
     .banner {
       display: grid;
       align-items: center;
-      min-height: clamp(500px, 45vw, 760px);
+      min-height: clamp(540px, 50vw, 820px);
     }
     .banner :global(picture) {
       position: absolute;

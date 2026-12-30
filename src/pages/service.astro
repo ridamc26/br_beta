@@ -1,14 +1,14 @@
 ---
 import Banner from "../components/Banner.astro";
 import Field from "../components/Field.astro";
+import Parts from "../components/Parts.astro";
 import Person from "../components/Person.astro";
-import Picture from "../components/Picture.astro";
 import Problem from "../components/Problem.astro";
 import Send from "../components/Send.astro";
 import Services from "../components/Services.astro";
 import Page from "../layouts/Page.astro";
 import { dealer, whatsapp } from "../lib/dealer";
-import { bySlug, motorcycles, pagePhoto, photosOf, shareOf } from "../lib/motorcycles";
+import { bySlug, motorcycles, photosOf, shareOf } from "../lib/motorcycles";
 import { keep, receive } from "../server/page";
 import { LAST_DAY, times, work } from "../server/requests";
 
@@ -17,7 +17,6 @@ if (form instanceof Response) return form;
 keep(Astro);
 
 const options = [...motorcycles.map((m): [string, string] => [m.slug, m.name]).sort((a, b) => a[1].localeCompare(b[1])), ["Another Royal Enfield", "Another Royal Enfield"] as [string, string]];
-const photo = pagePhoto("service");
 const old = photosOf(bySlug.get("classic-650")!)[1];
 const chosen = form.values.getAll("work");
 const asked = Astro.url.searchParams.get("motorcycle");
@@ -26,15 +25,12 @@ const mine = options.some(([slug]) => slug === asked) ? asked : null;
 <Page title="Royal Enfield service in Suri, Birbhum | Birbhum Riders" description="Book a service or repair for your Royal Enfield at Birbhum Riders, NH 60, Suri. Trained technicians and genuine parts, open every day." share={shareOf("classic-350")} bar="service">
   <Banner photo={old} alt="Red and cream Classic 650 in an old workshop" title="Service" heading="h1" ground="#1a1611" focus="58% 60%" first>
     <p>Trained technicians and genuine Royal Enfield parts, at our workshop on NH 60 in Suri.</p>
-    <div class="actions"><a class="button sign" href="#book">Book a service</a><a class="button line" href={`tel:${dealer.service.tel}`}>Call {dealer.service.shown}</a></div>
+    <div class="actions"><a class="button" href="#book">Book a service</a><a class="button line" href={`tel:${dealer.service.tel}`}>Call {dealer.service.shown}</a></div>
   </Banner>
 
   <section class="section wide what">
-    <Picture of={photo} alt={photo.alt} sizes="(min-width: 900px) 440px, 100vw" class="workshop" />
-    <div>
-      <h2>What we do</h2>
-      <Services />
-    </div>
+    <h2>What we do</h2>
+    <Services />
   </section>
 
   <section class="section mist" id="book">
@@ -68,6 +64,11 @@ const mine = options.some(([slug]) => slug === asked) ? asked : null;
     </div>
   </section>
 
+  <Parts title="Genuine Royal Enfield parts">
+    <p>We repair your motorcycle with Royal Enfield's own parts and oil. You can also buy them here and take them home.</p>
+    <div class="actions"><a class="button" href="/contact#write">Ask about a part</a><a class="button line" href={`tel:${dealer.service.tel}`}>Call {dealer.service.shown}</a></div>
+  </Parts>
+
   <section class="section wide help">
     <h2>If you break down on the road</h2>
     <p class="lead">Royal Enfield's roadside assistance is free for the first year after you buy a new motorcycle. Call <a class="strong-link" href="tel:18002100007">1800 2100 007</a>, day or night. They help you on the spot or bring the motorcycle to an authorised workshop.</p>
@@ -80,18 +81,8 @@ const mine = options.some(([slug]) => slug === asked) ? asked : null;
 </script>
 
 <style>
-  .what {
-    display: grid;
-    gap: 36px clamp(40px, 6vw, 96px);
-  }
   .what :global(.services) {
-    margin-top: 32px;
-  }
-  .what :global(img) {
-    width: 100%;
-    height: 100%;
-    max-height: 560px;
-    object-fit: cover;
+    margin-top: clamp(32px, 4vw, 56px);
   }
   .mist .facts {
     margin-top: 28px;
@@ -104,16 +95,5 @@ const mine = options.some(([slug]) => slug === asked) ? asked : null;
   }
   .work input:checked + .choice {
     background: var(--ink);
-  }
-  @media (max-width: 899px) {
-    .what :global(img) {
-      height: 74vw;
-      object-position: 50% 45%;
-    }
-  }
-  @media (min-width: 900px) {
-    .what {
-      grid-template-columns: minmax(300px, 440px) 1fr;
-    }
   }
 </style>

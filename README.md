@@ -11,9 +11,12 @@ Built with [Astro](https://astro.build), Postgres (Supabase), Resend for emails,
 | `src/lib/dealer.ts` | Address, phone numbers, opening hours. Change them here and every page and email follows. |
 | `src/lib/canteens.ts` | CSD and CPC: who can buy, the steps and the papers. The page `/csd-cpc`, the home page and the emails use it. |
 | `src/data/motorcycles.json` | Models, starting prices, specifications, colours and photos |
+| `src/data/photos.json` | Photos that belong to no model |
 | `src/pages` | One file for each page. `account` is for customers, `staff` for the showroom. |
 | `src/components` | Parts used on several pages, such as the turning motorcycle (`Stage.astro`) |
 | `src/styles/site.css` | Colours, letters, buttons and forms for every page |
+| `src/fonts` | Baskervville for names and headings, Commissioner for text, each with its licence |
+| `src/lib/paper.js` | Turns a motorcycle's paint into the pale wall behind it |
 | `src/server` | Bookings, accounts, emails and the database |
 | `database/schema.sql` | The tables. They are added by themselves on the first live build. |
 | `scripts/pictures.mjs` | Fetches Royal Enfield's photos during the build and prepares small files |
@@ -24,6 +27,8 @@ Built with [Astro](https://astro.build), Postgres (Supabase), Resend for emails,
 Staff change prices, offers, and which models are shown at `/staff`. No code is needed.
 
 To add a model or colour, add it to `src/data/motorcycles.json`. `photo` is the first of Royal Enfield's 36 photos of that colour. If the motorcycle turns the wrong way round, add `"front"` with the number of the photo that shows the front, counting from 0.
+
+Baskervville has no ₹ sign in this small file, so write prices in the normal text letters.
 
 The drawing of the seat height and ground clearance on a model's page needs nothing extra. `scripts/pictures.mjs` finds the seat and the underside in the side photo, and the numbers come from `specs`.
 

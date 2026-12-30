@@ -16,6 +16,8 @@ const priced = all.filter((m) => m.price);
 const m = priced.find((x) => x.slug === Astro.props.chosen) ?? priced.find((x) => x.slug === "classic-350") ?? priced[0];
 const e = example(m.price!, share, months, rate);
 const periods = [12, 24, 36, 48, 60];
+/** How far along its line a handle stands, from 0 to 1. */
+const along = (value: number, min: number, max: number) => ((value - min) / (max - min)).toFixed(3);
 ---
 <form class="emi halves" action="/finance" data-emi>
   <div>
@@ -30,7 +32,7 @@ const periods = [12, 24, 36, 48, 60];
       </div>
       <div>
         <div class="between"><label for="emi-share">Down payment</label><output for="emi-share" data-down>{rupees(e.down)}</output></div>
-        <input type="range" id="emi-share" name="share" min="5" max="80" step="5" value={share} />
+        <input type="range" id="emi-share" name="share" min="5" max="80" step="5" value={share} style={`--at:${along(share, 5, 80)}`} />
       </div>
       <fieldset>
         <legend>Loan period <span>(months)</span></legend>
@@ -42,12 +44,12 @@ const periods = [12, 24, 36, 48, 60];
       </fieldset>
       <div>
         <div class="between"><label for="emi-rate">Interest rate</label><output for="emi-rate" data-rate>{rate}% a year</output></div>
-        <input type="range" id="emi-rate" name="rate" min="7" max="20" step="0.5" value={rate} />
+        <input type="range" id="emi-rate" name="rate" min="7" max="20" step="0.5" value={rate} style={`--at:${along(rate, 7, 20)}`} />
       </div>
       <noscript><button class="button line">Show the monthly payment</button></noscript>
     </div>
   </div>
-  <div class="answer dark">
+  <div class="answer">
     <p>Your monthly payment</p>
     <p class="sum" data-monthly aria-live="polite">{rupees(e.monthly)}</p>
     <dl>
@@ -55,8 +57,8 @@ const periods = [12, 24, 36, 48, 60];
       <div><dt>Total interest</dt><dd data-interest>{rupees(e.interest)}</dd></div>
       <div><dt>You pay in all</dt><dd data-total>{rupees(e.down + e.loan + e.interest)}</dd></div>
     </dl>
-    <a class="button sign" href={`/finance?motorcycle=${m.slug}#ask`} data-ask>Ask us about a loan</a>
-    <p class="small note">This is an estimate on the ex-&NoBreak;showroom price. The bank decides the final rate and amount.</p>
+    <a class="button" href={`/finance?motorcycle=${m.slug}#ask`} data-ask>Ask us about a loan</a>
+    <p class="small soft note">This is an estimate on the ex-&NoBreak;showroom price. The bank decides the final rate and amount.</p>
   </div>
 </form>
 
@@ -76,6 +78,7 @@ const periods = [12, 24, 36, 48, 60];
       put("loan", rupees(e.loan));
       put("interest", rupees(e.interest));
       put("total", rupees(e.down + e.loan + e.interest));
+      for (const x of form.querySelectorAll<HTMLInputElement>("[type=range]")) x.style.setProperty("--at", String((+x.value - +x.min) / (+x.max - +x.min)));
       form.querySelector<HTMLAnchorElement>("[data-ask]")!.href = `/finance?motorcycle=${chosen.value}&share=${f.get("share")}&months=${f.get("months")}#ask`;
     };
     form.addEventListener("input", show);
@@ -87,54 +90,73 @@ const periods = [12, 24, 36, 48, 60];
 <style>
   .fields {
     display: grid;
-    gap: 24px;
-    margin-top: 28px;
+    gap: 28px;
+    margin-top: 36px;
   }
   .between {
     display: flex;
+    align-items: baseline;
     justify-content: space-between;
-    font-weight: 650;
+    gap: 20px;
   }
+  /* A fine line, dark up to the handle. */
   input[type="range"] {
+    --reached: calc(var(--at) * (100% - 22px) + 11px);
+    appearance: none;
+    display: block;
     width: 100%;
-    height: 34px;
-    margin: 4px 0 -4px;
-    accent-color: var(--ink);
+    height: 40px;
+    margin: 0 0 -8px;
+    background: linear-gradient(90deg, var(--ink) var(--reached), #b9c0bf var(--reached)) 0 50% / 100% 2px no-repeat;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
   }
   .choices {
     margin-top: 10px;
   }
   .choice {
     justify-content: center;
-    min-width: 60px;
+    min-width: 62px;
   }
   .answer {
     align-self: start;
-    padding: clamp(26px, 3.4vw, 52px);
+    padding: clamp(28px, 3.8vw, 60px);
+    background: var(--paper);
   }
   .sum {
-    margin-top: 6px;
-    color: var(--sign);
-    font-size: clamp(3.75rem, 7.6vw, 7rem);
-    font-weight: 800;
-    font-stretch: 116%;
-    letter-spacing: -0.055em;
-    line-height: 1.05;
+    margin-top: 4px;
+    font-size: clamp(3.5rem, 7vw, 6.25rem);
+    font-weight: 300;
+    letter-spacing: -0.045em;
+    line-height: 1.1;
     font-variant-numeric: tabular-nums;
   }
   dl {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
-    gap: 14px 20px;
-    margin: 28px 0 30px;
-    padding-top: 20px;
-    border-top: 1px solid rgb(255 255 255 / 0.35);
+    gap: 16px 20px;
+    margin: 28px 0 34px;
+    padding-top: 22px;
+    border-top: 1px solid #c3c9c8;
   }
-  dd {
-    font-weight: 650;
+  dt {
+    color: var(--soft);
   }
   .note {
-    margin-top: 20px;
-    color: #cfd6d9;
+    margin-top: 22px;
   }
 </style>

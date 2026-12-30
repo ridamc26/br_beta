@@ -1,15 +1,26 @@
 ---
 import Page from "./Page.astro";
+import Picture from "../components/Picture.astro";
+import { bySlug, stillOf } from "../lib/motorcycles";
 
-// The small pages around signing in: one heading, one form.
-const { title, lead } = Astro.props as { title: string; lead?: string };
+// The small pages: one heading and one form or a few buttons, next to a motorcycle.
+interface Props {
+  title: string;
+  lead?: string;
+  bar?: "sales" | "none";
+}
+const { title, lead, bar = "none" } = Astro.props;
+const classic = bySlug.get("classic-350")!;
 ---
-<Page title={`${title} | Birbhum Riders`} own bar="none">
-  <section class="wide door">
-    <div>
+<Page title={`${title} | Birbhum Riders`} own bar={bar}>
+  <section class="door">
+    <div class="words">
       <h1>{title}</h1>
       {lead && <p class="lead">{lead}</p>}
       <slot />
+    </div>
+    <div class="studio wall" style={`--wall:${classic.colours[0].wall}`} aria-hidden="true">
+      <div class="scene"><Picture of={stillOf(classic.slug, classic.colours[0])} alt="" sizes="54vw" /></div>
     </div>
   </section>
 </Page>
@@ -19,18 +30,55 @@ const { title, lead } = Astro.props as { title: string; lead?: string };
 </script>
 
 <style>
-  .door {
-    padding-block: clamp(40px, 6vw, 88px) var(--space);
+  .words {
+    padding: clamp(40px, 5.6vw, 88px) var(--side) var(--space);
   }
-  .door > div {
-    max-width: 560px;
+  .words h1 {
+    font-size: clamp(2.5rem, 4.8vw, 4.25rem);
   }
-  .door :global(.form) {
-    margin-top: 30px;
+  .words :global(.form) {
+    margin-top: 34px;
   }
-  .door :global(.after) {
-    margin-top: 26px;
-    padding-top: 20px;
+  .words :global(.after) {
+    margin-top: 32px;
+    padding-top: 22px;
     border-top: 1px solid var(--line);
+  }
+  /* Hidden pictures are not loaded, so phones do without this one. */
+  .studio {
+    display: none;
+  }
+  @media (max-width: 999px) {
+    .words {
+      max-width: 660px;
+    }
+  }
+  @media (min-width: 1000px) {
+    .door {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: min(820px, 100svh - 80px);
+    }
+    .words {
+      width: 100%;
+      max-width: 720px;
+      margin-left: auto;
+      padding-right: clamp(48px, 6vw, 104px);
+    }
+    .studio {
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    .scene {
+      flex: none;
+      width: 108%;
+      margin-left: -4%;
+      isolation: isolate;
+    }
+    .scene::before {
+      z-index: -1;
+      bottom: -100vh;
+    }
   }
 </style>

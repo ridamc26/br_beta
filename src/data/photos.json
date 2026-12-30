@@ -1,6 +1,7 @@
 {
- "service": {
-  "file": "royal-enfield-revamp/header/new/services/webp/service-center-new.webp",
-  "alt": "A technician works on a Royal Enfield in a workshop"
- }
+  "parts": {
+    "file": "royal-enfield/india/spares-and-essentials/banners/genuine-spare-parts-desktop.jpg",
+    "alt": "The parts of a black Bullet 350, laid out on dark tiles in the shape of the motorcycle",
+    "crop": [0, 0, 1660, 900]
+  }
 }
