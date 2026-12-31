@@ -53,7 +53,7 @@ Customers get emails once `birbhumriders.com` is verified in Resend and `EMAIL_F
 
 ## Good to know
 
-- The first build takes about 15 minutes because it prepares about 3,000 photos. Later builds reuse them and take about a minute.
+- The first build takes 20 to 30 minutes because it prepares about 3,000 photos. Later builds reuse them and take a minute or two, unless Vercel has thrown its build cache away.
 - Raise `VERSION` in `scripts/pictures.mjs` to prepare every photo again.
 - `PICTURES_CHECK=1 npm run pictures` also writes contact sheets to `public/_check`, for checking by eye.
 - Supabase pauses free projects after a week without visitors. The pages still open then, but bookings do not. Restore the project in Supabase.
